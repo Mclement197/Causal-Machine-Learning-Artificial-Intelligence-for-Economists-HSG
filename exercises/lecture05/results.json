@@ -1,0 +1,1579 @@
+{
+  "meta": {
+    "n_total": 80000,
+    "n_nuisance": 40000,
+    "n_train": 24000,
+    "n_test": 16000,
+    "seed": 5042026,
+    "arm_labels": [
+      "No programme",
+      "Training programme",
+      "Employment programme"
+    ],
+    "feature_labels": {
+      "voc_deg": "Vocational degree",
+      "earn_x0": "Prior average monthly earnings",
+      "unem_x0": "Prior months unemployed",
+      "sex": "Sex",
+      "nation": "Nationality"
+    },
+    "feature_sets": {
+      "restricted": [
+        "voc_deg",
+        "earn_x0",
+        "unem_x0"
+      ],
+      "expanded": [
+        "voc_deg",
+        "earn_x0",
+        "unem_x0",
+        "sex",
+        "nation"
+      ]
+    },
+    "code_labels": {
+      "sex": {
+        "1": "female",
+        "2": "male"
+      },
+      "voc_deg": {
+        "0": "no degree",
+        "1": "below university",
+        "2": "university"
+      },
+      "nation": {
+        "1": "local",
+        "2": "other European",
+        "3": "Asian",
+        "4": "African",
+        "5": "American"
+      }
+    },
+    "grid": 12,
+    "min_leaf_size": 240,
+    "mcf_version": "0.11.0",
+    "scikit_learn_version": "1.9.1",
+    "rf_trees": 300,
+    "propensity_floor": 0.025,
+    "best_fixed_train": "training",
+    "nuisance_covariates": [
+      "AGE",
+      "SCHOOL",
+      "VOC_DEG",
+      "REG_AL",
+      "REG_PRG",
+      "REG_SER",
+      "REG_PRO",
+      "REG_AGRI",
+      "SECT_AL",
+      "PROF_AL",
+      "LMP_CW",
+      "SPECIA_CW",
+      "UNEM_X0",
+      "OLF_X0",
+      "EARN_X0",
+      "EARNX1_1",
+      "EARNX1_2",
+      "EARNX1_3",
+      "EARNX1_4",
+      "EARNX2_1",
+      "EARNX2_2",
+      "EARNX2_3",
+      "EARNX2_4",
+      "SEX",
+      "NATION",
+      "REGION",
+      "EMPLX1_1",
+      "EMPLX1_2",
+      "EMPLX1_3",
+      "EMPLX1_4",
+      "EMPLX2_1",
+      "EMPLX2_2",
+      "EMPLX2_3",
+      "EMPLX2_4"
+    ],
+    "audit": {
+      "n_source": 80000,
+      "exact_duplicates_removed": 0,
+      "programme_counts": {
+        "0": 34839,
+        "1": 15531,
+        "2": 9801,
+        "3": 10890,
+        "4": 8939
+      },
+      "action_counts": [
+        34839,
+        25332,
+        19829
+      ],
+      "cancellations": 3731,
+      "cancelled_without_programme": 3731,
+      "source_sha256": "cb8975d3b05ec88cfb1585cd8218e968e983a8ef869f3edb0c2daf7a52b75f0d"
+    },
+    "units": "Average monthly earnings during Q4 19X9, in unspecified local currency.",
+    "inference": "Pointwise 95% normal intervals for fixed policies using independent test-case scores and paired case-level differences. Conditional on training; no multiplicity correction.",
+    "method": "Multi-action augmented inverse-probability-weighted scores, separate outcome forests per action, multiclass propensity forest, and mcf OptimalPolicy. Nuisance training, policy training and final evaluation have disjoint participants."
+  },
+  "policies": [
+    {
+      "id": "restricted_2",
+      "set": "restricted",
+      "depth": 2,
+      "tree": {
+        "feature": "unem_x0",
+        "threshold": 3.0,
+        "left": {
+          "feature": "unem_x0",
+          "threshold": 1.0,
+          "left": {
+            "action": 1
+          },
+          "right": {
+            "action": 1
+          }
+        },
+        "right": {
+          "feature": "voc_deg",
+          "threshold": 0.0,
+          "left": {
+            "action": 1
+          },
+          "right": {
+            "action": 1
+          }
+        }
+      },
+      "leaves": [
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Prior months unemployed ≤ 1"
+          ],
+          "action": 1,
+          "n_train": 1502,
+          "n_test": 1024
+        },
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Prior months unemployed > 1"
+          ],
+          "action": 1,
+          "n_train": 2020,
+          "n_test": 1340
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Vocational degree: no degree"
+          ],
+          "action": 1,
+          "n_train": 4033,
+          "n_test": 2675
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Vocational degree: below university, university"
+          ],
+          "action": 1,
+          "n_train": 16445,
+          "n_test": 10961
+        }
+      ],
+      "train": {
+        "n": 24000,
+        "value": 4905.033412840872,
+        "shares": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "gain_vs_none": 935.0589082985224,
+        "unsupported_degree_action_count": 0
+      },
+      "test": {
+        "n": 16000,
+        "value": 4889.1541100665745,
+        "shares": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "gain_vs_none": 916.2776108747806,
+        "lo": 4824.71919436979,
+        "hi": 4953.589025763359,
+        "gain_lo": 856.5317966225582,
+        "gain_hi": 976.0234251270031,
+        "recommended_propensity_below_floor": 0,
+        "recommended_propensity_zero": 0,
+        "unsupported_degree_action_count": 0
+      },
+      "sensitivity": {
+        "0.01": 4889.1541100665745,
+        "0.05": 4889.1541100665745
+      },
+      "test_subgroups": [
+        {
+          "variable": "sex",
+          "code": 1,
+          "label": "female",
+          "n": 6464,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "sex",
+          "code": 2,
+          "label": "male",
+          "n": 9536,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 1,
+          "label": "local",
+          "n": 11214,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 2,
+          "label": "other European",
+          "n": 2379,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 3,
+          "label": "Asian",
+          "n": 610,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 4,
+          "label": "African",
+          "n": 1026,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 5,
+          "label": "American",
+          "n": 771,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "restricted_3",
+      "set": "restricted",
+      "depth": 3,
+      "tree": {
+        "feature": "unem_x0",
+        "threshold": 3.0,
+        "left": {
+          "feature": "voc_deg",
+          "threshold": 0.0,
+          "left": {
+            "feature": "earn_x0",
+            "threshold": 2634.1395661979686,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 1
+            }
+          },
+          "right": {
+            "feature": "unem_x0",
+            "threshold": 1.0,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 1
+            }
+          }
+        },
+        "right": {
+          "feature": "earn_x0",
+          "threshold": 1922.2360150843087,
+          "left": {
+            "feature": "earn_x0",
+            "threshold": 1524.6271724684918,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 1
+            }
+          },
+          "right": {
+            "feature": "voc_deg",
+            "threshold": 0.0,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 1
+            }
+          }
+        }
+      },
+      "leaves": [
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Vocational degree: no degree",
+            "Prior average monthly earnings ≤ 2634.1395661979686"
+          ],
+          "action": 1,
+          "n_train": 263,
+          "n_test": 196
+        },
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Vocational degree: no degree",
+            "Prior average monthly earnings > 2634.1395661979686"
+          ],
+          "action": 1,
+          "n_train": 389,
+          "n_test": 283
+        },
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Vocational degree: below university, university",
+            "Prior months unemployed ≤ 1"
+          ],
+          "action": 1,
+          "n_train": 1215,
+          "n_test": 822
+        },
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Vocational degree: below university, university",
+            "Prior months unemployed > 1"
+          ],
+          "action": 1,
+          "n_train": 1655,
+          "n_test": 1063
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Prior average monthly earnings ≤ 1922.2360150843087",
+            "Prior average monthly earnings ≤ 1524.6271724684918"
+          ],
+          "action": 1,
+          "n_train": 865,
+          "n_test": 575
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Prior average monthly earnings ≤ 1922.2360150843087",
+            "Prior average monthly earnings > 1524.6271724684918"
+          ],
+          "action": 1,
+          "n_train": 1713,
+          "n_test": 1111
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Prior average monthly earnings > 1922.2360150843087",
+            "Vocational degree: no degree"
+          ],
+          "action": 1,
+          "n_train": 3176,
+          "n_test": 2135
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Prior average monthly earnings > 1922.2360150843087",
+            "Vocational degree: below university, university"
+          ],
+          "action": 1,
+          "n_train": 14724,
+          "n_test": 9815
+        }
+      ],
+      "train": {
+        "n": 24000,
+        "value": 4905.033412840872,
+        "shares": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "gain_vs_none": 935.0589082985224,
+        "unsupported_degree_action_count": 0
+      },
+      "test": {
+        "n": 16000,
+        "value": 4889.1541100665745,
+        "shares": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "gain_vs_none": 916.2776108747806,
+        "lo": 4824.71919436979,
+        "hi": 4953.589025763359,
+        "gain_lo": 856.5317966225582,
+        "gain_hi": 976.0234251270031,
+        "recommended_propensity_below_floor": 0,
+        "recommended_propensity_zero": 0,
+        "unsupported_degree_action_count": 0
+      },
+      "sensitivity": {
+        "0.01": 4889.1541100665745,
+        "0.05": 4889.1541100665745
+      },
+      "test_subgroups": [
+        {
+          "variable": "sex",
+          "code": 1,
+          "label": "female",
+          "n": 6464,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "sex",
+          "code": 2,
+          "label": "male",
+          "n": 9536,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 1,
+          "label": "local",
+          "n": 11214,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 2,
+          "label": "other European",
+          "n": 2379,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 3,
+          "label": "Asian",
+          "n": 610,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 4,
+          "label": "African",
+          "n": 1026,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 5,
+          "label": "American",
+          "n": 771,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expanded_2",
+      "set": "expanded",
+      "depth": 2,
+      "tree": {
+        "feature": "sex",
+        "threshold": 1.0,
+        "left": {
+          "feature": "voc_deg",
+          "threshold": 1.0,
+          "left": {
+            "action": 2
+          },
+          "right": {
+            "action": 1
+          }
+        },
+        "right": {
+          "feature": "unem_x0",
+          "threshold": 1.0,
+          "left": {
+            "action": 1
+          },
+          "right": {
+            "action": 1
+          }
+        }
+      },
+      "leaves": [
+        {
+          "conditions": [
+            "Sex: female",
+            "Vocational degree: no degree, below university"
+          ],
+          "action": 2,
+          "n_train": 8043,
+          "n_test": 5510
+        },
+        {
+          "conditions": [
+            "Sex: female",
+            "Vocational degree: university"
+          ],
+          "action": 1,
+          "n_train": 1495,
+          "n_test": 954
+        },
+        {
+          "conditions": [
+            "Sex: male",
+            "Prior months unemployed ≤ 1"
+          ],
+          "action": 1,
+          "n_train": 919,
+          "n_test": 624
+        },
+        {
+          "conditions": [
+            "Sex: male",
+            "Prior months unemployed > 1"
+          ],
+          "action": 1,
+          "n_train": 13543,
+          "n_test": 8912
+        }
+      ],
+      "train": {
+        "n": 24000,
+        "value": 5347.395990321848,
+        "shares": [
+          0.0,
+          0.664875,
+          0.335125
+        ],
+        "gain_vs_none": 1377.4214857794975,
+        "unsupported_degree_action_count": 0
+      },
+      "test": {
+        "n": 16000,
+        "value": 5339.608814844492,
+        "shares": [
+          0.0,
+          0.655625,
+          0.344375
+        ],
+        "gain_vs_none": 1366.7323156527002,
+        "lo": 5275.384389876219,
+        "hi": 5403.833239812766,
+        "gain_lo": 1307.5841708284509,
+        "gain_hi": 1425.8804604769496,
+        "recommended_propensity_below_floor": 0,
+        "recommended_propensity_zero": 0,
+        "unsupported_degree_action_count": 0
+      },
+      "sensitivity": {
+        "0.01": 5339.608814844492,
+        "0.05": 5338.888936872472
+      },
+      "test_subgroups": [
+        {
+          "variable": "sex",
+          "code": 1,
+          "label": "female",
+          "n": 6464,
+          "shares": [
+            0.0,
+            0.14758663366336633,
+            0.8524133663366337
+          ]
+        },
+        {
+          "variable": "sex",
+          "code": 2,
+          "label": "male",
+          "n": 9536,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 1,
+          "label": "local",
+          "n": 11214,
+          "shares": [
+            0.0,
+            0.6523096129837703,
+            0.34769038701622973
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 2,
+          "label": "other European",
+          "n": 2379,
+          "shares": [
+            0.0,
+            0.6717108028583438,
+            0.32828919714165616
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 3,
+          "label": "Asian",
+          "n": 610,
+          "shares": [
+            0.0,
+            0.6344262295081967,
+            0.3655737704918033
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 4,
+          "label": "African",
+          "n": 1026,
+          "shares": [
+            0.0,
+            0.6432748538011696,
+            0.3567251461988304
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 5,
+          "label": "American",
+          "n": 771,
+          "shares": [
+            0.0,
+            0.6874189364461738,
+            0.3125810635538262
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expanded_3",
+      "set": "expanded",
+      "depth": 3,
+      "tree": {
+        "feature": "unem_x0",
+        "threshold": 3.0,
+        "left": {
+          "feature": "earn_x0",
+          "threshold": 5368.839560001624,
+          "left": {
+            "feature": "sex",
+            "threshold": 1.0,
+            "left": {
+              "action": 2
+            },
+            "right": {
+              "action": 1
+            }
+          },
+          "right": {
+            "feature": "sex",
+            "threshold": 1.0,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 1
+            }
+          }
+        },
+        "right": {
+          "feature": "sex",
+          "threshold": 1.0,
+          "left": {
+            "feature": "voc_deg",
+            "threshold": 1.0,
+            "left": {
+              "action": 2
+            },
+            "right": {
+              "action": 1
+            }
+          },
+          "right": {
+            "feature": "unem_x0",
+            "threshold": 12.0,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 1
+            }
+          }
+        }
+      },
+      "leaves": [
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Prior average monthly earnings ≤ 5368.839560001624",
+            "Sex: female"
+          ],
+          "action": 2,
+          "n_train": 1102,
+          "n_test": 794
+        },
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Prior average monthly earnings ≤ 5368.839560001624",
+            "Sex: male"
+          ],
+          "action": 1,
+          "n_train": 1930,
+          "n_test": 1261
+        },
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Prior average monthly earnings > 5368.839560001624",
+            "Sex: female"
+          ],
+          "action": 1,
+          "n_train": 248,
+          "n_test": 157
+        },
+        {
+          "conditions": [
+            "Prior months unemployed ≤ 3",
+            "Prior average monthly earnings > 5368.839560001624",
+            "Sex: male"
+          ],
+          "action": 1,
+          "n_train": 242,
+          "n_test": 152
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Sex: female",
+            "Vocational degree: no degree, below university"
+          ],
+          "action": 2,
+          "n_train": 6900,
+          "n_test": 4685
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Sex: female",
+            "Vocational degree: university"
+          ],
+          "action": 1,
+          "n_train": 1288,
+          "n_test": 828
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Sex: male",
+            "Prior months unemployed ≤ 12"
+          ],
+          "action": 1,
+          "n_train": 5522,
+          "n_test": 3570
+        },
+        {
+          "conditions": [
+            "Prior months unemployed > 3",
+            "Sex: male",
+            "Prior months unemployed > 12"
+          ],
+          "action": 1,
+          "n_train": 6768,
+          "n_test": 4553
+        }
+      ],
+      "train": {
+        "n": 24000,
+        "value": 5353.82209434061,
+        "shares": [
+          0.0,
+          0.6665833333333333,
+          0.33341666666666664
+        ],
+        "gain_vs_none": 1383.8475897982596,
+        "unsupported_degree_action_count": 92
+      },
+      "test": {
+        "n": 16000,
+        "value": 5330.284035005497,
+        "shares": [
+          0.0,
+          0.6575625,
+          0.3424375
+        ],
+        "gain_vs_none": 1357.4075358137045,
+        "lo": 5266.34705627349,
+        "hi": 5394.221013737503,
+        "gain_lo": 1298.4876451401174,
+        "gain_hi": 1416.3274264872916,
+        "recommended_propensity_below_floor": 57,
+        "recommended_propensity_zero": 36,
+        "unsupported_degree_action_count": 57
+      },
+      "sensitivity": {
+        "0.01": 5330.284035005497,
+        "0.05": 5329.564157033477
+      },
+      "test_subgroups": [
+        {
+          "variable": "sex",
+          "code": 1,
+          "label": "female",
+          "n": 6464,
+          "shares": [
+            0.0,
+            0.15238242574257427,
+            0.8476175742574258
+          ]
+        },
+        {
+          "variable": "sex",
+          "code": 2,
+          "label": "male",
+          "n": 9536,
+          "shares": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 1,
+          "label": "local",
+          "n": 11214,
+          "shares": [
+            0.0,
+            0.654003923666845,
+            0.345996076333155
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 2,
+          "label": "other European",
+          "n": 2379,
+          "shares": [
+            0.0,
+            0.6733921815889029,
+            0.3266078184110971
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 3,
+          "label": "Asian",
+          "n": 610,
+          "shares": [
+            0.0,
+            0.639344262295082,
+            0.36065573770491804
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 4,
+          "label": "African",
+          "n": 1026,
+          "shares": [
+            0.0,
+            0.6491228070175439,
+            0.3508771929824561
+          ]
+        },
+        {
+          "variable": "nation",
+          "code": 5,
+          "label": "American",
+          "n": 771,
+          "shares": [
+            0.0,
+            0.6861219195849546,
+            0.3138780804150454
+          ]
+        }
+      ]
+    }
+  ],
+  "baselines": [
+    {
+      "id": "none",
+      "label": "Always assign no programme",
+      "train": {
+        "n": 24000,
+        "value": 3969.9745045423506,
+        "shares": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "gain_vs_none": 0.0,
+        "unsupported_degree_action_count": 0
+      },
+      "test": {
+        "n": 16000,
+        "value": 3972.876499191793,
+        "shares": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "gain_vs_none": 0.0,
+        "lo": 3949.2341185064233,
+        "hi": 3996.5188798771624,
+        "gain_lo": 0.0,
+        "gain_hi": 0.0,
+        "recommended_propensity_below_floor": 0,
+        "recommended_propensity_zero": 0,
+        "unsupported_degree_action_count": 0
+      }
+    },
+    {
+      "id": "training",
+      "label": "Always assign training programme",
+      "train": {
+        "n": 24000,
+        "value": 4905.033412840872,
+        "shares": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "gain_vs_none": 935.0589082985224,
+        "unsupported_degree_action_count": 0
+      },
+      "test": {
+        "n": 16000,
+        "value": 4889.1541100665745,
+        "shares": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "gain_vs_none": 916.2776108747806,
+        "lo": 4824.71919436979,
+        "hi": 4953.589025763359,
+        "gain_lo": 856.5317966225582,
+        "gain_hi": 976.0234251270031,
+        "recommended_propensity_below_floor": 0,
+        "recommended_propensity_zero": 0,
+        "unsupported_degree_action_count": 0
+      }
+    },
+    {
+      "id": "employment",
+      "label": "Always assign employment programme",
+      "train": {
+        "n": 24000,
+        "value": 3847.2482955473574,
+        "shares": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gain_vs_none": -122.72620899499267,
+        "unsupported_degree_action_count": 3729
+      },
+      "test": {
+        "n": 16000,
+        "value": 3814.046072269571,
+        "shares": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gain_vs_none": -158.83042692222227,
+        "lo": 3740.4005507843017,
+        "hi": 3887.6915937548406,
+        "gain_lo": -230.1697057383921,
+        "gain_hi": -87.49114810605242,
+        "recommended_propensity_below_floor": 2370,
+        "recommended_propensity_zero": 1257,
+        "unsupported_degree_action_count": 2370
+      }
+    },
+    {
+      "id": "observed",
+      "label": "Historical allocation",
+      "train": {
+        "n": 24000,
+        "value": 4226.635074851167,
+        "shares": [
+          0.4355,
+          0.31666666666666665,
+          0.24783333333333332
+        ],
+        "gain_vs_none": 256.66057030881683,
+        "unsupported_degree_action_count": 0
+      },
+      "test": {
+        "n": 16000,
+        "value": 4202.3769344495795,
+        "shares": [
+          0.4355,
+          0.316625,
+          0.247875
+        ],
+        "gain_vs_none": 229.50043525778736,
+        "lo": 4164.610134461321,
+        "hi": 4240.143734437838,
+        "gain_lo": 200.7608346693118,
+        "gain_hi": 258.2400358462629,
+        "recommended_propensity_below_floor": 0,
+        "recommended_propensity_zero": 0,
+        "unsupported_degree_action_count": 0
+      }
+    }
+  ],
+  "contrasts": [
+    {
+      "a": "expanded_2",
+      "b": "restricted_2",
+      "diff": 450.45470477791935,
+      "lo": 397.2698238571651,
+      "hi": 503.6395856986736,
+      "disagreement_count": 5510,
+      "disagreement_share": 0.344375
+    },
+    {
+      "a": "expanded_3",
+      "b": "restricted_3",
+      "diff": 441.12992493892403,
+      "lo": 387.8725891886971,
+      "hi": 494.387260689151,
+      "disagreement_count": 5479,
+      "disagreement_share": 0.3424375
+    },
+    {
+      "a": "restricted_3",
+      "b": "restricted_2",
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "disagreement_count": 0,
+      "disagreement_share": 0.0
+    },
+    {
+      "a": "expanded_3",
+      "b": "expanded_2",
+      "diff": -9.324779838995394,
+      "lo": -18.50448798384356,
+      "hi": -0.14507169414722654,
+      "disagreement_count": 145,
+      "disagreement_share": 0.0090625
+    },
+    {
+      "a": "restricted_2",
+      "b": "none",
+      "diff": 916.2776108747806,
+      "lo": 856.5317966225582,
+      "hi": 976.0234251270031,
+      "disagreement_count": 16000,
+      "disagreement_share": 1.0
+    },
+    {
+      "a": "restricted_2",
+      "b": "training",
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "disagreement_count": 0,
+      "disagreement_share": 0.0
+    },
+    {
+      "a": "restricted_2",
+      "b": "employment",
+      "diff": 1075.1080377970031,
+      "lo": 981.5326030749281,
+      "hi": 1168.6834725190781,
+      "disagreement_count": 16000,
+      "disagreement_share": 1.0
+    },
+    {
+      "a": "restricted_2",
+      "b": "observed",
+      "diff": 686.7771756169933,
+      "lo": 640.2976096580941,
+      "hi": 733.2567415758925,
+      "disagreement_count": 10934,
+      "disagreement_share": 0.683375
+    },
+    {
+      "a": "restricted_3",
+      "b": "none",
+      "diff": 916.2776108747806,
+      "lo": 856.5317966225582,
+      "hi": 976.0234251270031,
+      "disagreement_count": 16000,
+      "disagreement_share": 1.0
+    },
+    {
+      "a": "restricted_3",
+      "b": "training",
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "disagreement_count": 0,
+      "disagreement_share": 0.0
+    },
+    {
+      "a": "restricted_3",
+      "b": "employment",
+      "diff": 1075.1080377970031,
+      "lo": 981.5326030749281,
+      "hi": 1168.6834725190781,
+      "disagreement_count": 16000,
+      "disagreement_share": 1.0
+    },
+    {
+      "a": "restricted_3",
+      "b": "observed",
+      "diff": 686.7771756169933,
+      "lo": 640.2976096580941,
+      "hi": 733.2567415758925,
+      "disagreement_count": 10934,
+      "disagreement_share": 0.683375
+    },
+    {
+      "a": "expanded_2",
+      "b": "none",
+      "diff": 1366.7323156527002,
+      "lo": 1307.5841708284509,
+      "hi": 1425.8804604769496,
+      "disagreement_count": 16000,
+      "disagreement_share": 1.0
+    },
+    {
+      "a": "expanded_2",
+      "b": "training",
+      "diff": 450.45470477791935,
+      "lo": 397.2698238571651,
+      "hi": 503.6395856986736,
+      "disagreement_count": 5510,
+      "disagreement_share": 0.344375
+    },
+    {
+      "a": "expanded_2",
+      "b": "employment",
+      "diff": 1525.5627425749224,
+      "lo": 1450.744763662163,
+      "hi": 1600.3807214876817,
+      "disagreement_count": 10490,
+      "disagreement_share": 0.655625
+    },
+    {
+      "a": "expanded_2",
+      "b": "observed",
+      "diff": 1137.2318803949129,
+      "lo": 1087.3717811774252,
+      "hi": 1187.0919796124006,
+      "disagreement_count": 11566,
+      "disagreement_share": 0.722875
+    },
+    {
+      "a": "expanded_3",
+      "b": "none",
+      "diff": 1357.4075358137045,
+      "lo": 1298.4876451401174,
+      "hi": 1416.3274264872916,
+      "disagreement_count": 16000,
+      "disagreement_share": 1.0
+    },
+    {
+      "a": "expanded_3",
+      "b": "training",
+      "diff": 441.12992493892403,
+      "lo": 387.8725891886971,
+      "hi": 494.387260689151,
+      "disagreement_count": 5479,
+      "disagreement_share": 0.3424375
+    },
+    {
+      "a": "expanded_3",
+      "b": "employment",
+      "diff": 1516.2379627359269,
+      "lo": 1441.412670761555,
+      "hi": 1591.0632547102987,
+      "disagreement_count": 10521,
+      "disagreement_share": 0.6575625
+    },
+    {
+      "a": "expanded_3",
+      "b": "observed",
+      "diff": 1127.9071005559172,
+      "lo": 1078.4607890908983,
+      "hi": 1177.353412020936,
+      "disagreement_count": 11534,
+      "disagreement_share": 0.720875
+    },
+    {
+      "a": "supported_expanded_3",
+      "b": "expanded_3",
+      "diff": 0.3832333889788167,
+      "lo": -11.571479068033863,
+      "hi": 12.337945845991495,
+      "disagreement_count": 315,
+      "disagreement_share": 0.0196875
+    },
+    {
+      "a": "supported_expanded_3",
+      "b": "expanded_2",
+      "diff": -8.941546450016574,
+      "lo": -16.85235007623433,
+      "hi": -1.0307428237988159,
+      "disagreement_count": 186,
+      "disagreement_share": 0.011625
+    },
+    {
+      "a": "supported_expanded_3",
+      "b": "training",
+      "diff": 441.5131583279028,
+      "lo": 388.9018807163407,
+      "hi": 494.12443593946483,
+      "disagreement_count": 5324,
+      "disagreement_share": 0.33275
+    }
+  ],
+  "support_refits": [
+    {
+      "id": "supported_expanded_3",
+      "set": "expanded",
+      "depth": 3,
+      "tree": {
+        "feature": "sex",
+        "threshold": 1.0,
+        "left": {
+          "feature": "voc_deg",
+          "threshold": 0.0,
+          "left": {
+            "feature": "unem_x0",
+            "threshold": 3.0,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 2
+            }
+          },
+          "right": {
+            "feature": "voc_deg",
+            "threshold": 1.0,
+            "left": {
+              "action": 2
+            },
+            "right": {
+              "action": 1
+            }
+          }
+        },
+        "right": {
+          "feature": "unem_x0",
+          "threshold": 3.0,
+          "left": {
+            "feature": "voc_deg",
+            "threshold": 0.0,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 1
+            }
+          },
+          "right": {
+            "feature": "unem_x0",
+            "threshold": 12.0,
+            "left": {
+              "action": 1
+            },
+            "right": {
+              "action": 1
+            }
+          }
+        }
+      },
+      "leaves": [
+        {
+          "conditions": [
+            "Sex: female",
+            "Vocational degree: no degree",
+            "Prior months unemployed ≤ 3"
+          ],
+          "action": 1,
+          "n_train": 254,
+          "n_test": 186
+        },
+        {
+          "conditions": [
+            "Sex: female",
+            "Vocational degree: no degree",
+            "Prior months unemployed > 3"
+          ],
+          "action": 2,
+          "n_train": 1610,
+          "n_test": 1068
+        },
+        {
+          "conditions": [
+            "Sex: female",
+            "Vocational degree: below university, university",
+            "Vocational degree: no degree, below university"
+          ],
+          "action": 2,
+          "n_train": 6179,
+          "n_test": 4256
+        },
+        {
+          "conditions": [
+            "Sex: female",
+            "Vocational degree: below university, university",
+            "Vocational degree: university"
+          ],
+          "action": 1,
+          "n_train": 1495,
+          "n_test": 954
+        },
+        {
+          "conditions": [
+            "Sex: male",
+            "Prior months unemployed ≤ 3",
+            "Vocational degree: no degree"
+          ],
+          "action": 1,
+          "n_train": 398,
+          "n_test": 293
+        },
+        {
+          "conditions": [
+            "Sex: male",
+            "Prior months unemployed ≤ 3",
+            "Vocational degree: below university, university"
+          ],
+          "action": 1,
+          "n_train": 1774,
+          "n_test": 1120
+        },
+        {
+          "conditions": [
+            "Sex: male",
+            "Prior months unemployed > 3",
+            "Prior months unemployed ≤ 12"
+          ],
+          "action": 1,
+          "n_train": 5522,
+          "n_test": 3570
+        },
+        {
+          "conditions": [
+            "Sex: male",
+            "Prior months unemployed > 3",
+            "Prior months unemployed > 12"
+          ],
+          "action": 1,
+          "n_train": 6768,
+          "n_test": 4553
+        }
+      ],
+      "train": {
+        "n": 24000,
+        "value": 5350.091757713121,
+        "shares": [
+          0.0,
+          0.6754583333333334,
+          0.3245416666666667
+        ],
+        "gain_vs_none": 1380.1172531707712,
+        "unsupported_degree_action_count": 0
+      },
+      "test": {
+        "n": 16000,
+        "value": 5330.667268394477,
+        "shares": [
+          0.0,
+          0.66725,
+          0.33275
+        ],
+        "gain_vs_none": 1357.7907692026836,
+        "lo": 5266.314329392824,
+        "hi": 5395.02020739613,
+        "gain_lo": 1298.518504403083,
+        "gain_hi": 1417.0630340022842,
+        "recommended_propensity_below_floor": 0,
+        "recommended_propensity_zero": 0,
+        "unsupported_degree_action_count": 0
+      }
+    }
+  ],
+  "degree_action_counts": {
+    "nuisance": [
+      [
+        2928,
+        2344,
+        2633
+      ],
+      [
+        9772,
+        9039,
+        7282
+      ],
+      [
+        4719,
+        1283,
+        0
+      ]
+    ],
+    "full": [
+      [
+        5857,
+        4672,
+        5215
+      ],
+      [
+        19431,
+        18110,
+        14614
+      ],
+      [
+        9551,
+        2550,
+        0
+      ]
+    ],
+    "degrees": [
+      0,
+      1,
+      2
+    ],
+    "actions": [
+      "No programme",
+      "Training programme",
+      "Employment programme"
+    ],
+    "method": "Zero degree-by-action cells are determined on the independent nuisance sample. Supplementary policy-tree fits forbid these combinations in the policy training data; held-out counts are audited separately."
+  },
+  "diagnostics": {
+    "train": {
+      "observed_probability_quantiles": [
+        0.030215314042897113,
+        0.12415117752582201,
+        0.39605260263767217,
+        0.8757290073618551,
+        0.932422061175155
+      ],
+      "observed_probabilities_below_floor": 0,
+      "arm_probability_first_percentile": [
+        0.2180253666431927,
+        0.11169920634792989,
+        0.0
+      ],
+      "arm_probability_minimum": [
+        0.12083058287362013,
+        0.06757793882484518,
+        0.0
+      ],
+      "rows_with_any_arm_below_floor": 3731,
+      "multiclass_log_loss": 0.9420837420685314,
+      "observed_outcome_rmse": 1583.2259223649078
+    },
+    "test": {
+      "observed_probability_quantiles": [
+        0.030992005415943786,
+        0.12659012183534074,
+        0.39431628981629535,
+        0.8743025232986582,
+        0.9297407391104207
+      ],
+      "observed_probabilities_below_floor": 0,
+      "arm_probability_first_percentile": [
+        0.21834635072772046,
+        0.11242153228222108,
+        0.0
+      ],
+      "arm_probability_minimum": [
+        0.14398133510668074,
+        0.06997954503765949,
+        0.0
+      ],
+      "rows_with_any_arm_below_floor": 2370,
+      "multiclass_log_loss": 0.9462659122020701,
+      "observed_outcome_rmse": 1594.660082404661
+    }
+  }
+}

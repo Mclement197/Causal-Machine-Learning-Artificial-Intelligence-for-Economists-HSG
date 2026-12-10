@@ -1,0 +1,76 @@
+% !TeX root = presentation.tex
+% Adapted from the DRF deck. Coordinates are PDF points from the top left.
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{background canvas}{}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\definecolor{Deep}{HTML}{123E2E}
+\definecolor{Edge}{HTML}{D3E0D8}
+\definecolor{Pale}{HTML}{EAF3EC}
+\definecolor{Wash}{HTML}{F5F8F5}
+\definecolor{Slate}{HTML}{536974}
+\definecolor{SoftGreen}{HTML}{D5E8D5}
+
+\newcommand{\DeckPart}[1]{\bookmark[page=\thepage,level=0]{#1}}
+\newcommand{\SlideLink}[2]{%
+  \hyperlink{Navigation\getpagerefnumber{#1}}{\textcolor{Forest}{\underline{#2}}}}
+
+% Title, section label, subtitle (or {}), source line, body.
+\newcommand{\Slide}[5]{%
+  \begin{frame}[plain]
+    \bookmark[page=\thepage,level=1]{#1}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \begin{scope}[shift={(current page.north west)},x=1bp,y=-1bp]
+        \fill[white] (0,0) rectangle (960,540);
+        \Baseline[Forest]{30}{24}{9.5}{\Caps{\DeckLabel\enspace / \enspace #2}}
+        \node[type node,anchor=base east,text=Muted,font=\Type{9.5}{11}\bfseries]
+          at (930,24) {\ifnum\value{framenumber}<10 0\fi\arabic{framenumber}\,/\,\inserttotalframenumber};
+        \Baseline{30}{57}{26}{\bfseries #1}
+        \ifblank{#3}{\HRule{30}{75}{900}}{%
+          \Baseline[Muted]{30}{82}{13.5}{#3}
+          \HRule{30}{95}{900}}
+        #5
+        \HRule{30}{512}{900}
+        \Baseline[Muted]{30}{528}{9.5}{#4}
+      \end{scope}
+    \end{tikzpicture}
+  \end{frame}}
+
+\newcommand{\Type}[2]{\sffamily\fontsize{#1bp}{#2bp}\selectfont}
+\newcommand{\Caps}[1]{{\bfseries\addfontfeatures{LetterSpace=6}#1}}
+\tikzset{type node/.style={inner sep=0pt,outer sep=0pt}}
+\newcommand{\Baseline}[5][Ink]{%
+  \node[type node,anchor=base west,text=#1,font=\Type{#4}{#4}]
+    at ({#2},{#3}) {#5};}
+% Word: x, top, size, text. Txt: x, top, width, size, line spacing, paragraph.
+\newcommand{\Word}[5][Ink]{\Baseline[#1]{#2}{(#3)+.76*(#4)}{#4}{#5}}
+\newcommand{\Txt}[7][Ink]{%
+  \node[type node,anchor=base west,text=#1,font=\Type{#5}{#6}]
+    at ({#2},{(#3)+.76*(#5)}) {\parbox[t]{\fpeval{#4}bp}{\raggedright #7\par}};}
+\newcommand{\Panel}[6][0]{%
+  \fill[#6,rounded corners=#1bp] ({#2},{#3}) rectangle ++({#4},{#5});}
+\newcommand{\HRule}[4][Edge]{\draw[#1,line width=.65bp] ({#2},{#3})--++({#4},0);}
+\newcommand{\FitImage}[5]{%
+  \node[type node] at ({(#1)+(#3)/2},{(#2)+(#4)/2})
+    {\includegraphics[width=\fpeval{#3}bp,height=\fpeval{#4}bp,keepaspectratio]{#5}};}
+
+% Centre the painted Font Awesome glyph, including its descender.
+\newsavebox{\IconBox}
+\newcommand{\IconBadge}[5]{%
+  \fill[#5] ({#1},{#2}) circle (#3bp);
+  \node[type node,text=Forest,font=\Type{16}{16}] at ({#1},{#2}) {%
+    \sbox{\IconBox}{\XeTeXuseglyphmetrics=1\relax\faIcon{#4}}%
+    \ifdim\wd\IconBox>\dimexpr\ht\IconBox+\dp\IconBox\relax
+      \resizebox{\fpeval{#3*1.25}bp}{!}{\usebox{\IconBox}}%
+    \else
+      \resizebox*{!}{\fpeval{#3*1.25}bp}{\usebox{\IconBox}}%
+    \fi};}
+\newcommand{\Takeaway}[2]{%
+  \Panel[4]{30}{462}{900}{42}{Pale}
+  \Panel{30}{462}{3}{42}{Forest}
+  \node[type node,text=Deep,font=\Type{14}{17}\bfseries] at (111,483) {#1};
+  \draw[Edge,line width=.65bp] (192,471)--(192,495);
+  \node[type node,text=Ink,text width=706bp,align=center,font=\Type{14}{17}]
+    at (561,483) {#2};}

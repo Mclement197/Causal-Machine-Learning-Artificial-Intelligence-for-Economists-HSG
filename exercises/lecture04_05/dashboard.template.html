@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Results and methods for the HSG causal machine learning exercises on treatment effect heterogeneity and policy decisions.">
+  <title>Treatment effects and policy decisions | HSG Causal Machine Learning</title>
+  <style>
+    :root {
+      --paper: #f6f5ef;
+      --surface: #ffFef9;
+      --ink: #182d2a;
+      --muted: #526460;
+      --line: #d3d8cb;
+      --line-dark: #a2afa3;
+      --teal: #065e4c;
+      --teal-soft: #e4eee5;
+      --ochre: #8d510e;
+      --ochre-soft: #fbefdb;
+      --purple: #634c78;
+      --purple-soft: #eee8f1;
+      --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --gutter: clamp(16px, 4vw, 58px);
+      --radius: 13px;
+    }
+    *, *::before, *::after { box-sizing: border-box }
+    html { background: var(--paper); scroll-padding-top: 1rem }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.58 var(--sans); overflow-wrap: break-word }
+    button, input, select { font: inherit }
+    button, select, summary { cursor: pointer }
+    :focus-visible { outline: 3px solid #14775d; outline-offset: 4px }
+    a { color: var(--teal); text-decoration-thickness: .08em; text-underline-offset: .16em }
+    button { color: var(--ink) }
+    p, li { max-width: 85ch }
+    h1, h2, h3, h4, p, figure, ul, ol, pre { margin-top: 0 }
+    h1, h2, h3, h4 { text-wrap: balance }
+    h2, h3, h4 { line-height: 1.24 }
+    h2 { margin-bottom: .55em; font: 500 clamp(28px, 3vw, 43px)/1.13 var(--serif); letter-spacing: -.045em }
+    h3 { margin-bottom: .55em; font-size: clamp(17px, 1.65vw, 22px); letter-spacing: -.033em }
+    h4 { margin-bottom: .5em; font-size: 16px }
+    p { margin-bottom: .85em }
+    figure { margin-inline: 0 }
+    ul, ol { padding-inline-start: 1.35em }
+    li + li { margin-top: .33em }
+    .container { max-width: 1390px; margin-inline: auto; padding-inline: var(--gutter) }
+    .skip { position: absolute; z-index: 9; left: 12px; top: 8px; padding: 9px 15px; transform: translateY(-180%); background: white; border: 1px solid var(--teal); border-radius: 5px }
+    .skip:focus { transform: none }
+    .masthead { color: #f8fbf1; background: #183831; border-bottom: 1px solid #29463e }
+    .masthead-inner, .brand, .print-btn, .navigation, .hero-link, .footer-inner { display: flex; align-items: center }
+    .masthead-inner { min-height: 54px; justify-content: space-between; gap: 16px }
+    .brand { gap: 11px; font-weight: 600; font-size: 14px; letter-spacing: -.012em }
+    .brand-icon { height: 25px; width: 25px; flex: 0 0 25px; color: #b9d5ac }
+    .brand-separator { color: #85a498; font-weight: 400 }
+    .print-btn { gap: 8px; color: #e4ede2; background: transparent; padding: 5px 0 5px 10px; border: 0; font-size: 13px }
+    .print-btn:hover { color: white; text-decoration: underline }
+    .masthead :focus-visible { outline-color: #d1e8bc }
+    .hero { padding-block: clamp(32px, 4.8vw, 68px) clamp(25px, 3.5vw, 49px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, .36fr); align-items: center; gap: clamp(24px, 4vw, 70px) }
+    .hero h1 { margin: 6px 0 12px; font: 500 clamp(41px, 5.4vw, 75px)/1.02 var(--serif); letter-spacing: -.063em }
+    .hero .intro { color: var(--muted); font-size: clamp(15px, 1.35vw, 18px); line-height: 1.5; margin: 0; max-width: 61ch }
+    .eyebrow, .overline { display: block; margin: 0 0 8px; font-size: 11px; font-weight: 740; letter-spacing: .13em; line-height: 1.45; text-transform: uppercase; color: var(--teal) }
+    .hero-links { border-left: 1px solid var(--line-dark); padding-left: clamp(16px, 2.2vw, 36px) }
+    .hero-link { gap: 12px; color: var(--ink); text-decoration: none; padding-block: 8px; width: fit-content; line-height: 1.3 }
+    .hero-link + .hero-link { margin-top: 4px }
+    .hero-link .index { font: 13px/1 var(--mono); color: var(--teal); border: 1px solid #b3c5b3; border-radius: 100%; width: 32px; height: 32px; display: grid; place-items: center; flex: none }
+    .hero-link .topic { font-size: 14px; font-weight: 600; letter-spacing: -.013em }
+    .hero-link .arrow { color: var(--teal); margin-left: auto; transition: transform .15s }
+    .hero-link:hover .topic { text-decoration: underline; text-underline-offset: .25em }
+    .hero-link:hover .arrow { transform: translateX(2px) }
+    .nav-band { border-block: 1px solid var(--line-dark); background: #efF0e7 }
+    .navigation { gap: clamp(6px, 2.6vw, 40px); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-dark) transparent }
+    .tab { position: relative; flex: none; padding: 14px 7px 13px; background: none; border: 0; border-block-end: 3px solid transparent; color: #52615a; font-size: 14px; font-weight: 600 }
+    .tab[aria-selected="true"] { color: var(--teal); border-bottom-color: var(--teal) }
+    .tab:hover { color: var(--ink); background: #e7ebdf }
+    .tab:focus-visible { outline-offset: -4px }
+    main.container { padding-top: clamp(27px, 3.1vw, 47px); padding-bottom: 52px; min-height: 45vh }
+    .panel { min-width: 0 }
+    .panel[hidden] { display: none }
+    .panel:focus { outline: none }
+    .panel > :last-child, .card > :last-child, .callout > :last-child, .section > :last-child { margin-bottom: 0 }
+    .section { margin: 0 0 clamp(28px, 3.3vw, 49px) }
+    .section + .section { border-top: 1px solid var(--line); padding-top: clamp(23px, 2.6vw, 38px) }
+    .section-head { margin: 0 0 19px }
+    .section-head h2, .section-head h3 { margin-bottom: 6px }
+    .section-head p, .lead, .muted { color: var(--muted) }
+    .grid-2, .grid-3, .kpi-grid { display: grid; gap: clamp(12px, 1.45vw, 22px); align-items: stretch; margin-bottom: 21px }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 214px), 1fr)) }
+    .card, .kpi { min-width: 0; padding: clamp(17px, 2vw, 27px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface) }
+    .kpi { border-top: 3px solid var(--teal) }
+    .kpi:nth-child(3n+2) { border-top-color: var(--purple) }
+    .kpi:nth-child(3n) { border-top-color: var(--ochre) }
+    .kpi .label, .kpi-label { display: block; color: var(--muted); font-size: 13px; font-weight: 650 }
+    .kpi .value, .kpi-value { display: block; margin-block: 8px; color: var(--teal); font: 500 clamp(27px, 3.3vw, 44px)/1.07 var(--serif); letter-spacing: -.055em; font-variant-numeric: lining-nums tabular-nums }
+    .kpi .detail, .kpi-detail, .subtitle, figcaption, .caption, .small, small { color: var(--muted); font-size: 13px; line-height: 1.5 }
+    .callout, .note { padding: 14px 18px; background: var(--teal-soft); border-inline-start: 3px solid var(--teal); border-radius: 0 8px 8px 0; margin: 12px 0 18px; max-width: 100% }
+    .note { background: var(--ochre-soft); border-color: var(--ochre); font-size: 14px }
+    .callout p, .note p { margin-bottom: 4px }
+    .callout p:last-child, .note p:last-child { margin-bottom: 0 }
+    .table-wrap { overflow: auto; max-width: 100%; margin-block: 12px; border: 1px solid var(--line); border-radius: 9px; scrollbar-width: thin }
+    table { width: 100%; border-spacing: 0; border-collapse: collapse; font-size: 14px; line-height: 1.4; background: var(--surface); font-variant-numeric: tabular-nums }
+    caption { color: var(--muted); font-size: 13px; text-align: start; padding: 9px 12px }
+    td, th { padding: 11px 13px; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line) }
+    th { font-weight: 650 }
+    thead th { background: #edf0e7; color: #2b4c3f; font-size: 12px; line-height: 1.36; vertical-align: bottom }
+    tbody tr:last-child > * { border-bottom: 0 }
+    tbody tr:nth-child(even) { background: #f7f8f2 }
+    td.num, th.num, .numeric { text-align: right; font-variant-numeric: tabular-nums }
+    .controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 19px; padding: 14px 16px; margin: 12px 0 19px; border-radius: 9px; background: #edf0e7 }
+    .controls label { display: inline-grid; gap: 4px; max-width: 100%; font-weight: 600; font-size: 13px; color: var(--ink) }
+    .controls label:has(input[type="checkbox"]), .controls label:has(input[type="radio"]) { display: inline-flex; gap: 7px; align-items: center }
+    select, input[type="number"], input[type="text"] { max-width: 100%; padding: 7px 9px; height: 38px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-dark); border-radius: 5px; font: 14px var(--sans) }
+    input { accent-color: var(--teal) }
+    input[type="range"] { min-width: 95px; max-width: 100% }
+    .controls button, .button { padding: 7px 14px; min-height: 36px; border: 1px solid var(--line-dark); border-radius: 5px; color: var(--teal); background: var(--surface); font-weight: 600; font-size: 14px }
+    .controls button:hover, .button:hover { border-color: var(--teal); background: var(--teal-soft) }
+    .controls button[aria-pressed="true"] { color: #fff; background: var(--teal); border-color: var(--teal) }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 9px 0; font-size: 13px; color: var(--muted) }
+    .legend > * { display: inline-flex; align-items: center; gap: 6px }
+    .swatch { display: inline-block; width: .8em; height: .8em; border-radius: 3px; background: var(--teal) }
+    .chart { width: 100%; display: block; min-width: 0; overflow: auto; margin-block: 12px }
+    svg.chart, .chart svg { max-width: 100%; height: auto; font-family: var(--sans) }
+    .chart .axis, .chart .gridline { stroke: var(--line) }
+    .chart .zero { stroke: var(--muted); stroke-dasharray: 4 4 }
+    .chart .ci { stroke: var(--teal); stroke-width: 2 }
+    .chart .dot, .chart .bar { fill: var(--teal) }
+    .chart .tick { fill: var(--muted); font: 12px var(--sans) }
+    details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0 15px; margin-block: 10px }
+    summary { padding: 10px 0; font-size: 14px; font-weight: 650; color: var(--teal) }
+    details[open] summary { margin-bottom: 4px }
+    code, pre, .mono { font-family: var(--mono); font-size: .91em }
+    pre { padding: 14px 16px; background: #e8ede4; border-radius: 7px; overflow: auto }
+    code { overflow-wrap: anywhere }
+    .site-footer { border-top: 1px solid var(--line-dark) }
+    .footer-inner { color: var(--muted); padding-block: 20px; font-size: 12px; justify-content: space-between; gap: 15px; flex-wrap: wrap }
+    .footer-inner a { color: var(--muted) }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+    @media (max-width: 840px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(155px, .35fr); gap: 19px }
+      .hero-link { gap: 9px }
+      .hero-link .arrow { display: none }
+      .grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)) }
+    }
+    @media (max-width: 660px) {
+      .hero { display: block }
+      .hero-links { display: none }
+      .navigation { gap: 6px }
+      .tab { padding-inline: 7px; font-size: 13px }
+      .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr) }
+      .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 158px), 1fr)); gap: 9px }
+      .kpi { padding: 14px }
+      .controls { gap: 10px; padding: 12px }
+      td, th { padding: 9px 10px }
+      table { font-size: 13px }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 3px }
+    }
+    @media (max-width: 380px) {
+      .brand { gap: 7px; font-size: 12px }
+      .navigation { gap: 1px }
+      .tab { font-size: 12px; padding-inline: 5px }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important } }
+    @media print {
+      @page { margin: 13mm }
+      html, body { background: #fff; color: #111; font-size: 10pt }
+      .container { max-width: none; padding-inline: 0 }
+      .masthead { color: #222; background: #fff; border-color: #a7aea5 }
+      .masthead-inner { min-height: 8mm }
+      .brand-icon { color: var(--teal) }
+      .hero { display: block; padding-block: 5mm }
+      .hero h1 { font-size: 31pt }
+      .hero .intro { font-size: 10pt }
+      .hero-links, .print-btn, .nav-band, .skip, .footer-inner a { display: none !important }
+      main.container { padding-top: 4mm; padding-bottom: 4mm }
+      .panel, .panel[hidden] { display: block !important }
+      .panel + .panel { break-before: page }
+      .section { margin-bottom: 5mm }
+      .section + .section { padding-top: 3mm }
+      .card, .kpi { padding: 3mm; box-shadow: none }
+      .grid-2, .grid-3, .kpi-grid { display: block; margin-bottom: 3mm }
+      .grid-2 > *, .grid-3 > *, .kpi-grid > * { margin-block: 2mm }
+      h2, h3, h4, summary, figcaption { break-after: avoid }
+      tr, .kpi, .note, .callout, figure svg { break-inside: avoid }
+      .chart, .table-wrap, pre { overflow: visible }
+      .table-wrap { border: 0 }
+      table { font-size: 8pt }
+      td, th { padding: 1.8mm }
+      thead { display: table-header-group }
+      details > * { display: block }
+      details, .controls, .note, .callout { padding-inline: 3mm }
+      .controls button, .button { display: none }
+      a { color: currentColor }
+      pre { white-space: pre-wrap }
+      .site-footer { margin-top: 4mm }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand">
+        <svg aria-hidden="true" focusable="false" class="brand-icon" viewBox="0 0 28 28" fill="none">
+          <path d="M4 22.5V10.5m10 12V6m10 16.5v-17M1 14.5h6m4-4h6m4-3h6" stroke="currentColor" stroke-width="2"/>
+          <circle cx="4" cy="14.5" r="3" fill="currentColor"/><circle cx="14" cy="10.5" r="3" fill="currentColor"/><circle cx="24" cy="7.5" r="3" fill="currentColor"/>
+        </svg>
+        <span>HSG</span><span class="brand-separator" aria-hidden="true">/</span><span>Causal Machine Learning</span>
+      </div>
+      <button type="button" class="print-btn" id="print-report" aria-label="Print all dashboard sections">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 7V2.5h10V7M5 14H2.5V8.5A1.5 1.5 0 0 1 4 7h12a1.5 1.5 0 0 1 1.5 1.5V14H15"/><path d="M5 12.5h10v5H5z"/><path d="M14.5 9.6h1"/></svg>
+        Print
+      </button>
+    </div>
+  </header>
+  <div class="container hero">
+    <div>
+      <p class="eyebrow">Lectures 4 &amp; 5</p>
+      <h1>Who benefits from a programme?</h1>
+      <p class="intro">Explore how training and employment programmes affect different jobseekers, then compare rules for assigning programme places.</p>
+    </div>
+    <div class="hero-links" aria-label="Lecture topics">
+      <a href="#lecture4" class="hero-link" data-panel-link="lecture4"><span class="index">04</span><span class="topic">Treatment effects</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="#lecture5" class="hero-link" data-panel-link="lecture5"><span class="index">05</span><span class="topic">Policy decisions</span><span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="nav-band">
+    <div class="container">
+      <div class="navigation" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" class="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">Overview</button>
+        <button type="button" role="tab" class="tab" id="tab-lecture4" aria-controls="panel-lecture4" aria-selected="false" tabindex="-1">Lecture 4</button>
+        <button type="button" role="tab" class="tab" id="tab-lecture5" aria-controls="panel-lecture5" aria-selected="false" tabindex="-1">Lecture 5</button>
+        <button type="button" role="tab" class="tab" id="tab-methods" aria-controls="panel-methods" aria-selected="false" tabindex="-1">Data &amp; methods</button>
+      </div>
+    </div>
+  </div>
+  <main id="results" class="container" tabindex="-1">
+    <noscript><p>This dashboard uses JavaScript to display the saved exercise results. Enable JavaScript and reopen the file.</p></noscript>
+    <section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0"></section>
+    <section class="panel" role="tabpanel" id="panel-lecture4" aria-labelledby="tab-lecture4" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-lecture5" aria-labelledby="tab-lecture5" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-methods" aria-labelledby="tab-methods" tabindex="0" hidden></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner">
+    <span>University of St. Gallen · Causal Machine Learning &amp; Artificial Intelligence for Economists</span>
+    <a href="#methods" data-panel-link="methods">Data &amp; methods</a>
+  </div></footer>
+  <script type="application/json" id="report-data">__REPORT_DATA__</script>
+  <script>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll('.navigation [role="tab"]'));
+      const panels = new Map(tabs.map(tab => [tab.id.slice(4), document.getElementById(tab.getAttribute('aria-controls'))]));
+      const tabFor = id => document.getElementById('tab-' + id);
+
+      function activate(id) {
+        if (!panels.has(id)) return false;
+        for (const [name, panel] of panels) {
+          const selected = name === id;
+          const tab = tabFor(name);
+          panel.hidden = !selected;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        }
+        return true;
+      }
+      function showPanel(id, focus = false) {
+        if (!activate(id)) return;
+        const hash = '#' + id;
+        if (location.hash !== hash) location.hash = id;
+        if (focus) tabFor(id).focus();
+      }
+      window.showPanel = showPanel;
+      const syncFromHash = () => {
+        const id = location.hash.slice(1);
+        if (id === 'results') return;
+        activate(panels.has(id) ? id : 'overview');
+      };
+      window.addEventListener('hashchange', syncFromHash);
+      for (const [index, tab] of tabs.entries()) {
+        tab.addEventListener('click', () => showPanel(tab.id.slice(4)));
+        tab.addEventListener('keydown', event => {
+          const length = tabs.length;
+          const next = {ArrowLeft: (index + length - 1) % length, ArrowRight: (index + 1) % length, Home: 0, End: length - 1}[event.key];
+          if (next === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+          event.preventDefault();
+          showPanel(tabs[next].id.slice(4), true);
+        });
+      }
+      document.addEventListener('click', event => {
+        const link = event.target.closest('[data-panel-link], a[href^="#"]');
+        if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const target = link.dataset.panelLink || link.hash?.slice(1);
+        if (!panels.has(target)) return;
+        event.preventDefault();
+        showPanel(target, true);
+      });
+      let closedDetails = [];
+      window.addEventListener('beforeprint', () => {
+        closedDetails = Array.from(document.querySelectorAll('main details:not([open])'));
+        closedDetails.forEach(item => { item.open = true; });
+      });
+      window.addEventListener('afterprint', () => {
+        closedDetails.forEach(item => { item.open = false; });
+        closedDetails = [];
+      });
+      document.getElementById('print-report').addEventListener('click', () => window.print());
+      syncFromHash();
+    })();
+  </script>
+  <script>__REPORT_JS__</script>
+</body>
+</html>

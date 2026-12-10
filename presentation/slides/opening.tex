@@ -1,0 +1,46 @@
+% !TeX root = ../presentation.tex
+\Speaker{\PresenterOne}{0:00–0:50}{Introduce the empty room, then trace what happens under each booking rule.}
+
+\Slide{\DeckTitle}{OPENING}{\DeckSubtitle}
+  {Illustrative seminar case. The pilot, timings and counts are examples, not University of St.Gallen booking records.}{
+  \Word[Forest]{30}{133}{11}{\Caps{RESEARCH QUESTION}}
+  \Txt{30}{166}{415}{28}{35}{\bfseries Could a waitlist return an empty room to students who need it?}
+  \HRule{30}{362}{416}
+  \ifdefempty{\DeckLogo}{\def\CreditLeft{30}}{%
+    \FitImage{30}{391}{58}{58}{\DeckLogo}
+    \def\CreditLeft{103}}
+  \Word{\CreditLeft}{394}{17}{\bfseries\DeckAuthors}
+  \Txt[Muted]{\CreditLeft}{424}{446-\CreditLeft}{13.5}{18}{\DeckCourse{} · \DeckDate}
+
+  % This whole panel can also be replaced with \FitImage{x}{y}{w}{h}{assets/...}.
+  \Panel[6]{478}{112}{452}{391}{Deep}
+  \Word[SoftGreen]{506}{142}{11}{\Caps{ONE BOOKING / EXAMPLE}}
+  \Word[white]{506}{178}{31}{\bfseries Room 04}
+  \HRule[Forest]{506}{242}{396}
+  \Word[SoftGreen]{506}{267}{17}{\bfseries 14:00}
+  \Txt[white]{604}{267}{292}{17}{22}{The booking starts. The room is still empty.}
+  \HRule[Forest]{506}{334}{396}
+  \Word[SoftGreen]{506}{361}{17}{\bfseries 14:10}
+  \Txt[white]{604}{361}{292}{17}{22}{The grace period ends. Who gets the slot now?}
+}
+\Cue{0:00–0:20}{Start outside Room 04}
+  {Imagine standing outside an empty room marked “reserved.” Another group could use it now. The pilot changes who hears that the room is free.}
+
+\Slide{Change one step at the front desk}{PILOT DESIGN}
+  {Under both rules, the original group has ten minutes to check in.}
+  {Comparison design for the illustrative library pilot.}{
+  \Panel[5]{30}{116}{440}{308}{Wash}
+  \IconBadge{70}{158}{19}{clock}{white}
+  \Word[Muted]{105}{152}{11.5}{\Caps{DESK ONLY}}
+  \Txt{54}{211}{389}{23}{28}{\bfseries Wait for a walk-in}
+  \Txt{54}{282}{380}{17}{23}{Staff can offer the room to someone already at the desk. If nobody asks, the slot stays empty.}
+
+  \Panel[5]{490}{116}{440}{308}{Pale}
+  \IconBadge{530}{158}{19}{bell}{white}
+  \Word[Forest]{565}{152}{11.5}{\Caps{DESK + WAITLIST}}
+  \Txt{514}{211}{389}{23}{28}{\bfseries Alert the next group}
+  \Txt{514}{282}{380}{17}{23}{Staff can also message the first group on the waitlist. The room counts as filled only when a group checks in.}
+  \Takeaway{Measure}{Of the slots released under each rule, how many did another group actually use?}
+}
+\Cue{0:20–0:50}{Hold the grace period constant}
+  {Walk-ins can take a room under either rule. The only change is the message to the waitlist. Hand over to \PresenterTwo{} for the comparison.}

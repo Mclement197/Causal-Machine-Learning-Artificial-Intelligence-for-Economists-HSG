@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>ALMP · Lecture 3 | Causal effects dashboard</title>
+<style>
+  :root{--bg:#f4f6f9;--paper:#fff;--text:#17233b;--muted:#64718a;--line:#e4e9f0;--indigo:#525bd9;--teal:#079f95;--coral:#dc7854;--good:#137a63;--soft:#eaf7f2;--shadow:0 7px 30px rgba(28,46,80,.055)}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit}
+  .wrap{max-width:1170px;margin:auto;padding:36px 28px 44px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800;color:var(--indigo)}
+  h1{font-size:clamp(27px,3.3vw,40px);letter-spacing:-.045em;line-height:1.13;margin:8px 0 11px}h2{font-size:19px;letter-spacing:-.025em;margin:0 0 4px}h3{font-size:14px;margin:0 0 8px}.lead{color:var(--muted);max-width:650px;margin:0;font-size:14px}
+  .header{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:25px}.selector{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:260px;box-shadow:var(--shadow)}.selector label{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}.selector select{appearance:none;background:linear-gradient(45deg, transparent 50%,var(--muted) 50%) calc(100% - 15px) 55% / 6px 6px no-repeat,linear-gradient(135deg,var(--muted) 50%,transparent 50%) calc(100% - 9px) 55% / 6px 6px no-repeat;border:0;width:100%;font:600 14px inherit;color:var(--text);padding:5px 20px 3px 0;outline:none;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.kpi{padding:20px}.kpi .name{font-size:12px;color:var(--muted);font-weight:650}.kpi .value{font-size:clamp(22px,2.4vw,29px);font-weight:800;line-height:1.2;letter-spacing:-.045em;margin-top:8px;white-space:nowrap}.kpi .desc{font-size:12px;color:var(--muted);margin-top:9px}.positive{color:var(--good)}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}.chart-card{padding:20px 20px 15px}.section-sub{font-size:12px;color:var(--muted);margin:0 0 10px}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:7px}.legend-item{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:11px}.dot{height:9px;width:9px;border-radius:50%;display:inline-block}
+  .svg-chart{display:block;width:100%;height:auto;overflow:visible}.axis-warning{color:var(--muted);font-size:11px;margin:2px 0 0}.bodygrid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}.panel{padding:21px 23px}.insight{display:flex;gap:10px;align-items:flex-start;margin-top:14px}.icon{width:26px;height:26px;background:var(--soft);border-radius:9px;color:var(--good);font-weight:800;flex:none;display:flex;justify-content:center;align-items:center;font-size:15px}.insight strong{font-size:13px;display:block}.insight p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}.gap-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.small{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:12px}th{color:var(--muted);font-weight:700;text-align:left;white-space:nowrap;font-size:11px}td,th{padding:10px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.emph{font-weight:750}tr:last-child td{border:0}.note{margin-top:12px;color:var(--muted);font-size:11.5px;line-height:1.55}.pill{display:inline-block;font-size:10px;font-weight:750;background:#edf4ff;color:#3455ac;border-radius:99px;padding:3px 7px}
+  details{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:0 22px;box-shadow:var(--shadow)}summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:17px 0;font-weight:750}summary::after{content:'+';font-size:22px;color:var(--muted);font-weight:450}details[open] summary::after{content:'−'}summary::-webkit-details-marker{display:none}.table-scroll{overflow-x:auto;padding-bottom:15px}.assumption{margin-top:18px;display:flex;gap:11px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:12px}.assumption b{color:var(--text)}.footer{font-size:11px;color:#7b879a;margin-top:17px;text-align:right}
+  @media(max-width:920px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bodygrid{grid-template-columns:1fr}}@media(max-width:690px){.wrap{padding:23px 15px}.header{flex-direction:column;align-items:stretch}.selector{min-width:0}.charts{grid-template-columns:1fr}.chart-card{padding:17px 13px 13px}.kpi{padding:16px}.kpi .value{font-size:23px}.panel{padding:18px}.gap-head{display:block}.footer{text-align:left}.kpis{gap:9px}}
+  @media print{.wrap{max-width:none;padding:16px}.selector{display:none}.card,details{break-inside:avoid;box-shadow:none}.bodygrid{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(4,1fr)}body{background:white}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="header">
+    <div>
+      <div class="eyebrow">Causal Machine Learning · Lecture 3</div>
+      <h1>Do labour-market programmes work?</h1>
+      <p class="lead">Double Machine Learning estimates for 80,000 unemployed individuals. Explore estimated effects on monthly earnings and employment, broken down by sex and first-stage model.</p>
+    </div>
+    <div class="selector"><label for="method">Compare ML methods</label><select id="method"><option value="All">All models</option><option value="Ridge">Ridge</option><option value="LASSO">LASSO</option><option value="Random Forest">Random Forest</option></select></div>
+  </header>
+  <section class="kpis" aria-label="Key findings">
+    <div class="card kpi"><div class="name">Estimated earnings gain</div><div class="value positive" id="earnKpi">+598–615</div><div class="desc">Local currency / month · overall ATE</div></div>
+    <div class="card kpi"><div class="name">Estimated employment gain</div><div class="value positive" id="emplKpi">+9.54–10.10 pp</div><div class="desc">Percentage points · overall ATE</div></div>
+    <div class="card kpi"><div class="name">People in sample</div><div class="value">80,000</div><div class="desc">45,161 treated · 56.5% participation</div></div>
+    <div class="card kpi"><div class="name">Sex differences</div><div class="value" style="font-size:24px">Different gains</div><div class="desc">Men: earnings · Women: employment</div></div>
+  </section>
+  <section class="charts" aria-label="Estimated treatment effects and confidence intervals">
+    <article class="card chart-card"><h2>Monthly earnings</h2><p class="section-sub">ATE, local currency per month · 95% confidence intervals</p><svg id="earnChart" class="svg-chart" viewBox="0 0 500 270" role="img" aria-label="Earnings ATE estimates by population group, with confidence intervals"></svg><div class="legend" id="earnLegend"></div><p class="axis-warning">Axis zoomed to show differences between estimates.</p></article>
+    <article class="card chart-card"><h2>Employment probability</h2><p class="section-sub">ATE, percentage-point change · 95% confidence intervals</p><svg id="emplChart" class="svg-chart" viewBox="0 0 500 270" role="img" aria-label="Employment ATE estimates by population group, with confidence intervals"></svg><div class="legend" id="emplLegend"></div><p class="axis-warning">Axis zoomed to show differences between estimates.</p></article>
+  </section>
+  <section class="bodygrid">
+    <article class="card panel"><h2>What do the results say?</h2>
+      <div class="insight"><span class="icon">✓</span><div><strong>Positive overall effects across all three ML methods</strong><p id="insight1">Estimated earnings increase by 598–615 units per month, while employment rises by 9.54–10.10 percentage points.</p></div></div>
+      <div class="insight"><span class="icon">↗</span><div><strong>Men gain more in earnings</strong><p id="insight2">Their estimated earnings effect is 157–160 local currency units per month larger than for women. Differences are statistically detectable.</p></div></div>
+      <div class="insight"><span class="icon">↗</span><div><strong>Women gain more in employment</strong><p id="insight3">Their employment effect is 1.50–1.88 percentage points larger than for men. Differences are statistically detectable.</p></div></div>
+      <div class="insight"><span class="icon">≈</span><div><strong>Results are fairly stable across models</strong><p>Ridge and LASSO deliver nearly identical earnings estimates; Random Forest is somewhat higher. The models do not produce exactly identical estimates.</p></div></div>
+    </article>
+    <article class="card panel"><div class="gap-head"><h2>Gender difference tests</h2><span class="small">Men minus women</span></div><p class="section-sub">Positive earnings gap = larger effect for men. Negative employment gap = larger effect for women.</p>
+      <div class="table-scroll"><table><thead><tr><th>Model</th><th class="num">Earnings gap</th><th class="num">Employment gap</th><th class="num">Employment p</th></tr></thead><tbody id="gapRows"></tbody></table></div>
+      <p class="note">Earnings gap is in local currency/month; employment gap is in percentage points. Earnings difference p-values are all &lt; 0.0001. Tests are approximate and compare subgroup estimates.</p>
+      <div style="margin-top:20px;padding:14px 15px;border-radius:12px;background:#f6f8fc;border:1px solid var(--line)"><div style="font-size:11px;font-weight:800;color:var(--indigo);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px">How to read a confidence interval</div><div style="font-size:12px;color:var(--muted)">Dots show ATE estimates; horizontal lines show 95% confidence intervals. Narrower lines indicate greater statistical precision, <b>not</b> stronger causal identification.</div></div>
+    </article>
+  </section>
+  <details id="details"><summary>View the exact numerical estimates <span class="pill">18 estimates</span></summary><div class="table-scroll"><table><thead><tr><th>Outcome</th><th>Group</th><th>Model</th><th class="num">ATE</th><th class="num">SE</th><th class="num">95% CI</th></tr></thead><tbody id="rawRows"></tbody></table></div></details>
+  <section class="assumption"><div style="flex:none;font-size:19px">ⓘ</div><div><b>Interpretation caveat.</b> These are estimated ATEs, not guaranteed causal effects. The interpretation requires unconfoundedness, sufficient treatment overlap, appropriate pre-treatment controls and adequately estimated nuisance functions. Statistical significance does not test those identification assumptions. P-values shown as 0.0 in the original output are rounded, not literally zero. The dashboard uses only the output you provided, with no additional model fitting.</div></section>
+  <div class="footer">Source: Lecture 3 DoubleML output supplied by the user · Interactive, self-contained HTML</div>
+</main>
+<script>
+const records=[
+['Earnings','All','Ridge',80000,598.2008,11.1920,576.2650,620.1367],
+['Earnings','Women','Ridge',31952,499.8092,18.5982,463.3573,536.2611],
+['Earnings','Men','Ridge',48048,656.9305,13.9296,629.6289,684.2321],
+['Earnings','All','LASSO',80000,598.2021,11.1918,576.2666,620.1376],
+['Earnings','Women','LASSO',31952,499.7269,18.5974,463.2766,536.1772],
+['Earnings','Men','LASSO',48048,656.9234,13.9291,629.6229,684.2239],
+['Earnings','All','Random Forest',80000,614.7133,11.7287,591.7255,637.7011],
+['Earnings','Women','Random Forest',31952,524.2581,20.4632,484.1510,564.3653],
+['Earnings','Men','Random Forest',48048,684.5899,14.2484,656.6636,712.5162],
+['Employed','All','Ridge',80000,.0954,.0032,.0890,.1017],
+['Employed','Women','Ridge',31952,.1060,.0052,.0959,.1162],
+['Employed','Men','Ridge',48048,.0872,.0042,.0790,.0954],
+['Employed','All','LASSO',80000,.1007,.0033,.0942,.1072],
+['Employed','Women','LASSO',31952,.1113,.0053,.1010,.1216],
+['Employed','Men','LASSO',48048,.0942,.0043,.0858,.1026],
+['Employed','All','Random Forest',80000,.1010,.0033,.0945,.1076],
+['Employed','Women','Random Forest',31952,.1101,.0054,.0995,.1207],
+['Employed','Men','Random Forest',48048,.0950,.0043,.0866,.1034]
+].map(([outcome,group,method,n,ate,se,lo,hi])=>({outcome,group,method,n,ate,se,lo,hi}));
+const differences={
+'Ridge':{earn:157.1213,empl:-.0188,p:.0046},
+'LASSO':{earn:157.1965,empl:-.0171,p:.0120},
+'Random Forest':{earn:160.3318,empl:-.0150,p:.0294}
+};
+const colors={'Ridge':'#525bd9','LASSO':'#079f95','Random Forest':'#dc7854'};
+const methods=['Ridge','LASSO','Random Forest'];
+const groups=['All','Women','Men'];
+const NS='http://www.w3.org/2000/svg';
+const num=(v,d=1)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pp=(v,d=2)=>num(v*100,d);
+function node(name,attrs={},text=null){const e=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==null)e.textContent=text;return e;}
+function drawChart(id,outcome,filter){
+ const svg=document.getElementById(id);svg.replaceChildren();
+ const all=records.filter(r=>r.outcome===outcome&&(filter==='All'||r.method===filter));
+ const domain=outcome==='Earnings'?[420,740]:[.065,.135];
+ const left=89,right=480,top=24,bottom=223;
+ const X=v=>left+(v-domain[0])/(domain[1]-domain[0])*(right-left);
+ const Y=g=>({All:59,Women:122,Men:185})[g];
+ // group stripes
+ for(const [i,g] of groups.entries()){
+   const y=Y(g);
+   if(i%2===0)svg.appendChild(node('rect',{x:0,y:y-28,width:500,height:56,rx:7,fill:'#f7f9fc'}));
+   svg.appendChild(node('text',{x:74,y:y+4,'text-anchor':'end',fill:'#35435c','font-size':13,'font-weight':650},g));
+ }
+ const ticks=outcome==='Earnings'?[450,500,550,600,650,700]:[.07,.08,.09,.10,.11,.12,.13];
+ ticks.forEach(t=>{
+  const x=X(t);
+  svg.appendChild(node('line',{x1:x,y1:24,x2:x,y2:220,stroke:'#e2e8f0','stroke-width':1}));
+  svg.appendChild(node('text',{x,y:244,'text-anchor':'middle',fill:'#78859a','font-size':11},outcome==='Earnings'?num(t,0):pp(t,0)));
+ });
+ all.forEach(r=>{
+   const offset=filter==='All'?({'Ridge':-11,'LASSO':0,'Random Forest':11})[r.method]:0;
+   const y=Y(r.group)+offset;
+   const color=colors[r.method],xl=X(r.lo),xh=X(r.hi),xp=X(r.ate);
+   const label=`${r.method} · ${r.group} · ${outcome}: ${outcome==='Earnings'?num(r.ate,1)+' local units/month':pp(r.ate)+' pp'}; 95% CI [${outcome==='Earnings'?num(r.lo,1):pp(r.lo)}, ${outcome==='Earnings'?num(r.hi,1):pp(r.hi)}]`;
+   const g=node('g',{'aria-label':label});g.appendChild(node('title',{},label));
+   g.appendChild(node('line',{x1:xl,y1:y,x2:xh,y2:y,stroke:color,'stroke-width':2.9,'stroke-linecap':'round',opacity:.92}));
+   for(const xc of [xl,xh])g.appendChild(node('line',{x1:xc,y1:y-4,x2:xc,y2:y+4,stroke:color,'stroke-width':1.6,opacity:.86}));
+   g.appendChild(node('circle',{cx:xp,cy:y,r:5.2,fill:color,stroke:'#fff','stroke-width':1.5}));
+   svg.appendChild(g);
+ });
+ svg.appendChild(node('text',{x:283,y:267,'text-anchor':'middle',fill:'#7b879b','font-size':10},outcome==='Earnings'?'Local currency / month':'Percentage points'));
+ const legend=document.getElementById(outcome==='Earnings'?'earnLegend':'emplLegend');
+ legend.innerHTML=(filter==='All'?methods:[filter]).map(m=>`<span class="legend-item"><span class="dot" style="background:${colors[m]}"></span>${m}</span>`).join('');
+}
+function refresh(){
+ const filter=document.getElementById('method').value;
+ drawChart('earnChart','Earnings',filter);drawChart('emplChart','Employed',filter);
+ const m=filter==='All'?methods:[filter];
+ const ear=records.filter(r=>r.outcome==='Earnings'&&r.group==='All'&&m.includes(r.method)).map(r=>r.ate);
+ const emp=records.filter(r=>r.outcome==='Employed'&&r.group==='All'&&m.includes(r.method)).map(r=>r.ate);
+ document.getElementById('earnKpi').textContent=filter==='All'?`+${num(Math.min(...ear),0)}–${num(Math.max(...ear),0)}`:`+${num(ear[0],1)}`;
+ document.getElementById('emplKpi').textContent=filter==='All'?`+${pp(Math.min(...emp))}–${pp(Math.max(...emp))} pp`:`+${pp(emp[0])} pp`;
+ const earnDelta=m.map(k=>differences[k].earn),emplDelta=m.map(k=>Math.abs(differences[k].empl)*100);
+ document.getElementById('insight1').textContent=filter==='All'?`Overall earnings rise by ${num(Math.min(...ear),0)}–${num(Math.max(...ear),0)} local units/month and employment by ${pp(Math.min(...emp))}–${pp(Math.max(...emp))} percentage points.`:`With ${filter}, overall earnings rise by ${num(ear[0],1)} local units/month and employment by ${pp(emp[0])} percentage points.`;
+ document.getElementById('insight2').textContent=filter==='All'?`The estimated earnings effect is ${num(Math.min(...earnDelta),0)}–${num(Math.max(...earnDelta),0)} local currency units/month larger for men (approximate p < 0.0001).`:`The ${filter} earnings effect is ${num(earnDelta[0],1)} local units/month larger for men (approximate p < 0.0001).`;
+ document.getElementById('insight3').textContent=filter==='All'?`The estimated employment gain is ${num(Math.min(...emplDelta),2)}–${num(Math.max(...emplDelta),2)} percentage points larger for women (approximate p = 0.0046–0.0294).`:`The ${filter} employment gain is ${num(emplDelta[0],2)} percentage points larger for women (approximate p = ${num(differences[filter].p,4)}).`;
+ document.getElementById('gapRows').innerHTML=m.map(k=>`<tr><td>${k}</td><td class="num emph">+${num(differences[k].earn,1)}</td><td class="num emph">${num(differences[k].empl*100,2)} pp</td><td class="num">${num(differences[k].p,4)}</td></tr>`).join('');
+ const filtered=records.filter(r=>m.includes(r.method));
+ document.getElementById('rawRows').innerHTML=filtered.map(r=>{const dec=r.outcome==='Earnings'?2:4;const f=v=>r.outcome==='Earnings'?num(v,2):pp(v,2)+' pp';return `<tr><td>${r.outcome}</td><td>${r.group}</td><td>${r.method}</td><td class="num emph">${f(r.ate)}</td><td class="num">${f(r.se)}</td><td class="num">[${f(r.lo)}, ${f(r.hi)}]</td></tr>`}).join('');
+ document.querySelector('details summary .pill').textContent=`${filtered.length} estimates`;
+}
+document.getElementById('method').addEventListener('change',refresh);refresh();
+</script>
+</body>
+</html>

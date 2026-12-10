@@ -1,0 +1,72 @@
+% !TeX program = xelatex
+% Build the slides and notes together: python build/build.py
+\ifdefined\HSGNotes
+  \documentclass[a4paper,11pt]{article}
+  \usepackage[margin=23mm]{geometry}
+  \usepackage{xcolor,hyperref}
+\else
+  \documentclass[aspectratio=169,10pt,usepdftitle=false]{beamer}
+  \geometry{paperwidth=960bp,paperheight=540bp}
+  \usepackage{lmodern,graphicx,tikz,bookmark,fontawesome5}
+\fi
+\usepackage{fontspec}
+\IfFontExistsTF{Segoe UI}{\setsansfont{Segoe UI}}{\setsansfont{TeX Gyre Heros}}
+\renewcommand{\familydefault}{\sfdefault}
+\XeTeXgenerateactualtext=1
+\frenchspacing
+
+% Edit these first. The cover, running header, notes and PDF metadata use them.
+\newcommand{\DeckTitle}{Giving unused study rooms a second booking}
+\newcommand{\DeckSubtitle}{A ten-minute check-in pilot for a campus library}
+\newcommand{\DeckLabel}{HSG SEMINAR}
+\newcommand{\DeckCourse}{Methods seminar}
+\newcommand{\DeckDate}{Autumn semester}
+\newcommand{\DeckLogo}{assets/hsg-logo.png} % Leave empty for a text-only cover.
+\newcommand{\PresenterOne}{Alex}
+\newcommand{\PresenterTwo}{Sam}
+\newcommand{\DeckAuthors}{\PresenterOne{} and \PresenterTwo}
+
+\definecolor{Ink}{HTML}{203934}
+\definecolor{Muted}{HTML}{50655F}
+\definecolor{Forest}{HTML}{205F47}
+\hypersetup{pdftitle={\DeckTitle},pdfauthor={\DeckAuthors},pdfsubject={\DeckCourse},hidelinks}
+
+\ifdefined\HSGNotes
+  \hypersetup{pdftitle={Speaker notes: \DeckTitle}}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{4pt}
+  \raggedbottom
+  \newcounter{speaker}
+  \newcounter{noteslide}
+  \newcommand{\DeckPart}[1]{}
+  \newcommand{\Slide}[5]{\stepcounter{noteslide}}
+  \newcommand{\Speaker}[3]{%
+    \ifnum\value{speaker}>0\clearpage\fi\stepcounter{speaker}%
+    \pdfbookmark[0]{#1}{speaker-\thespeaker}%
+    {\small\bfseries\color{Forest}\DeckLabel\quad / \quad SPEAKER NOTES}\par
+    {\Large\bfseries\color{Ink}\DeckTitle}\par
+    {\large\color{Forest}#1\quad / \quad #2}\par
+    {\color{Muted}#3}\par\medskip\hrule\medskip}
+  % The guide lives in build/, one level below the public deck.
+  \newcommand{\SlideNumber}{\href[page=\arabic{noteslide}]{../presentation.pdf}{SLIDE \arabic{noteslide}}}
+  \newcommand{\Cue}[3]{%
+    \medskip{\small\bfseries\color{Forest}\SlideNumber\quad / \quad #1}\par
+    {\large\bfseries\color{Ink}#2}\par #3\par}
+  \newcommand{\BackupCue}[1]{%
+    \medskip{\small\bfseries\color{Forest}\SlideNumber\quad / \quad Q\&A ONLY}\par #1\par}
+\else
+  \input{slide-style.tex}
+  \newcommand{\Speaker}[3]{}
+  \newcommand{\Cue}[3]{}
+  \newcommand{\BackupCue}[1]{}
+\fi
+
+\begin{document}
+\DeckPart{Question and design}
+\input{slides/opening.tex}
+\DeckPart{Evidence and decision}
+\input{slides/evidence.tex}
+\input{slides/decision.tex}
+\DeckPart{Questions}
+\input{slides/appendix.tex}
+\end{document}

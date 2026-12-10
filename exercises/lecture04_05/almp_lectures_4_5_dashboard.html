@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Results and methods for the HSG causal machine learning exercises on treatment effect heterogeneity and policy decisions.">
+  <title>Treatment effects and policy decisions | HSG Causal Machine Learning</title>
+  <style>
+    :root {
+      --paper: #f6f5ef;
+      --surface: #ffFef9;
+      --ink: #182d2a;
+      --muted: #526460;
+      --line: #d3d8cb;
+      --line-dark: #a2afa3;
+      --teal: #065e4c;
+      --teal-soft: #e4eee5;
+      --ochre: #8d510e;
+      --ochre-soft: #fbefdb;
+      --purple: #634c78;
+      --purple-soft: #eee8f1;
+      --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --gutter: clamp(16px, 4vw, 58px);
+      --radius: 13px;
+    }
+    *, *::before, *::after { box-sizing: border-box }
+    html { background: var(--paper); scroll-padding-top: 1rem }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.58 var(--sans); overflow-wrap: break-word }
+    button, input, select { font: inherit }
+    button, select, summary { cursor: pointer }
+    :focus-visible { outline: 3px solid #14775d; outline-offset: 4px }
+    a { color: var(--teal); text-decoration-thickness: .08em; text-underline-offset: .16em }
+    button { color: var(--ink) }
+    p, li { max-width: 85ch }
+    h1, h2, h3, h4, p, figure, ul, ol, pre { margin-top: 0 }
+    h1, h2, h3, h4 { text-wrap: balance }
+    h2, h3, h4 { line-height: 1.24 }
+    h2 { margin-bottom: .55em; font: 500 clamp(28px, 3vw, 43px)/1.13 var(--serif); letter-spacing: -.045em }
+    h3 { margin-bottom: .55em; font-size: clamp(17px, 1.65vw, 22px); letter-spacing: -.033em }
+    h4 { margin-bottom: .5em; font-size: 16px }
+    p { margin-bottom: .85em }
+    figure { margin-inline: 0 }
+    ul, ol { padding-inline-start: 1.35em }
+    li + li { margin-top: .33em }
+    .container { max-width: 1390px; margin-inline: auto; padding-inline: var(--gutter) }
+    .skip { position: absolute; z-index: 9; left: 12px; top: 8px; padding: 9px 15px; transform: translateY(-180%); background: white; border: 1px solid var(--teal); border-radius: 5px }
+    .skip:focus { transform: none }
+    .masthead { color: #f8fbf1; background: #183831; border-bottom: 1px solid #29463e }
+    .masthead-inner, .brand, .print-btn, .navigation, .hero-link, .footer-inner { display: flex; align-items: center }
+    .masthead-inner { min-height: 54px; justify-content: space-between; gap: 16px }
+    .brand { gap: 11px; font-weight: 600; font-size: 14px; letter-spacing: -.012em }
+    .brand-icon { height: 25px; width: 25px; flex: 0 0 25px; color: #b9d5ac }
+    .brand-separator { color: #85a498; font-weight: 400 }
+    .print-btn { gap: 8px; color: #e4ede2; background: transparent; padding: 5px 0 5px 10px; border: 0; font-size: 13px }
+    .print-btn:hover { color: white; text-decoration: underline }
+    .masthead :focus-visible { outline-color: #d1e8bc }
+    .hero { padding-block: clamp(32px, 4.8vw, 68px) clamp(25px, 3.5vw, 49px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, .36fr); align-items: center; gap: clamp(24px, 4vw, 70px) }
+    .hero h1 { margin: 6px 0 12px; font: 500 clamp(41px, 5.4vw, 75px)/1.02 var(--serif); letter-spacing: -.063em }
+    .hero .intro { color: var(--muted); font-size: clamp(15px, 1.35vw, 18px); line-height: 1.5; margin: 0; max-width: 61ch }
+    .eyebrow, .overline { display: block; margin: 0 0 8px; font-size: 11px; font-weight: 740; letter-spacing: .13em; line-height: 1.45; text-transform: uppercase; color: var(--teal) }
+    .hero-links { border-left: 1px solid var(--line-dark); padding-left: clamp(16px, 2.2vw, 36px) }
+    .hero-link { gap: 12px; color: var(--ink); text-decoration: none; padding-block: 8px; width: fit-content; line-height: 1.3 }
+    .hero-link + .hero-link { margin-top: 4px }
+    .hero-link .index { font: 13px/1 var(--mono); color: var(--teal); border: 1px solid #b3c5b3; border-radius: 100%; width: 32px; height: 32px; display: grid; place-items: center; flex: none }
+    .hero-link .topic { font-size: 14px; font-weight: 600; letter-spacing: -.013em }
+    .hero-link .arrow { color: var(--teal); margin-left: auto; transition: transform .15s }
+    .hero-link:hover .topic { text-decoration: underline; text-underline-offset: .25em }
+    .hero-link:hover .arrow { transform: translateX(2px) }
+    .nav-band { border-block: 1px solid var(--line-dark); background: #efF0e7 }
+    .navigation { gap: clamp(6px, 2.6vw, 40px); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-dark) transparent }
+    .tab { position: relative; flex: none; padding: 14px 7px 13px; background: none; border: 0; border-block-end: 3px solid transparent; color: #52615a; font-size: 14px; font-weight: 600 }
+    .tab[aria-selected="true"] { color: var(--teal); border-bottom-color: var(--teal) }
+    .tab:hover { color: var(--ink); background: #e7ebdf }
+    .tab:focus-visible { outline-offset: -4px }
+    main.container { padding-top: clamp(27px, 3.1vw, 47px); padding-bottom: 52px; min-height: 45vh }
+    .panel { min-width: 0 }
+    .panel[hidden] { display: none }
+    .panel:focus { outline: none }
+    .panel > :last-child, .card > :last-child, .callout > :last-child, .section > :last-child { margin-bottom: 0 }
+    .section { margin: 0 0 clamp(28px, 3.3vw, 49px) }
+    .section + .section { border-top: 1px solid var(--line); padding-top: clamp(23px, 2.6vw, 38px) }
+    .section-head { margin: 0 0 19px }
+    .section-head h2, .section-head h3 { margin-bottom: 6px }
+    .section-head p, .lead, .muted { color: var(--muted) }
+    .grid-2, .grid-3, .kpi-grid { display: grid; gap: clamp(12px, 1.45vw, 22px); align-items: stretch; margin-bottom: 21px }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 214px), 1fr)) }
+    .card, .kpi { min-width: 0; padding: clamp(17px, 2vw, 27px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface) }
+    .kpi { border-top: 3px solid var(--teal) }
+    .kpi:nth-child(3n+2) { border-top-color: var(--purple) }
+    .kpi:nth-child(3n) { border-top-color: var(--ochre) }
+    .kpi .label, .kpi-label { display: block; color: var(--muted); font-size: 13px; font-weight: 650 }
+    .kpi .value, .kpi-value { display: block; margin-block: 8px; color: var(--teal); font: 500 clamp(27px, 3.3vw, 44px)/1.07 var(--serif); letter-spacing: -.055em; font-variant-numeric: lining-nums tabular-nums }
+    .kpi .detail, .kpi-detail, .subtitle, figcaption, .caption, .small, small { color: var(--muted); font-size: 13px; line-height: 1.5 }
+    .callout, .note { padding: 14px 18px; background: var(--teal-soft); border-inline-start: 3px solid var(--teal); border-radius: 0 8px 8px 0; margin: 12px 0 18px; max-width: 100% }
+    .note { background: var(--ochre-soft); border-color: var(--ochre); font-size: 14px }
+    .callout p, .note p { margin-bottom: 4px }
+    .callout p:last-child, .note p:last-child { margin-bottom: 0 }
+    .table-wrap { overflow: auto; max-width: 100%; margin-block: 12px; border: 1px solid var(--line); border-radius: 9px; scrollbar-width: thin }
+    table { width: 100%; border-spacing: 0; border-collapse: collapse; font-size: 14px; line-height: 1.4; background: var(--surface); font-variant-numeric: tabular-nums }
+    caption { color: var(--muted); font-size: 13px; text-align: start; padding: 9px 12px }
+    td, th { padding: 11px 13px; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line) }
+    th { font-weight: 650 }
+    thead th { background: #edf0e7; color: #2b4c3f; font-size: 12px; line-height: 1.36; vertical-align: bottom }
+    tbody tr:last-child > * { border-bottom: 0 }
+    tbody tr:nth-child(even) { background: #f7f8f2 }
+    td.num, th.num, .numeric { text-align: right; font-variant-numeric: tabular-nums }
+    .controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 19px; padding: 14px 16px; margin: 12px 0 19px; border-radius: 9px; background: #edf0e7 }
+    .controls label { display: inline-grid; gap: 4px; max-width: 100%; font-weight: 600; font-size: 13px; color: var(--ink) }
+    .controls label:has(input[type="checkbox"]), .controls label:has(input[type="radio"]) { display: inline-flex; gap: 7px; align-items: center }
+    select, input[type="number"], input[type="text"] { max-width: 100%; padding: 7px 9px; height: 38px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-dark); border-radius: 5px; font: 14px var(--sans) }
+    input { accent-color: var(--teal) }
+    input[type="range"] { min-width: 95px; max-width: 100% }
+    .controls button, .button { padding: 7px 14px; min-height: 36px; border: 1px solid var(--line-dark); border-radius: 5px; color: var(--teal); background: var(--surface); font-weight: 600; font-size: 14px }
+    .controls button:hover, .button:hover { border-color: var(--teal); background: var(--teal-soft) }
+    .controls button[aria-pressed="true"] { color: #fff; background: var(--teal); border-color: var(--teal) }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 9px 0; font-size: 13px; color: var(--muted) }
+    .legend > * { display: inline-flex; align-items: center; gap: 6px }
+    .swatch { display: inline-block; width: .8em; height: .8em; border-radius: 3px; background: var(--teal) }
+    .chart { width: 100%; display: block; min-width: 0; overflow: auto; margin-block: 12px }
+    svg.chart, .chart svg { max-width: 100%; height: auto; font-family: var(--sans) }
+    .chart .axis, .chart .gridline { stroke: var(--line) }
+    .chart .zero { stroke: var(--muted); stroke-dasharray: 4 4 }
+    .chart .ci { stroke: var(--teal); stroke-width: 2 }
+    .chart .dot, .chart .bar { fill: var(--teal) }
+    .chart .tick { fill: var(--muted); font: 12px var(--sans) }
+    details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0 15px; margin-block: 10px }
+    summary { padding: 10px 0; font-size: 14px; font-weight: 650; color: var(--teal) }
+    details[open] summary { margin-bottom: 4px }
+    code, pre, .mono { font-family: var(--mono); font-size: .91em }
+    pre { padding: 14px 16px; background: #e8ede4; border-radius: 7px; overflow: auto }
+    code { overflow-wrap: anywhere }
+    .site-footer { border-top: 1px solid var(--line-dark) }
+    .footer-inner { color: var(--muted); padding-block: 20px; font-size: 12px; justify-content: space-between; gap: 15px; flex-wrap: wrap }
+    .footer-inner a { color: var(--muted) }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+    @media (max-width: 840px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(155px, .35fr); gap: 19px }
+      .hero-link { gap: 9px }
+      .hero-link .arrow { display: none }
+      .grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)) }
+    }
+    @media (max-width: 660px) {
+      .hero { display: block }
+      .hero-links { display: none }
+      .navigation { gap: 6px }
+      .tab { padding-inline: 7px; font-size: 13px }
+      .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr) }
+      .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 158px), 1fr)); gap: 9px }
+      .kpi { padding: 14px }
+      .controls { gap: 10px; padding: 12px }
+      td, th { padding: 9px 10px }
+      table { font-size: 13px }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 3px }
+    }
+    @media (max-width: 380px) {
+      .brand { gap: 7px; font-size: 12px }
+      .navigation { gap: 1px }
+      .tab { font-size: 12px; padding-inline: 5px }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important } }
+    @media print {
+      @page { margin: 13mm }
+      html, body { background: #fff; color: #111; font-size: 10pt }
+      .container { max-width: none; padding-inline: 0 }
+      .masthead { color: #222; background: #fff; border-color: #a7aea5 }
+      .masthead-inner { min-height: 8mm }
+      .brand-icon { color: var(--teal) }
+      .hero { display: block; padding-block: 5mm }
+      .hero h1 { font-size: 31pt }
+      .hero .intro { font-size: 10pt }
+      .hero-links, .print-btn, .nav-band, .skip, .footer-inner a { display: none !important }
+      main.container { padding-top: 4mm; padding-bottom: 4mm }
+      .panel, .panel[hidden] { display: block !important }
+      .panel + .panel { break-before: page }
+      .section { margin-bottom: 5mm }
+      .section + .section { padding-top: 3mm }
+      .card, .kpi { padding: 3mm; box-shadow: none }
+      .grid-2, .grid-3, .kpi-grid { display: block; margin-bottom: 3mm }
+      .grid-2 > *, .grid-3 > *, .kpi-grid > * { margin-block: 2mm }
+      h2, h3, h4, summary, figcaption { break-after: avoid }
+      tr, .kpi, .note, .callout, figure svg { break-inside: avoid }
+      .chart, .table-wrap, pre { overflow: visible }
+      .table-wrap { border: 0 }
+      table { font-size: 8pt }
+      td, th { padding: 1.8mm }
+      thead { display: table-header-group }
+      details > * { display: block }
+      details, .controls, .note, .callout { padding-inline: 3mm }
+      .controls button, .button { display: none }
+      a { color: currentColor }
+      pre { white-space: pre-wrap }
+      .site-footer { margin-top: 4mm }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to results</a>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand">
+        <svg aria-hidden="true" focusable="false" class="brand-icon" viewBox="0 0 28 28" fill="none">
+          <path d="M4 22.5V10.5m10 12V6m10 16.5v-17M1 14.5h6m4-4h6m4-3h6" stroke="currentColor" stroke-width="2"/>
+          <circle cx="4" cy="14.5" r="3" fill="currentColor"/><circle cx="14" cy="10.5" r="3" fill="currentColor"/><circle cx="24" cy="7.5" r="3" fill="currentColor"/>
+        </svg>
+        <span>HSG</span><span class="brand-separator" aria-hidden="true">/</span><span>Causal Machine Learning</span>
+      </div>
+      <button type="button" class="print-btn" id="print-report" aria-label="Print all dashboard sections">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 7V2.5h10V7M5 14H2.5V8.5A1.5 1.5 0 0 1 4 7h12a1.5 1.5 0 0 1 1.5 1.5V14H15"/><path d="M5 12.5h10v5H5z"/><path d="M14.5 9.6h1"/></svg>
+        Print
+      </button>
+    </div>
+  </header>
+  <div class="container hero">
+    <div>
+      <p class="eyebrow">Lectures 4 &amp; 5</p>
+      <h1>Who benefits from a programme?</h1>
+      <p class="intro">Explore how training and employment programmes affect different jobseekers, then compare rules for assigning programme places.</p>
+    </div>
+    <div class="hero-links" aria-label="Lecture topics">
+      <a href="#lecture4" class="hero-link" data-panel-link="lecture4"><span class="index">04</span><span class="topic">Treatment effects</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="#lecture5" class="hero-link" data-panel-link="lecture5"><span class="index">05</span><span class="topic">Policy decisions</span><span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="nav-band">
+    <div class="container">
+      <div class="navigation" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" class="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">Overview</button>
+        <button type="button" role="tab" class="tab" id="tab-lecture4" aria-controls="panel-lecture4" aria-selected="false" tabindex="-1">Lecture 4</button>
+        <button type="button" role="tab" class="tab" id="tab-lecture5" aria-controls="panel-lecture5" aria-selected="false" tabindex="-1">Lecture 5</button>
+        <button type="button" role="tab" class="tab" id="tab-methods" aria-controls="panel-methods" aria-selected="false" tabindex="-1">Data &amp; methods</button>
+      </div>
+    </div>
+  </div>
+  <main id="results" class="container" tabindex="-1">
+    <noscript><p>This dashboard uses JavaScript to display the saved exercise results. Enable JavaScript and reopen the file.</p></noscript>
+    <section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0"></section>
+    <section class="panel" role="tabpanel" id="panel-lecture4" aria-labelledby="tab-lecture4" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-lecture5" aria-labelledby="tab-lecture5" tabindex="0" hidden></section>
+    <section class="panel" role="tabpanel" id="panel-methods" aria-labelledby="tab-methods" tabindex="0" hidden></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner">
+    <span>University of St. Gallen · Causal Machine Learning &amp; Artificial Intelligence for Economists</span>
+    <a href="#methods" data-panel-link="methods">Data &amp; methods</a>
+  </div></footer>
+  <script type="application/json" id="report-data">{"audit":{"sha256":"cb8975d3b05ec88cfb1585cd8218e968e983a8ef869f3edb0c2daf7a52b75f0d","copy_matches":true,"n":80000,"cols":103,"ids":80000,"duplicates":0,"missing":0,"age":[30,50],"n_cancelled":3731,"cancelled_in_none":3731,"positive_earnings_not_employed":10900,"months_sum_120":80000,"degree_n":12101,"degree_in_employment_programme":0,"raw":[{"name":"No programme","n":34839,"earnings":4199.659982861999,"employment":0.6871322368609891},{"name":"Any programme","n":45161,"earnings":4201.754759389322,"employment":0.7470383738181174}],"arms":[{"code":0,"name":"No programme","n":34839},{"code":1,"name":"Training T1","n":15531},{"code":2,"name":"Training T2","n":9801},{"code":3,"name":"Employment E1","n":10890},{"code":4,"name":"Employment E2","n":8939}]},"lecture4":{"audit":{"source_rows":80000,"unique_people":80000,"treated":45161,"untreated":34839,"duplicate_ids":0,"missing_cells":0,"cancellations":3731,"cancelled_untreated":3731,"nonemployed_positive_earnings":10900,"sha256":"cb8975d3b05ec88cfb1585cd8218e968e983a8ef869f3edb0c2daf7a52b75f0d","train_n":64000,"evaluation_n":16000,"support_n":16000,"removed_evaluation":0,"seed":4145,"trees":120,"propensity_fit_n":16000,"training_off_support":0,"local_centering_fit_n":12000,"forest_fit_n":36000,"propensity_quantiles":{"0":0.14281908332349044,"0.01":0.20527136020104747,"0.5":0.5945658527856232,"0.99":0.7761444450036445,"1":0.8453582393264061},"variables_ordered":["age","sex","school","voc_deg","reg_al","reg_prg","reg_ser","reg_pro","sect_al","prof_al","specia_cw","lmp_cw","empl_x0","unem_x0","earn_x0","earnx1_1","earnx1_2","earnx1_3","earnx1_4","earnx2_1","earnx2_2","earnx2_3","earnx2_4"],"variables_unordered":["nation","region","emplx1_1","emplx1_2","emplx1_3","emplx1_4","emplx2_1","emplx2_2","emplx2_3","emplx2_4"],"minimum_propensity":0.025,"cluster_candidate_k":[2,3,4,5],"cluster_features":{"prior_earnings":"earn_x0","prior_employment_months":"empl_x0","schooling":"school","caseworker_prospects":"lmp_cw","regional_unemployment":"reg_al"},"cluster_silhouette":0.6281594766471085,"mcf_version":"0.11.0","jobs":4},"ate":[{"outcome":"earnings","estimate":541.6536783271538,"se":24.493871081818405,"lo":493.6465731648226,"hi":589.660783489485},{"outcome":"employment","estimate":0.09462742166238106,"se":0.006755665679723103,"lo":0.08138656023853047,"hi":0.10786828308623164}],"gates":[{"outcome":"earnings","feature":"sex","level":1,"label":"Women","n":6384,"estimate":499.2946884823233,"se":26.330955755219115,"lo":447.6869635235762,"hi":550.9024134410704,"difference":-42.35898984483037,"difference_se":7.783228482649668,"difference_lo":-57.61383735427005,"difference_hi":-27.104142335390684,"difference_p":5.2584649035546057e-08,"difference_p_holm":4.732618413199145e-07},{"outcome":"earnings","feature":"sex","level":2,"label":"Men","n":9616,"estimate":569.7755368039668,"se":24.44717836240391,"lo":521.8599476900282,"hi":617.6911259179054,"difference":28.121858476813344,"difference_se":5.167489609801055,"difference_lo":17.99376495111834,"difference_hi":38.24995200250835,"difference_p":5.266392429152085e-08,"difference_p_holm":4.732618413199145e-07},{"outcome":"earnings","feature":"voc_deg","level":0,"label":"No vocational degree","n":3224,"estimate":439.36490779863414,"se":24.081313102382374,"lo":392.16640141753214,"hi":486.5634141797361,"difference":-102.28877052851936,"difference_se":9.616020598758322,"difference_lo":-121.13582457668096,"difference_hi":-83.44171648035777,"difference_p":1.9977506987603536e-26,"difference_p_holm":2.397300838512424e-25},{"outcome":"earnings","feature":"voc_deg","level":1,"label":"Below university","n":10405,"estimate":461.97113217184955,"se":24.32371260928166,"lo":414.2975314873547,"hi":509.6447328563444,"difference":-79.68254615530407,"difference_se":7.9481246454049215,"difference_lo":-95.2605842049329,"difference_hi":-64.10450810567524,"difference_p":1.1796882164642697e-23,"difference_p_holm":1.2976570381106967e-22},{"outcome":"earnings","feature":"voc_deg","level":2,"label":"University","n":2371,"estimate":1030.4246130161312,"se":54.034022209195705,"lo":924.5198755462702,"hi":1136.329350485992,"difference":488.77093468897766,"difference_se":42.726334088910896,"difference_lo":405.02885868328633,"difference_hi":572.513010694669,"difference_p":2.6519341032368223e-30,"difference_p_holm":3.712707744531551e-29},{"outcome":"earnings","feature":"age","level":30,"label":"30","n":788,"estimate":-365.65360355024325,"se":40.385947796437094,"lo":-444.8086067127747,"hi":-286.4986003877118,"difference":-907.3072818773969,"difference_se":31.392375089219783,"difference_lo":-968.83520644144,"difference_hi":-845.7793573133538,"difference_p":1.1217581188119142e-183,"difference_p_holm":3.0287469207921685e-182},{"outcome":"earnings","feature":"age","level":31,"label":"31","n":781,"estimate":-343.01161135646004,"se":40.029121953838064,"lo":-421.46724871874426,"hi":-264.5559739941758,"difference":-884.6652896836138,"difference_se":30.285039960877103,"difference_lo":-944.0228772772892,"difference_hi":-825.3077020899383,"difference_p":1.3937080008370115e-187,"difference_p_holm":4.181124002511035e-186},{"outcome":"earnings","feature":"age","level":32,"label":"32","n":750,"estimate":-314.12944971463696,"se":37.929549252324335,"lo":-388.4700001990308,"hi":-239.78889923024315,"difference":-855.7831280417909,"difference_se":28.104562037835098,"difference_lo":-910.8670574372193,"difference_hi":-800.6991986463624,"difference_p":1.1989227348601382e-203,"difference_p_holm":3.7166604780664284e-202},{"outcome":"earnings","feature":"age","level":33,"label":"33","n":735,"estimate":-245.1903632308935,"se":38.13048675558278,"lo":-319.92474398481727,"hi":-170.45598247696972,"difference":-786.8440415580471,"difference_se":27.48241078834712,"difference_lo":-840.7085769115425,"difference_hi":-732.9795062045517,"difference_p":2.7782179310191475e-180,"difference_p_holm":6.945544827547869e-179},{"outcome":"earnings","feature":"age","level":34,"label":"34","n":757,"estimate":-193.8377722280458,"se":36.31266463612645,"lo":-265.00928709753487,"hi":-122.66625735855669,"difference":-735.4914505551994,"difference_se":25.326115406783984,"difference_lo":-785.129724620801,"difference_hi":-685.8531764895979,"difference_p":2.008961958885176e-185,"difference_p_holm":5.82598968076701e-184},{"outcome":"earnings","feature":"age","level":35,"label":"35","n":766,"estimate":-120.89854259848575,"se":35.234118336832914,"lo":-189.95614556570058,"hi":-51.84093963127093,"difference":-662.5522209256394,"difference_se":23.829361269130203,"difference_lo":-709.2569107877283,"difference_hi":-615.8475310635505,"difference_p":3.877636621331717e-170,"difference_p_holm":8.918564229062949e-169},{"outcome":"earnings","feature":"age","level":36,"label":"36","n":790,"estimate":-12.883316790254838,"se":34.45479002847045,"lo":-80.4134643409467,"hi":54.64683076043703,"difference":-554.5369951174084,"difference_se":22.81307494165737,"difference_lo":-599.2498003796701,"difference_hi":-509.82418985514676,"difference_p":1.6189794581405336e-130,"difference_p_holm":3.237958916281067e-129},{"outcome":"earnings","feature":"age","level":37,"label":"37","n":771,"estimate":122.40004785832005,"se":33.87172078837836,"lo":56.01269501870182,"hi":188.78740069793827,"difference":-419.25363046883353,"difference_se":22.903139808848362,"difference_lo":-464.1429596270619,"difference_hi":-374.3643013106052,"difference_p":7.478988283024976e-75,"difference_p_holm":1.2714280081142459e-73},{"outcome":"earnings","feature":"age","level":38,"label":"38","n":783,"estimate":283.1430185228014,"se":33.705719869054036,"lo":217.0810215064594,"hi":349.20501553914346,"difference":-258.51065980435214,"difference_se":23.177947713258774,"difference_lo":-303.93860255789184,"difference_hi":-213.08271705081245,"difference_p":6.899715530340614e-29,"difference_p_holm":8.969630189442798e-28},{"outcome":"earnings","feature":"age","level":39,"label":"39","n":734,"estimate":448.82605740758504,"se":33.30133370585108,"lo":383.5566427069672,"hi":514.0954721082029,"difference":-92.82762091956846,"difference_se":22.617421824653878,"difference_lo":-137.15695311904025,"difference_hi":-48.49828872009667,"difference_p":4.056234137917077e-05,"difference_p_holm":0.00024337404827502463},{"outcome":"earnings","feature":"age","level":40,"label":"40","n":761,"estimate":602.6632129965117,"se":32.761636699290726,"lo":538.4515849913162,"hi":666.8748410017072,"difference":61.00953466935823,"difference_se":22.378976091811193,"difference_lo":17.147547518525357,"difference_hi":104.8715218201911,"difference_p":0.006406842398826169,"difference_p_holm":0.025627369595304678},{"outcome":"earnings","feature":"age","level":41,"label":"41","n":721,"estimate":740.8047676592209,"se":31.912960798061892,"lo":678.256513854981,"hi":803.3530214634609,"difference":199.1510893320674,"difference_se":21.90373913571857,"difference_lo":156.2205494992985,"difference_hi":242.08162916483627,"difference_p":9.714009504749227e-20,"difference_p_holm":9.714009504749227e-19},{"outcome":"earnings","feature":"age","level":42,"label":"42","n":771,"estimate":852.1290453569046,"se":33.26810226266474,"lo":786.9247630880863,"hi":917.333327625723,"difference":310.47536702975094,"difference_se":23.461373621777813,"difference_lo":264.4919197032284,"difference_hi":356.4588143562735,"difference_p":5.623069729047808e-40,"difference_p_holm":8.434604593571712e-39},{"outcome":"earnings","feature":"age","level":43,"label":"43","n":774,"estimate":937.522020821774,"se":33.02696784363914,"lo":872.7903533296789,"hi":1002.2536883138692,"difference":395.86834249462044,"difference_se":23.365271652994515,"difference_lo":350.07325156575655,"difference_hi":441.6634334234843,"difference_p":2.1827848554805364e-64,"difference_p_holm":3.4924557687688583e-63},{"outcome":"earnings","feature":"age","level":44,"label":"44","n":784,"estimate":1010.213280935499,"se":33.08279839365405,"lo":945.3721875761375,"hi":1075.0543742948605,"difference":468.5596026083454,"difference_se":23.628664342302937,"difference_lo":422.24827149464585,"difference_hi":514.8709337220449,"difference_p":1.6360026642510988e-87,"difference_p_holm":2.944804795651978e-86},{"outcome":"earnings","feature":"age","level":45,"label":"45","n":779,"estimate":1125.1641205480973,"se":33.85255704643447,"lo":1058.8143279524982,"hi":1191.5139131436965,"difference":583.5104422209437,"difference_se":24.43336001937087,"difference_lo":535.6219365616759,"difference_hi":631.3989478802115,"difference_p":4.7446234070416524e-126,"difference_p_holm":9.014784473379139e-125},{"outcome":"earnings","feature":"age","level":46,"label":"46","n":763,"estimate":1265.5978883155233,"se":34.25111211864133,"lo":1198.466942132543,"hi":1332.7288344985036,"difference":723.9442099883696,"difference_se":25.056543709731347,"difference_lo":674.8342867402425,"difference_hi":773.0541332364967,"difference_p":1.4866287850003615e-183,"difference_p_holm":3.86523484100094e-182},{"outcome":"earnings","feature":"age","level":47,"label":"47","n":842,"estimate":1363.1409841281748,"se":36.92421209275413,"lo":1290.7708582688583,"hi":1435.5111099874912,"difference":821.4873058010216,"difference_se":28.39661813832809,"difference_lo":765.8309569671618,"difference_hi":877.1436546348815,"difference_p":5.148672609442025e-184,"difference_p_holm":1.441628330643767e-182},{"outcome":"earnings","feature":"age","level":48,"label":"48","n":728,"estimate":1415.8726870664077,"se":39.46678213957699,"lo":1338.5192154871481,"hi":1493.2261586456673,"difference":874.2190087392541,"difference_se":31.43475078348822,"difference_lo":812.608029340625,"difference_hi":935.8299881378833,"difference_p":3.229969398624466e-170,"difference_p_holm":7.751926556698718e-169},{"outcome":"earnings","feature":"age","level":49,"label":"49","n":716,"estimate":1442.4267427992438,"se":40.918806072223056,"lo":1362.2273566073077,"hi":1522.62612899118,"difference":900.7730644720903,"difference_se":32.941513933700065,"difference_lo":836.2088835658137,"difference_hi":965.3372453783668,"difference_p":1.2514292869643267e-164,"difference_p_holm":2.7531444313215187e-163},{"outcome":"earnings","feature":"age","level":50,"label":"50","n":706,"estimate":1446.8416611287448,"se":41.952268116525616,"lo":1364.6167265505867,"hi":1529.066595706903,"difference":905.1879828015908,"difference_se":34.186038012529124,"difference_lo":838.1845795229165,"difference_hi":972.1913860802651,"difference_p":1.7237913726827018e-154,"difference_p_holm":3.619961882633674e-153},{"outcome":"earnings","feature":"nation","level":1,"label":"Local","n":11077,"estimate":544.5202521474987,"se":24.585091395803424,"lo":496.3343584550984,"hi":592.706145839899,"difference":2.8665738203451783,"difference_se":1.5249366014241645,"difference_lo":-0.12224699715309573,"difference_hi":5.855394637843452,"difference_p":0.060135519555075984,"difference_p_holm":0.12027103911015197},{"outcome":"earnings","feature":"nation","level":2,"label":"Other European","n":2501,"estimate":529.8504840980302,"se":24.709368169820415,"lo":481.42101240444174,"hi":578.2799557916186,"difference":-11.803194229123356,"difference_se":4.556455417136889,"difference_lo":-20.733682743874088,"difference_hi":-2.872705714372625,"difference_p":0.00958551715136711,"difference_p_holm":0.02875655145410133},{"outcome":"earnings","feature":"nation","level":3,"label":"Asian","n":633,"estimate":537.3384839734081,"se":24.783177485709828,"lo":488.7643486789529,"hi":585.9126192678633,"difference":-4.31519435374556,"difference_se":3.4755372688765553,"difference_lo":-11.12712222767031,"difference_hi":2.4967335201791903,"difference_p":0.21438765695461615,"difference_p_holm":0.21438765695461615},{"outcome":"earnings","feature":"nation","level":4,"label":"African","n":976,"estimate":525.4581108654886,"se":24.91537557818791,"lo":476.6248720709515,"hi":574.2913496600257,"difference":-16.195567461665107,"difference_se":4.371342878845602,"difference_lo":-24.763242068278124,"difference_hi":-7.627892855052091,"difference_p":0.000211439941848465,"difference_p_holm":0.001057199709242325},{"outcome":"earnings","feature":"nation","level":5,"label":"American","n":813,"estimate":561.7092038399519,"se":25.09975890296413,"lo":512.5145803695036,"hi":610.9038273104002,"difference":20.055525512798276,"difference_se":3.8181789520969636,"difference_lo":12.572032280159343,"difference_hi":27.53901874543721,"difference_p":1.4993313253214252e-07,"difference_p_holm":1.0495319277249977e-06},{"outcome":"employment","feature":"sex","level":1,"label":"Women","n":6384,"estimate":0.09437321034797222,"se":0.006989705002007468,"lo":0.08067364028147811,"hi":0.10807278041446633,"difference":-0.00025421131440883735,"difference_se":0.0019060143827335395,"difference_lo":-0.0039899308585819165,"difference_hi":0.0034815082297642423,"difference_p":0.8938982074104636,"difference_p_holm":1.0},{"outcome":"employment","feature":"sex","level":2,"label":"Men","n":9616,"estimate":0.0947961909087982,"se":0.0068835678630926305,"lo":0.08130464581199931,"hi":0.1082877360055971,"difference":0.00016876924641714367,"difference_se":0.0012654112620195238,"difference_lo":-0.0023113912527725007,"difference_hi":0.002648929745606788,"difference_p":0.8938999285205941,"difference_p_holm":1.0},{"outcome":"employment","feature":"voc_deg","level":0,"label":"No vocational degree","n":3224,"estimate":0.09074447629794778,"se":0.00750462250417798,"lo":0.07603568647219015,"hi":0.10545326612370541,"difference":-0.003882945364433295,"difference_se":0.002376628916040623,"difference_lo":-0.008541052444489383,"difference_hi":0.0007751617156227944,"difference_p":0.10230005328761638,"difference_p_holm":0.9207004795885474},{"outcome":"employment","feature":"voc_deg","level":1,"label":"Below university","n":10405,"estimate":0.08814774379834006,"se":0.0071132655866231985,"lo":0.07420599943609041,"hi":0.10208948816058971,"difference":-0.006479677864040998,"difference_se":0.001513677484503485,"difference_lo":-0.009446431217877015,"difference_hi":-0.0035129245102049817,"difference_p":1.862628670484277e-05,"difference_p_holm":0.00022351544045811324},{"outcome":"employment","feature":"voc_deg","level":2,"label":"University","n":2371,"estimate":0.12834301162739134,"se":0.009299373647234961,"lo":0.11011657420002993,"hi":0.14656944905475275,"difference":0.03371558996501032,"difference_se":0.0076942441846580304,"difference_lo":0.018635148474823827,"difference_hi":0.048796031455196814,"difference_p":1.1763607767989782e-05,"difference_p_holm":0.00015292690098386716},{"outcome":"employment","feature":"age","level":30,"label":"30","n":788,"estimate":-0.024108002011939637,"se":0.012768292769666673,"lo":-0.049133395984549494,"hi":0.000917391960670217,"difference":-0.11873542367432069,"difference_se":0.009869074380330698,"difference_lo":-0.1380784540205158,"difference_hi":-0.09939239332812558,"difference_p":2.440083836720581e-33,"difference_p_holm":5.12417605711322e-32},{"outcome":"employment","feature":"age","level":31,"label":"31","n":781,"estimate":-0.020714446558830486,"se":0.012255896569349592,"lo":-0.044735562433003695,"hi":0.003306669315342719,"difference":-0.11534186822121155,"difference_se":0.009246354043328615,"difference_lo":-0.13346438913444195,"difference_hi":-0.09721934730798115,"difference_p":1.0309795897690909e-35,"difference_p_holm":2.6805469333996364e-34},{"outcome":"employment","feature":"age","level":32,"label":"32","n":750,"estimate":-0.018552925146025506,"se":0.011756719726427082,"lo":-0.041595672386154185,"hi":0.004489822094103174,"difference":-0.11318034680840658,"difference_se":0.008612787493413786,"difference_lo":-0.13006110010199462,"difference_hi":-0.09629959351481855,"difference_p":1.9176316799256597e-39,"difference_p_holm":5.752895039776979e-38},{"outcome":"employment","feature":"age","level":33,"label":"33","n":735,"estimate":-0.004635796911070753,"se":0.011256182347167708,"lo":-0.02669750891493499,"hi":0.01742591509279349,"difference":-0.0992632185734518,"difference_se":0.008017618563602837,"difference_lo":-0.11497746219989312,"difference_hi":-0.08354897494701048,"difference_p":3.326950442950857e-35,"difference_p_holm":7.651986018786971e-34},{"outcome":"employment","feature":"age","level":34,"label":"34","n":757,"estimate":0.001947589596343056,"se":0.010880187961082916,"lo":-0.019377186952405742,"hi":0.023272366145091858,"difference":-0.092679832066038,"difference_se":0.007514367207788625,"difference_lo":-0.10740772115991251,"difference_hi":-0.07795194297216348,"difference_p":5.965547517322388e-35,"difference_p_holm":1.3124204538109255e-33},{"outcome":"employment","feature":"age","level":35,"label":"35","n":766,"estimate":0.00800211992948157,"se":0.01042292342733755,"lo":-0.01242643460171881,"hi":0.02843067446068195,"difference":-0.08662530173289949,"difference_se":0.006973388723201827,"difference_lo":-0.10029289248057283,"difference_hi":-0.07295771098522616,"difference_p":1.9787193818564703e-35,"difference_p_holm":4.946798454641176e-34},{"outcome":"employment","feature":"age","level":36,"label":"36","n":790,"estimate":0.023614822295017938,"se":0.010046428144665796,"lo":0.00392418495820342,"hi":0.04330545963183245,"difference":-0.07101259936736312,"difference_se":0.006604119335215021,"difference_lo":-0.08395643541398917,"difference_hi":-0.05806876332073708,"difference_p":5.750599481475313e-27,"difference_p_holm":1.0926139014803095e-25},{"outcome":"employment","feature":"age","level":37,"label":"37","n":771,"estimate":0.04261615323726198,"se":0.00989018985526927,"lo":0.0232317373206708,"hi":0.06200056915385316,"difference":-0.05201126842511907,"difference_se":0.0065804539476337735,"difference_lo":-0.06490872116440569,"difference_hi":-0.039113815685832456,"difference_p":2.7030381912481848e-15,"difference_p_holm":4.3248611059970957e-14},{"outcome":"employment","feature":"age","level":38,"label":"38","n":783,"estimate":0.06868286051200534,"se":0.009950608022172364,"lo":0.049180027164272166,"hi":0.08818569385973851,"difference":-0.02594456115037573,"difference_se":0.006880406234037614,"difference_lo":-0.03942990956809432,"difference_hi":-0.01245921273265714,"difference_p":0.00016273212923615307,"difference_p_holm":0.0017900534215976838},{"outcome":"employment","feature":"age","level":39,"label":"39","n":734,"estimate":0.09095370163088164,"se":0.009662475023907807,"lo":0.07201559858250453,"hi":0.10989180467925874,"difference":-0.003673720031499414,"difference_se":0.006701133950350638,"difference_lo":-0.016807701229765284,"difference_hi":0.009460261166766456,"difference_p":0.5835383533265392,"difference_p_holm":1.0},{"outcome":"employment","feature":"age","level":40,"label":"40","n":761,"estimate":0.10817225033070277,"se":0.009368525902081475,"lo":0.08981027697439245,"hi":0.1265342236870131,"difference":0.013544828668321723,"difference_se":0.006598896805955637,"difference_lo":0.0006112285909522768,"difference_hi":0.026478428745691167,"difference_p":0.04011237184936522,"difference_p_holm":0.4011237184936522},{"outcome":"employment","feature":"age","level":41,"label":"41","n":721,"estimate":0.12392264035704553,"se":0.009156815716529975,"lo":0.10597561133957645,"hi":0.14186966937451462,"difference":0.029295218694664463,"difference_se":0.006466407863559137,"difference_lo":0.01662129217274196,"difference_hi":0.04196914521658697,"difference_p":5.888054120434587e-06,"difference_p_holm":8.243275768608422e-05},{"outcome":"employment","feature":"age","level":42,"label":"42","n":771,"estimate":0.13632229058632797,"se":0.009164275929886827,"lo":0.11836063981936248,"hi":0.15428394135329346,"difference":0.04169486892394689,"difference_se":0.006737858868913763,"difference_lo":0.028488908207962127,"difference_hi":0.05490082963993165,"difference_p":6.08751022642531e-10,"difference_p_holm":9.131265339637965e-09},{"outcome":"employment","feature":"age","level":43,"label":"43","n":774,"estimate":0.14794144330080927,"se":0.00907407157402656,"lo":0.13015658982257855,"hi":0.16572629677904,"difference":0.05331402163842826,"difference_se":0.0067062537224602025,"difference_lo":0.04017000587121859,"difference_hi":0.06645803740563792,"difference_p":1.8666770777506506e-15,"difference_p_holm":3.173351032176106e-14},{"outcome":"employment","feature":"age","level":44,"label":"44","n":784,"estimate":0.1533331872343856,"se":0.009041557627813909,"lo":0.13561205991972694,"hi":0.17105431454904427,"difference":0.05870576557200456,"difference_se":0.006798316923296452,"difference_lo":0.045381309246854365,"difference_hi":0.07203022189715476,"difference_p":5.8553563903808825e-18,"difference_p_holm":1.0539641502685588e-16},{"outcome":"employment","feature":"age","level":45,"label":"45","n":779,"estimate":0.16974203095250257,"se":0.009017928286633226,"lo":0.15206721629553643,"hi":0.1874168456094687,"difference":0.07511460929012152,"difference_se":0.006910525388437617,"difference_lo":0.06157022841453413,"difference_hi":0.08865899016570891,"difference_p":1.6091429359681375e-27,"difference_p_holm":3.2182858719362747e-26},{"outcome":"employment","feature":"age","level":46,"label":"46","n":763,"estimate":0.18537785752498917,"se":0.008956298224152533,"lo":0.16782383557085015,"hi":0.2029318794791282,"difference":0.09075043586260814,"difference_se":0.007040539284455642,"difference_lo":0.07695123243333568,"difference_hi":0.1045496392918806,"difference_p":5.14438532826712e-38,"difference_p_holm":1.4533819087400936e-36},{"outcome":"employment","feature":"age","level":47,"label":"47","n":842,"estimate":0.19678701759993217,"se":0.009396354824618782,"lo":0.1783705005577202,"hi":0.21520353464214415,"difference":0.10215959593755108,"difference_se":0.007702935786936955,"difference_lo":0.08706211921992996,"difference_hi":0.11725707265517221,"difference_p":3.8233750301489945e-40,"difference_p_holm":1.1852462593461883e-38},{"outcome":"employment","feature":"age","level":48,"label":"48","n":728,"estimate":0.20281973007823287,"se":0.009934199651509719,"lo":0.18334905654604347,"hi":0.22229040361042227,"difference":0.10819230841585181,"difference_se":0.00839239050301991,"difference_lo":0.0917435252857368,"difference_hi":0.12464109154596682,"difference_p":5.011661754276185e-38,"difference_p_holm":1.4533819087400936e-36},{"outcome":"employment","feature":"age","level":49,"label":"49","n":716,"estimate":0.20200344891191585,"se":0.009959344191402797,"lo":0.18248349298712818,"hi":0.22152340483670352,"difference":0.10737602724953482,"difference_se":0.008488247424799256,"difference_lo":0.09073936800506342,"difference_hi":0.12401268649400622,"difference_p":1.1192560943247334e-36,"difference_p_holm":3.0219914546767804e-35},{"outcome":"employment","feature":"age","level":50,"label":"50","n":706,"estimate":0.20358993305683026,"se":0.0102128218220726,"lo":0.18357317010504323,"hi":0.2236066960086173,"difference":0.10896251139444915,"difference_se":0.008777116499172045,"difference_lo":0.09175967916795966,"difference_hi":0.12616534362093865,"difference_p":2.1835579776463623e-35,"difference_p_holm":5.240539146351269e-34},{"outcome":"employment","feature":"nation","level":1,"label":"Local","n":11077,"estimate":0.09498212002431755,"se":0.0067667679438425865,"lo":0.08171949856264593,"hi":0.10824474148598917,"difference":0.00035469836193649946,"difference_se":0.001,"difference_lo":-0.0016052656226035545,"difference_hi":0.0023146623464765535,"difference_p":0.7228155782397085,"difference_p_holm":1.0},{"outcome":"employment","feature":"nation","level":2,"label":"Other European","n":2501,"estimate":0.09412554331057847,"se":0.00691879473861627,"lo":0.08056495480646536,"hi":0.10768613181469158,"difference":-0.0005018783518025913,"difference_se":0.0013240208871376055,"difference_lo":-0.0030969116053710696,"difference_hi":0.002093154901765887,"difference_p":0.7046461163968448,"difference_p_holm":1.0},{"outcome":"employment","feature":"nation","level":3,"label":"Asian","n":633,"estimate":0.0940137157647927,"se":0.0068299974415726005,"lo":0.08062716676480969,"hi":0.10740026476477571,"difference":-0.0006137058975883608,"difference_se":0.001,"difference_lo":-0.002573669882128415,"difference_hi":0.0013462580869516932,"difference_p":0.5394096904820125,"difference_p_holm":1.0},{"outcome":"employment","feature":"nation","level":4,"label":"African","n":976,"estimate":0.09270239202616536,"se":0.006871269448744363,"lo":0.07923495137855602,"hi":0.1061698326737747,"difference":-0.0019250296362157157,"difference_se":0.0012089411654498065,"difference_lo":-0.004294510779925215,"difference_hi":0.00044445150749378355,"difference_p":0.1113112535532057,"difference_p_holm":0.9207004795885474},{"outcome":"employment","feature":"nation","level":5,"label":"American","n":813,"estimate":0.09412743247761918,"se":0.006777726575252024,"lo":0.0808433324930652,"hi":0.10741153246217315,"difference":-0.0004999891847618874,"difference_se":0.0010305544234903566,"difference_lo":-0.002519838738911425,"difference_hi":0.0015198603693876503,"difference_p":0.6275591365566567,"difference_p_holm":1.0}],"iates":{"earnings":{"n":16000,"mean":541.6536797996979,"sd":702.2611148324368,"negative_share":0.2995625,"quantiles":[{"p":0.0,"value":-845.677348236347},{"p":0.01,"value":-599.2919899533757},{"p":0.02,"value":-563.2751802403951},{"p":0.03,"value":-537.9437330006391},{"p":0.04,"value":-518.4688051967372},{"p":0.05,"value":-501.4923948531087},{"p":0.06,"value":-484.60566785640276},{"p":0.07,"value":-471.95440935255584},{"p":0.08,"value":-455.7672005741361},{"p":0.09,"value":-440.26389535322886},{"p":0.1,"value":-425.9712954786702},{"p":0.11,"value":-410.36755116375303},{"p":0.12,"value":-391.743695920783},{"p":0.13,"value":-372.3677164761386},{"p":0.14,"value":-350.2396319714214},{"p":0.15,"value":-330.18307825276844},{"p":0.16,"value":-307.4068781074134},{"p":0.17,"value":-289.6651947096702},{"p":0.18,"value":-270.55937940714745},{"p":0.19,"value":-251.56342313536211},{"p":0.2,"value":-233.0884662992104},{"p":0.21,"value":-213.4490899269564},{"p":0.22,"value":-193.93694749305942},{"p":0.23,"value":-173.18564663080144},{"p":0.24,"value":-150.682762381497},{"p":0.25,"value":-128.93047149056525},{"p":0.26,"value":-105.16745843217205},{"p":0.27,"value":-79.17486438133926},{"p":0.28,"value":-51.03733925606815},{"p":0.29,"value":-25.71677958908256},{"p":0.3,"value":1.8151489164963448},{"p":0.31,"value":33.96435702100348},{"p":0.32,"value":66.57936384598649},{"p":0.33,"value":94.54585483301284},{"p":0.34,"value":126.36473706793568},{"p":0.35,"value":154.3637749559862},{"p":0.36,"value":182.42595296209623},{"p":0.37,"value":214.7900569806956},{"p":0.38,"value":249.94122055182703},{"p":0.39,"value":278.609049055365},{"p":0.4,"value":308.3785333806343},{"p":0.41,"value":333.9095418154042},{"p":0.42,"value":362.30248723184343},{"p":0.43,"value":397.4114029689092},{"p":0.44,"value":424.0846642167513},{"p":0.45,"value":453.7093369858463},{"p":0.46,"value":482.04134146956216},{"p":0.47,"value":509.04010435997213},{"p":0.48,"value":534.6460576789977},{"p":0.49,"value":563.3518375752911},{"p":0.5,"value":588.4698337566501},{"p":0.51,"value":617.0273267482379},{"p":0.52,"value":641.6846995413649},{"p":0.53,"value":667.3103331331745},{"p":0.54,"value":691.2722871639282},{"p":0.55,"value":711.7791635835878},{"p":0.56,"value":734.9527470871911},{"p":0.57,"value":755.2942528184658},{"p":0.58,"value":780.5381324082647},{"p":0.59,"value":803.8639568203755},{"p":0.6,"value":824.9705303002522},{"p":0.61,"value":850.1810406912753},{"p":0.62,"value":876.1758232546259},{"p":0.63,"value":897.9000597091884},{"p":0.64,"value":921.7611647478795},{"p":0.65,"value":943.4362520906645},{"p":0.66,"value":965.4361797473663},{"p":0.67,"value":987.1272675713283},{"p":0.68,"value":1009.1902900147971},{"p":0.69,"value":1028.594224437926},{"p":0.7,"value":1050.7893728114238},{"p":0.71,"value":1072.7492677151813},{"p":0.72,"value":1094.4452108207397},{"p":0.73,"value":1120.876068734461},{"p":0.74,"value":1143.6023082537808},{"p":0.75,"value":1165.9469427114052},{"p":0.76,"value":1186.818682560008},{"p":0.77,"value":1204.8393632795235},{"p":0.78,"value":1222.7210002011807},{"p":0.79,"value":1239.8580898321584},{"p":0.8,"value":1257.3942867273472},{"p":0.81,"value":1275.50247699339},{"p":0.82,"value":1290.327806285083},{"p":0.83,"value":1305.1492675333604},{"p":0.84,"value":1319.6846329993245},{"p":0.85,"value":1335.1871385233503},{"p":0.86,"value":1351.3399559329134},{"p":0.87,"value":1365.4947989544323},{"p":0.88,"value":1382.2414405537472},{"p":0.89,"value":1398.4012793895506},{"p":0.9,"value":1416.5013734279803},{"p":0.91,"value":1434.4711858456435},{"p":0.92,"value":1461.1359245379858},{"p":0.93,"value":1487.6821668602984},{"p":0.94,"value":1519.2083317347567},{"p":0.95,"value":1564.6279434280475},{"p":0.96,"value":1624.7768777467397},{"p":0.97,"value":1705.776235082558},{"p":0.98,"value":1795.5153295598438},{"p":0.99,"value":1921.374366084025},{"p":1.0,"value":2198.0101925860417}],"histogram":[{"lo":-845.677348236347,"hi":-744.2210968756008,"count":7},{"lo":-744.2210968756008,"hi":-642.7648455148544,"count":49},{"lo":-642.7648455148544,"hi":-541.3085941541082,"count":402},{"lo":-541.3085941541082,"hi":-439.85234279336186,"count":988},{"lo":-439.85234279336186,"hi":-338.39609143261555,"count":886},{"lo":-338.39609143261555,"hi":-236.9398400718693,"count":834},{"lo":-236.9398400718693,"hi":-135.48358871112293,"count":784},{"lo":-135.48358871112293,"hi":-34.02733735037668,"count":634},{"lo":-34.02733735037668,"hi":67.42891401036957,"count":543},{"lo":67.42891401036957,"hi":168.88516537111593,"count":556},{"lo":168.88516537111593,"hi":270.3414167318623,"count":513},{"lo":270.3414167318623,"hi":371.79766809260843,"count":570},{"lo":371.79766809260843,"hi":473.2539194533548,"count":548},{"lo":473.2539194533548,"hi":574.7101708141012,"count":606},{"lo":574.7101708141012,"hi":676.1664221748473,"count":614},{"lo":676.1664221748473,"hi":777.6226735355937,"count":726},{"lo":777.6226735355937,"hi":879.07892489634,"count":679},{"lo":879.07892489634,"hi":980.5351762570862,"count":727},{"lo":980.5351762570862,"hi":1081.9914276178324,"count":761},{"lo":1081.9914276178324,"hi":1183.447678978579,"count":705},{"lo":1183.447678978579,"hi":1284.9039303393251,"count":925},{"lo":1284.9039303393251,"hi":1386.3601817000717,"count":1081},{"lo":1386.3601817000717,"hi":1487.8164330608179,"count":742},{"lo":1487.8164330608179,"hi":1589.272684421564,"count":377},{"lo":1589.272684421564,"hi":1690.7289357823106,"count":237},{"lo":1690.7289357823106,"hi":1792.1851871430567,"count":181},{"lo":1792.1851871430567,"hi":1893.6414385038029,"count":143},{"lo":1893.6414385038029,"hi":1995.0976898645495,"count":74},{"lo":1995.0976898645495,"hi":2096.5539412252956,"count":79},{"lo":2096.5539412252956,"hi":2198.0101925860417,"count":29}],"mcf_sorted":[{"p":0.0,"value":-621.8511064831766},{"p":0.01,"value":-602.4219945038577},{"p":0.02,"value":-564.2418816824913},{"p":0.03,"value":-538.7836163617883},{"p":0.04,"value":-518.2830776535632},{"p":0.05,"value":-501.17056875322015},{"p":0.06,"value":-485.1476503363464},{"p":0.07,"value":-470.90075333610406},{"p":0.08,"value":-455.49787338659854},{"p":0.09,"value":-440.5496611046767},{"p":0.1,"value":-426.2809262949344},{"p":0.11,"value":-410.1794260017233},{"p":0.12,"value":-391.7431052706947},{"p":0.13,"value":-372.30016844301366},{"p":0.14,"value":-350.79338053787006},{"p":0.15,"value":-329.58003687646084},{"p":0.16,"value":-308.6113885375714},{"p":0.17,"value":-289.77884264487125},{"p":0.18,"value":-270.75324774282893},{"p":0.19,"value":-251.4653903202773},{"p":0.2,"value":-232.73539773391477},{"p":0.21,"value":-213.7792364980372},{"p":0.22,"value":-194.35468438697188},{"p":0.23,"value":-173.32187317716307},{"p":0.24,"value":-151.14975394904806},{"p":0.25,"value":-128.71430473004403},{"p":0.26,"value":-105.35793422744142},{"p":0.27,"value":-79.29959712611483},{"p":0.28,"value":-51.44205290877852},{"p":0.29,"value":-25.19496434974288},{"p":0.3,"value":2.771206713005701},{"p":0.31,"value":34.92320781597476},{"p":0.32,"value":66.56499378765342},{"p":0.33,"value":95.52541235866973},{"p":0.34,"value":125.64854817677572},{"p":0.35,"value":154.44914257400433},{"p":0.36,"value":183.34981978544744},{"p":0.37,"value":215.5838766641853},{"p":0.38,"value":248.87178203478308},{"p":0.39,"value":279.0145192198191},{"p":0.4,"value":307.9586465600269},{"p":0.41,"value":334.7733970675962},{"p":0.42,"value":363.8520570494705},{"p":0.43,"value":395.51189282686346},{"p":0.44,"value":424.2106271288113},{"p":0.45,"value":453.3779660877568},{"p":0.46,"value":481.2067055361345},{"p":0.47,"value":508.73767334329966},{"p":0.48,"value":535.3969083056107},{"p":0.49,"value":562.1756515065346},{"p":0.5,"value":588.5339358856318},{"p":0.51,"value":616.2483558464634},{"p":0.52,"value":641.5870517172722},{"p":0.53,"value":666.5091905671387},{"p":0.54,"value":690.8737568491445},{"p":0.55,"value":711.9335520336437},{"p":0.56,"value":733.6860166788537},{"p":0.57,"value":755.7810459485908},{"p":0.58,"value":779.3555227815298},{"p":0.59,"value":802.9674876550221},{"p":0.6,"value":825.3881297442755},{"p":0.61,"value":850.3755959740033},{"p":0.62,"value":875.7019035896878},{"p":0.63,"value":898.1181412556733},{"p":0.64,"value":920.9570672111258},{"p":0.65,"value":942.865056269776},{"p":0.66,"value":965.2542040365074},{"p":0.67,"value":987.2480124854042},{"p":0.68,"value":1008.2848905254936},{"p":0.69,"value":1029.0249730861458},{"p":0.7,"value":1050.909133532419},{"p":0.71,"value":1072.8656126991875},{"p":0.72,"value":1095.2040831975737},{"p":0.73,"value":1120.4810842931747},{"p":0.74,"value":1144.3735315860008},{"p":0.75,"value":1165.944340623159},{"p":0.76,"value":1185.9938691087848},{"p":0.77,"value":1204.7099923193675},{"p":0.78,"value":1222.7711260573049},{"p":0.79,"value":1240.1737343561929},{"p":0.8,"value":1258.1104343792956},{"p":0.81,"value":1275.2677310929678},{"p":0.82,"value":1290.214310382643},{"p":0.83,"value":1304.7881963633697},{"p":0.84,"value":1319.4501583744009},{"p":0.85,"value":1335.4290204068495},{"p":0.86,"value":1351.303223621093},{"p":0.87,"value":1365.7509286682005},{"p":0.88,"value":1381.712059017122},{"p":0.89,"value":1398.2263032936062},{"p":0.9,"value":1416.016628612855},{"p":0.91,"value":1436.4171154634787},{"p":0.92,"value":1460.7231904215223},{"p":0.93,"value":1487.3329741043135},{"p":0.94,"value":1519.9758498168903},{"p":0.95,"value":1567.0500981343305},{"p":0.96,"value":1629.1699430821604},{"p":0.97,"value":1705.9518992800174},{"p":0.98,"value":1797.6410294241043},{"p":0.99,"value":1931.776945425536},{"p":1.0,"value":1972.2438061020373}],"mcf_density":[{"x":-1150.0461023185858,"density":0.0},{"x":-1135.4217777981178,"density":0.0},{"x":-1120.79745327765,"density":0.0},{"x":-1106.173128757182,"density":0.0},{"x":-1091.548804236714,"density":0.0},{"x":-1076.9244797162462,"density":1.0366883785580588e-08},{"x":-1062.3001551957782,"density":3.326396783042149e-08},{"x":-1047.6758306753102,"density":6.020048202191807e-08},{"x":-1033.0515061548424,"density":1.7176216092982777e-07},{"x":-1018.4271816343744,"density":3.017390935779264e-07},{"x":-1003.8028571139064,"density":4.227441075798831e-07},{"x":-989.1785325934384,"density":5.347772029356974e-07},{"x":-974.5542080729706,"density":6.549849357546278e-07},{"x":-959.9298835525026,"density":8.324379462712867e-07},{"x":-945.3055590320348,"density":1.05484457027504e-06},{"x":-930.6812345115668,"density":1.3212557974686985e-06},{"x":-916.0569099910988,"density":1.714360074063928e-06},{"x":-901.4325854706308,"density":2.3214981580112723e-06},{"x":-886.808260950163,"density":3.1410384650133287e-06},{"x":-872.183936429695,"density":4.253065617644535e-06},{"x":-857.5596119092271,"density":5.7614009799803e-06},{"x":-842.9352873887592,"density":7.993343545930344e-06},{"x":-828.3109628682912,"density":1.1215959814177612e-05},{"x":-813.6866383478233,"density":1.5454683089841705e-05},{"x":-799.0623138273554,"density":2.1014690873408123e-05},{"x":-784.4379893068874,"density":2.8394735883245158e-05},{"x":-769.8136647864195,"density":3.732840939254588e-05},{"x":-755.1893402659516,"density":4.807719196050296e-05},{"x":-740.5650157454836,"density":6.118154551783668e-05},{"x":-725.9406912250157,"density":7.640782206611862e-05},{"x":-711.3163667045478,"density":9.402373387533144e-05},{"x":-696.6920421840798,"density":0.0001139766613607},{"x":-682.0677176636119,"density":0.000135676390404},{"x":-667.443393143144,"density":0.0001592260326597},{"x":-652.819068622676,"density":0.0001843401190644},{"x":-638.1947441022081,"density":0.0002103077972222},{"x":-623.5704195817402,"density":0.0002366428462644},{"x":-608.9460950612722,"density":0.0002628418259703},{"x":-594.3217705408043,"density":0.0002889562465067},{"x":-579.6974460203364,"density":0.0003141029361571},{"x":-565.0731214998684,"density":0.0003386847348978},{"x":-550.4487969794005,"density":0.0003624745506455},{"x":-535.8244724589326,"density":0.000385048208691},{"x":-521.2001479384646,"density":0.0004068906829464},{"x":-506.57582341799673,"density":0.0004276270530801},{"x":-491.9514988975288,"density":0.0004469132387513},{"x":-477.3271743770608,"density":0.0004648151801371},{"x":-462.7028498565929,"density":0.0004811623841879},{"x":-448.078525336125,"density":0.00049570857842},{"x":-433.454200815657,"density":0.0005084603113035},{"x":-418.82987629518914,"density":0.0005190822963536},{"x":-404.20555177472113,"density":0.0005273300195757},{"x":-389.5812272542533,"density":0.0005330877971814},{"x":-374.9569027337853,"density":0.0005364602904593},{"x":-360.3325782133173,"density":0.000537666353371},{"x":-345.70825369284944,"density":0.00053680757522},{"x":-331.08392917238154,"density":0.0005338628369789},{"x":-316.45960465191354,"density":0.0005294236416943},{"x":-301.83528013144564,"density":0.0005232482012908},{"x":-287.2109556109777,"density":0.0005154993395329},{"x":-272.58663109050974,"density":0.0005070868554129},{"x":-257.96230657004185,"density":0.0004985597020519},{"x":-243.33798204957395,"density":0.0004897240654276},{"x":-228.71365752910597,"density":0.0004814377610755},{"x":-214.08933300863805,"density":0.0004732271029689},{"x":-199.46500848817016,"density":0.0004650471691058},{"x":-184.84068396770212,"density":0.0004571932386196},{"x":-170.21635944723425,"density":0.0004498497902194},{"x":-155.59203492676636,"density":0.0004427286473787},{"x":-140.96771040629835,"density":0.0004356619824099},{"x":-126.34338588583046,"density":0.0004284221598827},{"x":-111.71906136536244,"density":0.0004209946616257},{"x":-97.09473684489468,"density":0.0004130886726438},{"x":-82.47041232442666,"density":0.0004053784870536},{"x":-67.84608780395865,"density":0.0003975641622899},{"x":-53.22176328349087,"density":0.0003900200559344},{"x":-38.59743876302287,"density":0.0003830871151442},{"x":-23.973114242554857,"density":0.0003760374487068},{"x":-9.348789722087076,"density":0.0003694538397338},{"x":5.275534798380932,"density":0.0003630354132628},{"x":19.89985931884894,"density":0.0003570811607792},{"x":34.52418383931672,"density":0.0003519429459529},{"x":49.14850835978473,"density":0.0003475858966944},{"x":63.772832880252736,"density":0.0003437354672521},{"x":78.39715740072052,"density":0.00034054133738},{"x":93.02148192118852,"density":0.000337956422717},{"x":107.64580644165652,"density":0.0003362609601642},{"x":122.27013096212433,"density":0.0003351402956986},{"x":136.89445548259232,"density":0.0003343495629254},{"x":151.51878000306033,"density":0.0003336749890977},{"x":166.1431045235281,"density":0.0003329362028154},{"x":180.7674290439961,"density":0.0003325508152796},{"x":195.39175356446407,"density":0.0003323827257628},{"x":210.0160780849319,"density":0.0003324907273875},{"x":224.6404026053999,"density":0.0003328737156523},{"x":239.26472712586792,"density":0.000333674084626},{"x":253.8890516463357,"density":0.000334638460413},{"x":268.5133761668037,"density":0.0003356352491192},{"x":283.1377006872717,"density":0.0003364106612752},{"x":297.7620252077397,"density":0.000337234589713},{"x":312.3863497282075,"density":0.0003383340957625},{"x":327.0106742486755,"density":0.0003394716706974},{"x":341.6349987691435,"density":0.0003410205790824},{"x":356.2593232896113,"density":0.0003426245167485},{"x":370.8836478100793,"density":0.0003441071802191},{"x":385.5079723305473,"density":0.0003456826465982},{"x":400.1322968510151,"density":0.0003474409970142},{"x":414.7566213714831,"density":0.0003497123008149},{"x":429.3809458919511,"density":0.0003523377508311},{"x":444.0052704124189,"density":0.0003547967999149},{"x":458.6295949328869,"density":0.0003573638560717},{"x":473.2539194533549,"density":0.0003600994777855},{"x":487.8782439738227,"density":0.0003631850931216},{"x":502.5025684942907,"density":0.0003662492701422},{"x":517.1268930147587,"density":0.0003697949959609},{"x":531.7512175352265,"density":0.0003735015081787},{"x":546.3755420556945,"density":0.0003770144603271},{"x":560.9998665761625,"density":0.0003807889420432},{"x":575.6241910966303,"density":0.0003847433564506},{"x":590.2485156170983,"density":0.0003890568246971},{"x":604.8728401375663,"density":0.0003935281935785},{"x":619.4971646580341,"density":0.0003972637692147},{"x":634.1214891785021,"density":0.0004001830254611},{"x":648.7458136989701,"density":0.0004030369556848},{"x":663.3701382194379,"density":0.000406172751343},{"x":677.9944627399059,"density":0.0004090922130856},{"x":688.9627061302567,"density":0.0004110727072966},{"x":703.5870306507247,"density":0.0004138024804701},{"x":718.2113551711927,"density":0.0004164213516795},{"x":732.8356796916607,"density":0.000419147625449},{"x":747.4600042121285,"density":0.0004215165958613},{"x":762.0843287325965,"density":0.0004239372565712},{"x":776.7086532530645,"density":0.0004264505411251},{"x":791.3329777735323,"density":0.0004291039645288},{"x":805.9573022940003,"density":0.0004315258909824},{"x":820.5816268144683,"density":0.0004340549648622},{"x":835.2059513349361,"density":0.0004362351702691},{"x":849.8302758554041,"density":0.000438178806566},{"x":864.4546003758721,"density":0.0004396261857738},{"x":879.0789248963399,"density":0.000440679071357},{"x":893.7032494168079,"density":0.0004411484820707},{"x":908.3275739372756,"density":0.0004413994410898},{"x":922.951898457744,"density":0.000441283746292},{"x":937.5762229782116,"density":0.0004413304754782},{"x":952.2005474986796,"density":0.0004418046695616},{"x":966.8248720191476,"density":0.0004431281696654},{"x":981.4491965396156,"density":0.0004447992132433},{"x":996.0735210600832,"density":0.0004472928715044},{"x":1010.6978455805516,"density":0.0004505286951821},{"x":1025.3221701010193,"density":0.0004538816664257},{"x":1039.946494621487,"density":0.0004576894646389},{"x":1054.570819141955,"density":0.0004621863088084},{"x":1069.195143662423,"density":0.0004679679334651},{"x":1083.819468182891,"density":0.0004745178057633},{"x":1098.4437927033591,"density":0.0004814277135025},{"x":1113.068117223827,"density":0.0004880377689089},{"x":1127.692441744295,"density":0.0004954088848816},{"x":1142.316766264763,"density":0.0005032651568943},{"x":1156.9410907852307,"density":0.0005112384459943},{"x":1171.5654153056985,"density":0.0005190607117257},{"x":1186.1897398261667,"density":0.0005267543336954},{"x":1200.8140643466345,"density":0.0005341541223119},{"x":1215.4383888671025,"density":0.0005400831331969},{"x":1230.0627133875705,"density":0.0005450026097309},{"x":1244.6870379080383,"density":0.000549005205345},{"x":1259.311362428506,"density":0.0005516304521303},{"x":1273.9356869489743,"density":0.0005529478603853},{"x":1288.560011469442,"density":0.0005528378530348},{"x":1303.18433598991,"density":0.0005508817905919},{"x":1317.808660510378,"density":0.0005472111170891},{"x":1332.432985030846,"density":0.0005414752939552},{"x":1347.0573095513137,"density":0.0005336265856168},{"x":1361.681634071782,"density":0.0005231749265526},{"x":1376.3059585922497,"density":0.000510429592779},{"x":1390.9302831127177,"density":0.000496101031635},{"x":1405.5546076331857,"density":0.0004800630621861},{"x":1420.1789321536537,"density":0.0004626311013954},{"x":1434.8032566741213,"density":0.0004436990396743},{"x":1449.4275811945895,"density":0.0004238707382809},{"x":1464.0519057150573,"density":0.000403074025078},{"x":1478.676230235525,"density":0.000381760526002},{"x":1493.3005547559933,"density":0.0003600352123174},{"x":1507.924879276461,"density":0.0003378475481121},{"x":1522.5492037969289,"density":0.000315690948271},{"x":1537.173528317397,"density":0.0002941804417894},{"x":1551.7978528378649,"density":0.0002735697404214},{"x":1566.4221773583326,"density":0.0002541534028492},{"x":1581.0465018788009,"density":0.0002355682595115},{"x":1595.670826399269,"density":0.0002179083378507},{"x":1610.2951509197364,"density":0.0002019993664816},{"x":1624.919475440205,"density":0.0001875443378089},{"x":1639.5437999606725,"density":0.0001745969283369},{"x":1654.1681244811402,"density":0.0001628841376278},{"x":1668.7924490016085,"density":0.0001527121211211},{"x":1683.4167735220765,"density":0.0001434783361774},{"x":1698.041098042544,"density":0.0001347810415272},{"x":1712.6654225630125,"density":0.0001273562824958},{"x":1727.28974708348,"density":0.000120538397081},{"x":1741.9140716039478,"density":0.0001145121763941},{"x":1756.538396124416,"density":0.0001089906031579},{"x":1771.1627206448838,"density":0.0001040610711625},{"x":1785.7870451653516,"density":9.951630641045964e-05},{"x":1800.41136968582,"density":9.53540679724485e-05},{"x":1815.035694206288,"density":9.1535924131085e-05},{"x":1829.6600187267557,"density":8.774877464276011e-05},{"x":1844.284343247224,"density":8.397277701147544e-05},{"x":1858.9086677676917,"density":8.018143982407398e-05},{"x":1873.5329922881592,"density":7.682719817384202e-05},{"x":1888.1573168086277,"density":7.360296982165284e-05},{"x":1902.7816413290952,"density":7.032124764402559e-05},{"x":1917.405965849563,"density":6.709708097446213e-05},{"x":1932.0302903700317,"density":6.382202547746585e-05},{"x":1946.654614890499,"density":6.050651605371101e-05},{"x":1961.2789394109668,"density":5.7185644719692207e-05},{"x":1975.903263931435,"density":5.387736062034536e-05},{"x":1990.5275884519028,"density":5.054811252059357e-05},{"x":2005.1519129723704,"density":4.7185450354446745e-05},{"x":2019.7762374928388,"density":4.395846947025806e-05},{"x":2034.4005620133064,"density":4.08186232099549e-05},{"x":2049.0248865337744,"density":3.791710457294717e-05},{"x":2063.649211054242,"density":3.506158938882783e-05},{"x":2078.2735355747104,"density":3.2296997624327377e-05},{"x":2092.897860095178,"density":2.9731574434440567e-05},{"x":2107.5221846156464,"density":2.736842737802102e-05},{"x":2122.146509136114,"density":2.508427830479036e-05},{"x":2136.7708336565825,"density":2.286918678800524e-05},{"x":2151.3951581770502,"density":2.074277900113584e-05},{"x":2166.019482697518,"density":1.8596913531983576e-05},{"x":2180.6438072179863,"density":1.6566673352282447e-05},{"x":2195.268131738454,"density":1.4625428036243126e-05},{"x":2209.892456258922,"density":1.2766470690560004e-05},{"x":2224.51678077939,"density":1.0969841826887714e-05},{"x":2239.141105299858,"density":9.13788204692366e-06},{"x":2253.7654298203256,"density":7.348789093088545e-06},{"x":2268.389754340794,"density":5.728037761928449e-06},{"x":2283.0140788612616,"density":4.448331835757515e-06},{"x":2297.6384033817294,"density":3.4747646875831988e-06},{"x":2312.2627279021976,"density":2.6880240135249056e-06},{"x":2326.8870524226654,"density":1.958685271156983e-06},{"x":2341.511376943133,"density":1.3305747545380412e-06},{"x":2356.135701463601,"density":8.803857574576067e-07},{"x":2370.760025984069,"density":5.223101549608737e-07},{"x":2385.384350504537,"density":2.3576060218188926e-07},{"x":2400.008675025005,"density":9.736074914984494e-08},{"x":2414.632999545473,"density":4.0106359584149146e-08},{"x":2429.257324065941,"density":1.0366883785580806e-08},{"x":2443.881648586409,"density":0.0},{"x":2458.505973106877,"density":0.0},{"x":2473.1302976273446,"density":0.0},{"x":2487.754622147813,"density":0.0},{"x":2502.3789466682806,"density":0.0}]},"employment":{"n":16000,"mean":0.09462742193377656,"sd":0.08931005979332214,"negative_share":0.203375,"quantiles":[{"p":0.0,"value":-0.11685818932117861},{"p":0.01,"value":-0.07505333191248308},{"p":0.02,"value":-0.06594527094961244},{"p":0.03,"value":-0.0602260813424844},{"p":0.04,"value":-0.05586870518456982},{"p":0.05,"value":-0.05223814580977235},{"p":0.06,"value":-0.04847617465853936},{"p":0.07,"value":-0.04491539857790989},{"p":0.08,"value":-0.0414498841862855},{"p":0.09,"value":-0.0389489624308851},{"p":0.1,"value":-0.03572117951532858},{"p":0.11,"value":-0.03281700815451513},{"p":0.12,"value":-0.02906612686028876},{"p":0.13,"value":-0.025809651622893965},{"p":0.14,"value":-0.022313188165651705},{"p":0.15,"value":-0.018700478319965415},{"p":0.16,"value":-0.014862377657516907},{"p":0.17,"value":-0.011130757351182812},{"p":0.18,"value":-0.007847509593392124},{"p":0.19,"value":-0.004291719458069376},{"p":0.2,"value":-0.001193931987705252},{"p":0.21,"value":0.002029002321296007},{"p":0.22,"value":0.004651683541095757},{"p":0.23,"value":0.008861168164298968},{"p":0.24,"value":0.01232566668638769},{"p":0.25,"value":0.015798628640555833},{"p":0.26,"value":0.019044441339481234},{"p":0.27,"value":0.02272964043704652},{"p":0.28,"value":0.026299533780430314},{"p":0.29,"value":0.030171678666629988},{"p":0.3,"value":0.03434929906690572},{"p":0.31,"value":0.0384978056612949},{"p":0.32,"value":0.04243394776800061},{"p":0.33,"value":0.04648680318946766},{"p":0.34,"value":0.051044832279745905},{"p":0.35,"value":0.05450904419738422},{"p":0.36,"value":0.05880006682299465},{"p":0.37,"value":0.06314020468329126},{"p":0.38,"value":0.06697399830697306},{"p":0.39,"value":0.0706018416155553},{"p":0.4,"value":0.07414951031105965},{"p":0.41,"value":0.0775432327782537},{"p":0.42,"value":0.08115894825562589},{"p":0.43,"value":0.08469026902615198},{"p":0.44,"value":0.08812232959615306},{"p":0.45,"value":0.09104353584568149},{"p":0.46,"value":0.09426787512950376},{"p":0.47,"value":0.0973373612225872},{"p":0.48,"value":0.10025408736687151},{"p":0.49,"value":0.10376991865864083},{"p":0.5,"value":0.10677892823314591},{"p":0.51,"value":0.10994135810320893},{"p":0.52,"value":0.11303047560535276},{"p":0.53,"value":0.11584533796018542},{"p":0.54,"value":0.11873497784631615},{"p":0.55,"value":0.12194452761342284},{"p":0.56,"value":0.12474706978066295},{"p":0.57,"value":0.1277004513774646},{"p":0.58,"value":0.13055857795012027},{"p":0.59,"value":0.133407602620429},{"p":0.6,"value":0.13618896985176826},{"p":0.61,"value":0.13899521625411934},{"p":0.62,"value":0.14157495214802943},{"p":0.63,"value":0.14395791333446195},{"p":0.64,"value":0.14672032240555066},{"p":0.65,"value":0.14929980829141354},{"p":0.66,"value":0.15151799938607158},{"p":0.67,"value":0.15387008702986138},{"p":0.68,"value":0.15642149841163525},{"p":0.69,"value":0.15845613157178146},{"p":0.7,"value":0.160601142070646},{"p":0.71,"value":0.1626211237099412},{"p":0.72,"value":0.1650556382678215},{"p":0.73,"value":0.16712609362420655},{"p":0.74,"value":0.16951606309989947},{"p":0.75,"value":0.17147081423241456},{"p":0.76,"value":0.17350890959512566},{"p":0.77,"value":0.175557607124913},{"p":0.78,"value":0.17743302569260266},{"p":0.79,"value":0.1792635298743004},{"p":0.8,"value":0.18115111189017027},{"p":0.81,"value":0.1831918402106981},{"p":0.82,"value":0.185405012703341},{"p":0.83,"value":0.1876915174907484},{"p":0.84,"value":0.18982183425127647},{"p":0.85,"value":0.19197417630663557},{"p":0.86,"value":0.1946470001518952},{"p":0.87,"value":0.19690600487508012},{"p":0.88,"value":0.1995982038591295},{"p":0.89,"value":0.20215050900984308},{"p":0.9,"value":0.20480813911419066},{"p":0.91,"value":0.20758063545763872},{"p":0.92,"value":0.21024872876873957},{"p":0.93,"value":0.2133774356702575},{"p":0.94,"value":0.21692220737606197},{"p":0.95,"value":0.22097664503013928},{"p":0.96,"value":0.22500275508507997},{"p":0.97,"value":0.23057760701969296},{"p":0.98,"value":0.23651395145038714},{"p":0.99,"value":0.24422481465850493},{"p":1.0,"value":0.2758665350358257}],"histogram":[{"lo":-0.11685818932117861,"hi":-0.10376736517594513,"count":6},{"lo":-0.10376736517594513,"hi":-0.09067654103071165,"count":19},{"lo":-0.09067654103071165,"hi":-0.07758571688547819,"count":98},{"lo":-0.07758571688547819,"hi":-0.0644948927402447,"count":228},{"lo":-0.0644948927402447,"hi":-0.05140406859501123,"count":490},{"lo":-0.05140406859501123,"hi":-0.03831324444977775,"count":631},{"lo":-0.03831324444977775,"hi":-0.025222420304544274,"count":638},{"lo":-0.025222420304544274,"hi":-0.012131596159310795,"count":571},{"lo":-0.012131596159310795,"hi":0.0009592279859226838,"count":613},{"lo":0.0009592279859226838,"hi":0.014050052131156149,"count":630},{"lo":0.014050052131156149,"hi":0.02714087627638964,"count":585},{"lo":0.02714087627638964,"hi":0.04023170042162311,"count":521},{"lo":0.04023170042162311,"hi":0.0533225245668566,"count":526},{"lo":0.0533225245668566,"hi":0.06641334871209006,"count":498},{"lo":0.06641334871209006,"hi":0.07950417285732356,"count":590},{"lo":0.07950417285732356,"hi":0.09259499700255702,"count":629},{"lo":0.09259499700255702,"hi":0.10568582114779049,"count":670},{"lo":0.10568582114779049,"hi":0.11877664529302398,"count":700},{"lo":0.11877664529302398,"hi":0.13186746943825745,"count":712},{"lo":0.13186746943825745,"hi":0.1449582935834909,"count":789},{"lo":0.1449582935834909,"hi":0.1580491177287244,"count":863},{"lo":0.1580491177287244,"hi":0.1711399418739579,"count":963},{"lo":0.1711399418739579,"hi":0.1842307660191914,"count":1062},{"lo":0.1842307660191914,"hi":0.19732159016442483,"count":918},{"lo":0.19732159016442483,"hi":0.21041241430965832,"count":779},{"lo":0.21041241430965832,"hi":0.2235032384548918,"count":577},{"lo":0.2235032384548918,"hi":0.23659406260012525,"count":374},{"lo":0.23659406260012525,"hi":0.24968488674535874,"count":228},{"lo":0.24968488674535874,"hi":0.26277571089059226,"count":74},{"lo":0.26277571089059226,"hi":0.2758665350358257,"count":18}],"mcf_sorted":[{"p":0.0,"value":-0.0795232214414118},{"p":0.01,"value":-0.0758982025456724},{"p":0.02,"value":-0.0663149961586461},{"p":0.03,"value":-0.0602975858990996},{"p":0.04,"value":-0.0560713776496492},{"p":0.05,"value":-0.0523192991732602},{"p":0.06,"value":-0.0485348832533717},{"p":0.07,"value":-0.0448405765139282},{"p":0.08,"value":-0.0415854404085096},{"p":0.09,"value":-0.0387868816488274},{"p":0.1,"value":-0.0358163423979075},{"p":0.11,"value":-0.0326438938945158},{"p":0.12,"value":-0.029181172880094},{"p":0.13,"value":-0.0258418554094769},{"p":0.14,"value":-0.0222985104148472},{"p":0.15,"value":-0.0186520077613245},{"p":0.16,"value":-0.0148060776885665},{"p":0.17,"value":-0.0112498735600692},{"p":0.18,"value":-0.00778348341177},{"p":0.19,"value":-0.0043261807004015},{"p":0.2,"value":-0.0010966772695211},{"p":0.21,"value":0.0020084933311486},{"p":0.22,"value":0.0049553884638749},{"p":0.23,"value":0.0086568259597359},{"p":0.24,"value":0.012279280948084},{"p":0.25,"value":0.0157451133417035},{"p":0.26,"value":0.0191768103826563},{"p":0.27,"value":0.0226884071602543},{"p":0.28,"value":0.0262619648869593},{"p":0.29,"value":0.0301778511625396},{"p":0.3,"value":0.0342724240133178},{"p":0.31,"value":0.0384114709016162},{"p":0.32,"value":0.0424501722428404},{"p":0.33,"value":0.046491479717956},{"p":0.34,"value":0.0507168811605059},{"p":0.35,"value":0.0545788761033932},{"p":0.36,"value":0.0587712571930005},{"p":0.37,"value":0.063092895531458},{"p":0.38,"value":0.0669707995136392},{"p":0.39,"value":0.0705291696117971},{"p":0.4,"value":0.074098917383388},{"p":0.41,"value":0.0775699412214714},{"p":0.42,"value":0.0812026536118743},{"p":0.43,"value":0.0847744758310981},{"p":0.44,"value":0.0879860863900847},{"p":0.45,"value":0.0910460057257526},{"p":0.46,"value":0.0941885597993547},{"p":0.47,"value":0.0972546500647526},{"p":0.48,"value":0.1004342251288037},{"p":0.49,"value":0.1036924706560298},{"p":0.5,"value":0.1068459908920943},{"p":0.51,"value":0.1099739571037651},{"p":0.52,"value":0.1130455184010048},{"p":0.53,"value":0.1159361927727178},{"p":0.54,"value":0.118787569956606},{"p":0.55,"value":0.1218588189437111},{"p":0.56,"value":0.1248472057440017},{"p":0.57,"value":0.1277608166271186},{"p":0.58,"value":0.1305887634912791},{"p":0.59,"value":0.1333796091242228},{"p":0.6,"value":0.136200239538189},{"p":0.61,"value":0.1389165871668201},{"p":0.62,"value":0.1415333837925157},{"p":0.63,"value":0.1440130915767384},{"p":0.64,"value":0.1466547254496666},{"p":0.65,"value":0.1492274671927453},{"p":0.66,"value":0.1515370232020533},{"p":0.67,"value":0.1539325719664349},{"p":0.68,"value":0.156344921758573},{"p":0.69,"value":0.1585115647082199},{"p":0.7,"value":0.1606178483030912},{"p":0.71,"value":0.1627558468920275},{"p":0.72,"value":0.1650080941308438},{"p":0.73,"value":0.1671843134506509},{"p":0.74,"value":0.1694353565665173},{"p":0.75,"value":0.1715179580440547},{"p":0.76,"value":0.1735619374036818},{"p":0.77,"value":0.1755213480863679},{"p":0.78,"value":0.1774099143307634},{"p":0.79,"value":0.1792541950399392},{"p":0.8,"value":0.1811947832473089},{"p":0.81,"value":0.1832442929170232},{"p":0.82,"value":0.1854359001717671},{"p":0.83,"value":0.1876817621095879},{"p":0.84,"value":0.189841130414352},{"p":0.85,"value":0.1920459554068764},{"p":0.86,"value":0.1944796464596972},{"p":0.87,"value":0.1969080830622116},{"p":0.88,"value":0.1995865601240064},{"p":0.89,"value":0.2022300950946871},{"p":0.9,"value":0.2047788225255416},{"p":0.91,"value":0.2075216117818421},{"p":0.92,"value":0.2103107594385898},{"p":0.93,"value":0.2134737578969195},{"p":0.94,"value":0.217050804785047},{"p":0.95,"value":0.2209235879588821},{"p":0.96,"value":0.2251379322255631},{"p":0.97,"value":0.2304811703580521},{"p":0.98,"value":0.2367002116886646},{"p":0.99,"value":0.2451479823520334},{"p":1.0,"value":0.2485082632894563}],"mcf_density":[{"x":-0.156130661756879,"density":0.0},{"x":-0.1542436961143229,"density":0.0},{"x":-0.1523567304717667,"density":0.0},{"x":-0.1504697648292105,"density":0.0},{"x":-0.1485827991866543,"density":0.0},{"x":-0.1466958335440981,"density":3.833952936234479e-05},{"x":-0.144808867901542,"density":0.0002236718896356},{"x":-0.1429219022589858,"density":0.0003969009120952},{"x":-0.1410349366164296,"density":0.0005580265967409},{"x":-0.1391479709738734,"density":0.000707048943573},{"x":-0.1372610053313173,"density":0.0008439679525912},{"x":-0.1353740396887611,"density":0.0012771568519091},{"x":-0.1334870740462049,"density":0.0022545227664637},{"x":-0.1316001084036487,"density":0.0032172432837364},{"x":-0.1297131427610925,"density":0.0041073437741265},{"x":-0.1278261771185364,"density":0.004963503121639},{"x":-0.1259392114759802,"density":0.0065116958402181},{"x":-0.124052245833424,"density":0.0085516544250358},{"x":-0.1221652801908678,"density":0.0110779804007466},{"x":-0.1202783145483117,"density":0.0146495099440962},{"x":-0.1183913489057555,"density":0.0195358425507932},{"x":-0.1165043832631993,"density":0.0252191712498167},{"x":-0.1146174176206431,"density":0.0334387288564712},{"x":-0.112730451978087,"density":0.0430555669585559},{"x":-0.1108434863355308,"density":0.0546460204404971},{"x":-0.1089565206929746,"density":0.0688353517261773},{"x":-0.1070695550504184,"density":0.0858971384621256},{"x":-0.1051825894078622,"density":0.1060831565384525},{"x":-0.1032956237653061,"density":0.1317761153726921},{"x":-0.1014086581227499,"density":0.1609347969045004},{"x":-0.0995216924801937,"density":0.1922646538844952},{"x":-0.0976347268376375,"density":0.226275161949579},{"x":-0.0957477611950814,"density":0.2644564891728879},{"x":-0.0938607955525252,"density":0.3066431739515574},{"x":-0.091973829909969,"density":0.3535856857821952},{"x":-0.0900868642674128,"density":0.4064474637260917},{"x":-0.0881998986248566,"density":0.4671908840232891},{"x":-0.0863129329823005,"density":0.5357358455388531},{"x":-0.0844259673397443,"density":0.6104481524221587},{"x":-0.0825390016971881,"density":0.6937744630417725},{"x":-0.0806520360546319,"density":0.7829937781975503},{"x":-0.0787650704120758,"density":0.8769330731408417},{"x":-0.0768781047695196,"density":0.9744095652655924},{"x":-0.0749911391269634,"density":1.0747848060603993},{"x":-0.0731041734844072,"density":1.1794979972365465},{"x":-0.0712172078418511,"density":1.287305667819609},{"x":-0.0693302421992949,"density":1.4001774057253873},{"x":-0.0674432765567387,"density":1.518260076091732},{"x":-0.0655563109141825,"density":1.6367824527858628},{"x":-0.0636693452716263,"density":1.756200445704515},{"x":-0.0617823796290702,"density":1.8739108862521383},{"x":-0.059895413986514,"density":1.987320314342964},{"x":-0.0580084483439578,"density":2.09587589746652},{"x":-0.0561214827014016,"density":2.2012831064950245},{"x":-0.0542345170588455,"density":2.302218888027985},{"x":-0.0523475514162893,"density":2.3956278301328093},{"x":-0.0504605857737331,"density":2.481580460230804},{"x":-0.0485736201311769,"density":2.561109134045888},{"x":-0.0466866544886208,"density":2.6323691207294817},{"x":-0.0447996888460646,"density":2.6939644937559653},{"x":-0.0429127232035084,"density":2.748804269571175},{"x":-0.0410257575609522,"density":2.797133618259012},{"x":-0.0391387919183961,"density":2.838378255415203},{"x":-0.0372518262758399,"density":2.8702933915411863},{"x":-0.0353648606332837,"density":2.893279650366189},{"x":-0.0334778949907275,"density":2.909963756433612},{"x":-0.0315909293481713,"density":2.9219440598581725},{"x":-0.0297039637056152,"density":2.92884961758395},{"x":-0.027816998063059,"density":2.933794858211136},{"x":-0.0259300324205028,"density":2.941014902382108},{"x":-0.0240430667779466,"density":2.9475050723017557},{"x":-0.0221561011353905,"density":2.9512625858211994},{"x":-0.0202691354928343,"density":2.9497154896511173},{"x":-0.0183821698502781,"density":2.9464915776521594},{"x":-0.0164952042077219,"density":2.939882350727053},{"x":-0.0146082385651657,"density":2.930762320391341},{"x":-0.0127212729226096,"density":2.921131664641137},{"x":-0.0108343072800534,"density":2.912255320204922},{"x":-0.0089473416374972,"density":2.9051893477437067},{"x":-0.007060375994941,"density":2.9022427983457546},{"x":-0.0051734103523849,"density":2.902114030980041},{"x":-0.0032864447098287,"density":2.90244448269698},{"x":-0.0013994790672725,"density":2.902968822813486},{"x":0.0004874865752836,"density":2.90185695719724},{"x":0.0023744522178398,"density":2.896663026749384},{"x":0.0042614178603959,"density":2.8910880990887398},{"x":0.0061483835029521,"density":2.8848857612041514},{"x":0.0080353491455083,"density":2.875283601148196},{"x":0.0099223147880644,"density":2.8628384348221383},{"x":0.0118092804306206,"density":2.8484612965087783},{"x":0.0136962460731768,"density":2.832805373404128},{"x":0.015583211715733,"density":2.8143423112315857},{"x":0.0174701773582892,"density":2.7915094387391552},{"x":0.0193571430008454,"density":2.766857824525625},{"x":0.0212441086434015,"density":2.741109466820373},{"x":0.0231310742859577,"density":2.7161633299532637},{"x":0.0250180399285139,"density":2.6902388346198745},{"x":0.02690500557107,"density":2.6648085641750803},{"x":0.0287919712136262,"density":2.639735578439628},{"x":0.0306789368561824,"density":2.6146371695693964},{"x":0.0325659024987386,"density":2.590108876871648},{"x":0.0344528681412948,"density":2.569329623563182},{"x":0.0363398337838509,"density":2.5542763061434237},{"x":0.0382267994264071,"density":2.540373597333889},{"x":0.0401137650689633,"density":2.526475946123841},{"x":0.0420007307115194,"density":2.5159534137048083},{"x":0.0438876963540756,"density":2.507433882268781},{"x":0.0457746619966318,"density":2.502699852206101},{"x":0.047661627639188,"density":2.5014691000255627},{"x":0.0495485932817442,"density":2.505478158489675},{"x":0.0514355589243004,"density":2.51033429228047},{"x":0.0533225245668565,"density":2.516825951827873},{"x":0.0552094902094127,"density":2.528968130611458},{"x":0.0570964558519689,"density":2.542481630624843},{"x":0.058983421494525,"density":2.56072324890596},{"x":0.0608703871370812,"density":2.5846018384817544},{"x":0.0627573527796374,"density":2.60821380371486},{"x":0.0646443184221936,"density":2.633463375861164},{"x":0.0665312840647498,"density":2.662743106640016},{"x":0.0684182497073059,"density":2.692434315056675},{"x":0.0703052153498621,"density":2.72310004434716},{"x":0.0721921809924183,"density":2.752608524469809},{"x":0.0740791466349745,"density":2.782762488478746},{"x":0.0759661122775307,"density":2.815605800100702},{"x":0.0778530779200868,"density":2.847064619894865},{"x":0.079740043562643,"density":2.8773398166489312},{"x":0.0811552677945601,"density":2.898234780516018},{"x":0.0830422334371163,"density":2.9275316657866566},{"x":0.0849291990796725,"density":2.9585051622803804},{"x":0.0868161647222287,"density":2.991086330410855},{"x":0.0887031303647848,"density":3.022735198202488},{"x":0.090590096007341,"density":3.052667692714053},{"x":0.0924770616498972,"density":3.079673560050825},{"x":0.0943640272924534,"density":3.102508291584082},{"x":0.0962509929350096,"density":3.124089011176179},{"x":0.0981379585775658,"density":3.146261910766041},{"x":0.1000249242201219,"density":3.167826318366889},{"x":0.1019118898626781,"density":3.190844400945265},{"x":0.1037988555052343,"density":3.21289022185037},{"x":0.1056858211477904,"density":3.234429312347154},{"x":0.1075727867903466,"density":3.256368817075552},{"x":0.1094597524329028,"density":3.279783588009176},{"x":0.1113467180754589,"density":3.302200080137012},{"x":0.1132336837180151,"density":3.3241145274322115},{"x":0.1151206493605713,"density":3.3482815609178878},{"x":0.1170076150031275,"density":3.3705785042455862},{"x":0.1188945806456837,"density":3.392994379095307},{"x":0.1207815462882399,"density":3.420930836257219},{"x":0.122668511930796,"density":3.4515628293875444},{"x":0.1245554775733522,"density":3.484300978192767},{"x":0.1264424432159084,"density":3.518622796820999},{"x":0.1283294088584646,"density":3.5566097465505067},{"x":0.1302163745010208,"density":3.5988390508251005},{"x":0.1321033401435769,"density":3.644998303635276},{"x":0.1339903057861331,"density":3.691897334253495},{"x":0.1358772714286893,"density":3.739069299430267},{"x":0.1377642370712454,"density":3.788811041598376},{"x":0.1396512027138016,"density":3.836055088136095},{"x":0.1415381683563578,"density":3.885487136221923},{"x":0.143425133998914,"density":3.9370884350600943},{"x":0.1453120996414701,"density":3.989306427182708},{"x":0.1471990652840263,"density":4.04733722711898},{"x":0.1490860309265825,"density":4.108787081205399},{"x":0.1509729965691387,"density":4.17403454696095},{"x":0.1528599622116949,"density":4.237090445675786},{"x":0.1547469278542511,"density":4.2978135797364185},{"x":0.1566338934968072,"density":4.354834283927846},{"x":0.1585208591393634,"density":4.407372292200368},{"x":0.1604078247819196,"density":4.456129740148463},{"x":0.1622947904244758,"density":4.502547641211483},{"x":0.1641817560670319,"density":4.542036502569983},{"x":0.1660687217095881,"density":4.573887328357646},{"x":0.1679556873521443,"density":4.599260702097807},{"x":0.1698426529947004,"density":4.615543908720707},{"x":0.1717296186372566,"density":4.623175396114205},{"x":0.1736165842798128,"density":4.624528404641247},{"x":0.175503549922369,"density":4.621709667454822},{"x":0.1773905155649252,"density":4.610027871838654},{"x":0.1792774812074813,"density":4.587374287012066},{"x":0.1811644468500375,"density":4.559757369421369},{"x":0.1830514124925937,"density":4.52577664568786},{"x":0.1849383781351499,"density":4.481866031548552},{"x":0.1868253437777061,"density":4.4261569324137415},{"x":0.1887123094202622,"density":4.364133165724176},{"x":0.1905992750628184,"density":4.293175072867895},{"x":0.1924862407053746,"density":4.217543802874875},{"x":0.1943732063479308,"density":4.136087886004788},{"x":0.1962601719904869,"density":4.04566519106511},{"x":0.1981471376330431,"density":3.9483449062406857},{"x":0.2000341032755993,"density":3.841573306229148},{"x":0.2019210689181554,"density":3.7275374258481055},{"x":0.2038080345607116,"density":3.608648502903001},{"x":0.2056950002032678,"density":3.487124220605268},{"x":0.207581965845824,"density":3.365493271009155},{"x":0.2094689314883802,"density":3.2438496671634387},{"x":0.2113558971309364,"density":3.124192947313296},{"x":0.2132428627734925,"density":3.005173769326942},{"x":0.2151298284160487,"density":2.885113720246496},{"x":0.2170167940586049,"density":2.761978594633654},{"x":0.2189037597011611,"density":2.6373198228056243},{"x":0.2207907253437172,"density":2.5132721315073625},{"x":0.2226776909862734,"density":2.391139874419418},{"x":0.2245646566288296,"density":2.269462114213459},{"x":0.2264516222713858,"density":2.1461756892636696},{"x":0.2283385879139419,"density":2.0236079959398285},{"x":0.2302255535564981,"density":1.8996252312544688},{"x":0.2321125191990543,"density":1.7747964377598269},{"x":0.2339994848416104,"density":1.6531505516818688},{"x":0.2358864504841666,"density":1.5353056539163314},{"x":0.2377734161267228,"density":1.4217787284549992},{"x":0.239660381769279,"density":1.3106277471853518},{"x":0.2415473474118352,"density":1.2065075344183194},{"x":0.2434343130543914,"density":1.1071146572530104},{"x":0.2453212786969476,"density":1.01091709827369},{"x":0.2472082443395037,"density":0.9181843148537198},{"x":0.2490952099820599,"density":0.8310382889667249},{"x":0.2509821756246161,"density":0.7462656530897648},{"x":0.2528691412671722,"density":0.6674300440090899},{"x":0.2547561069097284,"density":0.5943913413312097},{"x":0.2566430725522846,"density":0.5264032918415089},{"x":0.2585300381948408,"density":0.4629247046143916},{"x":0.2604170038373969,"density":0.4037432547158977},{"x":0.2623039694799531,"density":0.3475831798082167},{"x":0.2641909351225093,"density":0.2955726444361005},{"x":0.2660779007650655,"density":0.2491711953448042},{"x":0.2679648664076217,"density":0.2081302063947923},{"x":0.2698518320501779,"density":0.1720308079645185},{"x":0.271738797692734,"density":0.1405881485614616},{"x":0.2736257633352902,"density":0.1146186779347795},{"x":0.2755127289778464,"density":0.0922206011769993},{"x":0.2773996946204026,"density":0.0724337136755416},{"x":0.2792866602629587,"density":0.0563465399036612},{"x":0.2811736259055149,"density":0.0429874699039889},{"x":0.2830605915480711,"density":0.0328009374294903},{"x":0.2849475571906273,"density":0.025860163341978},{"x":0.2868345228331834,"density":0.0203609455316597},{"x":0.2887214884757396,"density":0.0155987188445376},{"x":0.2906084541182958,"density":0.0114515737552666},{"x":0.2924954197608519,"density":0.0080426915188551},{"x":0.2943823854034081,"density":0.0052957061487053},{"x":0.2962693510459643,"density":0.0033756856266864},{"x":0.2981563166885205,"density":0.0019708609356105},{"x":0.3000432823310767,"density":0.0011360330389794},{"x":0.3019302479736329,"density":0.000673730284289},{"x":0.3038172136161891,"density":0.000318794247546},{"x":0.3057041792587452,"density":3.833952936235029e-05},{"x":0.3075911449013014,"density":0.0},{"x":0.3094781105438576,"density":0.0},{"x":0.3113650761864137,"density":0.0},{"x":0.3132520418289699,"density":0.0},{"x":0.3151390074715261,"density":0.0}]}},"clusters":[{"cluster":1,"n":7084,"earnings":-145.5936061145598,"employment":0.00756570423872883,"features":{"prior_earnings":3304.1177220248123,"prior_employment_months":69.67913608130999,"schooling":10.051383399209486,"caseworker_prospects":1.8759175607001695,"regional_unemployment":11.627245182181403}},{"cluster":2,"n":8916,"earnings":1087.6899935521208,"employment":0.16380028063181584,"features":{"prior_earnings":3904.138974333514,"prior_employment_months":68.9011888739345,"schooling":10.313481381785554,"caseworker_prospects":3.2395693135935395,"regional_unemployment":11.48015386830619}}],"lecture3":[{"outcome":"earnings","group":"All","method":"Ridge","estimate":598.200833906323,"se":11.191980565698785,"lo":576.2649550818812,"hi":620.1367127307649},{"outcome":"earnings","group":"Women","method":"Ridge","estimate":499.8091590656919,"se":18.59824880225657,"lo":463.35726123775385,"hi":536.26105689363},{"outcome":"earnings","group":"Men","method":"Ridge","estimate":656.930472605145,"se":13.929637386077127,"lo":629.6288850107312,"hi":684.2320601995589},{"outcome":"earnings","group":"All","method":"LASSO","estimate":598.2020955548345,"se":11.191768196572388,"lo":576.2666329662318,"hi":620.1375581434372},{"outcome":"earnings","group":"Women","method":"LASSO","estimate":499.726908991034,"se":18.59743816807833,"lo":463.2765999768899,"hi":536.177218005178},{"outcome":"earnings","group":"Men","method":"LASSO","estimate":656.9233660829019,"se":13.929076038443169,"lo":629.6228787096335,"hi":684.2238534561703},{"outcome":"earnings","group":"All","method":"Random Forest","estimate":614.7132900895846,"se":11.72870213268282,"lo":591.7254563241281,"hi":637.701123855041},{"outcome":"earnings","group":"Women","method":"Random Forest","estimate":524.2581325790301,"se":20.46320763628952,"lo":484.1509826037376,"hi":564.3652825543226},{"outcome":"earnings","group":"Men","method":"Random Forest","estimate":684.5899145717322,"se":14.248380193983948,"lo":656.6636025534898,"hi":712.5162265899745},{"outcome":"employment","group":"All","method":"Ridge","estimate":0.0953653123221705,"se":0.0032273243016747,"lo":0.0890398729244571,"hi":0.101690751719884},{"outcome":"employment","group":"Women","method":"Ridge","estimate":0.1060311994357773,"se":0.0051630656846094,"lo":0.0959117766441281,"hi":0.1161506222274266},{"outcome":"employment","group":"Men","method":"Ridge","estimate":0.0872220449638604,"se":0.0041795694225554,"lo":0.0790302394247669,"hi":0.0954138505029539},{"outcome":"employment","group":"All","method":"LASSO","estimate":0.1007100726333573,"se":0.0033103998626786,"lo":0.0942218081280808,"hi":0.1071983371386339},{"outcome":"employment","group":"Women","method":"LASSO","estimate":0.111274677762212,"se":0.0052563888507247,"lo":0.1009723449260536,"hi":0.1215770105983705},{"outcome":"employment","group":"Men","method":"LASSO","estimate":0.0942062507664611,"se":0.0042990049695399,"lo":0.0857803558568041,"hi":0.1026321456761181},{"outcome":"employment","group":"All","method":"Random Forest","estimate":0.1010228692118117,"se":0.0033490950446835,"lo":0.0944587635434303,"hi":0.1075869748801931},{"outcome":"employment","group":"Women","method":"Random Forest","estimate":0.1100541625305625,"se":0.0054102152379116,"lo":0.0994503355156458,"hi":0.1206579895454791},{"outcome":"employment","group":"Men","method":"Random Forest","estimate":0.0950206643636122,"se":0.0042859408730713,"lo":0.0866203746125241,"hi":0.1034209541147003}]},"lecture5":{"meta":{"n_total":80000,"n_nuisance":40000,"n_train":24000,"n_test":16000,"seed":5042026,"arm_labels":["No programme","Training programme","Employment programme"],"feature_labels":{"voc_deg":"Vocational degree","earn_x0":"Prior average monthly earnings","unem_x0":"Prior months unemployed","sex":"Sex","nation":"Nationality"},"feature_sets":{"restricted":["voc_deg","earn_x0","unem_x0"],"expanded":["voc_deg","earn_x0","unem_x0","sex","nation"]},"code_labels":{"sex":{"1":"female","2":"male"},"voc_deg":{"0":"no degree","1":"below university","2":"university"},"nation":{"1":"local","2":"other European","3":"Asian","4":"African","5":"American"}},"grid":12,"min_leaf_size":240,"mcf_version":"0.11.0","scikit_learn_version":"1.9.1","rf_trees":300,"propensity_floor":0.025,"best_fixed_train":"training","nuisance_covariates":["AGE","SCHOOL","VOC_DEG","REG_AL","REG_PRG","REG_SER","REG_PRO","REG_AGRI","SECT_AL","PROF_AL","LMP_CW","SPECIA_CW","UNEM_X0","OLF_X0","EARN_X0","EARNX1_1","EARNX1_2","EARNX1_3","EARNX1_4","EARNX2_1","EARNX2_2","EARNX2_3","EARNX2_4","SEX","NATION","REGION","EMPLX1_1","EMPLX1_2","EMPLX1_3","EMPLX1_4","EMPLX2_1","EMPLX2_2","EMPLX2_3","EMPLX2_4"],"audit":{"n_source":80000,"exact_duplicates_removed":0,"programme_counts":{"0":34839,"1":15531,"2":9801,"3":10890,"4":8939},"action_counts":[34839,25332,19829],"cancellations":3731,"cancelled_without_programme":3731,"source_sha256":"cb8975d3b05ec88cfb1585cd8218e968e983a8ef869f3edb0c2daf7a52b75f0d"},"units":"Average monthly earnings during Q4 19X9, in unspecified local currency.","inference":"Pointwise 95% normal intervals for fixed policies using independent test-case scores and paired case-level differences. Conditional on training; no multiplicity correction.","method":"Multi-action augmented inverse-probability-weighted scores, separate outcome forests per action, multiclass propensity forest, and mcf OptimalPolicy. Nuisance training, policy training and final evaluation have disjoint participants."},"policies":[{"id":"restricted_2","set":"restricted","depth":2,"tree":{"feature":"unem_x0","threshold":3.0,"left":{"feature":"unem_x0","threshold":1.0,"left":{"action":1},"right":{"action":1}},"right":{"feature":"voc_deg","threshold":0.0,"left":{"action":1},"right":{"action":1}}},"leaves":[{"conditions":["Prior months unemployed ≤ 3","Prior months unemployed ≤ 1"],"action":1,"n_train":1502,"n_test":1024},{"conditions":["Prior months unemployed ≤ 3","Prior months unemployed > 1"],"action":1,"n_train":2020,"n_test":1340},{"conditions":["Prior months unemployed > 3","Vocational degree: no degree"],"action":1,"n_train":4033,"n_test":2675},{"conditions":["Prior months unemployed > 3","Vocational degree: below university, university"],"action":1,"n_train":16445,"n_test":10961}],"train":{"n":24000,"value":4905.033412840872,"shares":[0.0,1.0,0.0],"gain_vs_none":935.0589082985224,"unsupported_degree_action_count":0},"test":{"n":16000,"value":4889.1541100665745,"shares":[0.0,1.0,0.0],"gain_vs_none":916.2776108747806,"lo":4824.71919436979,"hi":4953.589025763359,"gain_lo":856.5317966225582,"gain_hi":976.0234251270031,"recommended_propensity_below_floor":0,"recommended_propensity_zero":0,"unsupported_degree_action_count":0},"sensitivity":{"0.01":4889.1541100665745,"0.05":4889.1541100665745},"test_subgroups":[{"variable":"sex","code":1,"label":"female","n":6464,"shares":[0.0,1.0,0.0]},{"variable":"sex","code":2,"label":"male","n":9536,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":1,"label":"local","n":11214,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":2,"label":"other European","n":2379,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":3,"label":"Asian","n":610,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":4,"label":"African","n":1026,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":5,"label":"American","n":771,"shares":[0.0,1.0,0.0]}]},{"id":"restricted_3","set":"restricted","depth":3,"tree":{"feature":"unem_x0","threshold":3.0,"left":{"feature":"voc_deg","threshold":0.0,"left":{"feature":"earn_x0","threshold":2634.1395661979686,"left":{"action":1},"right":{"action":1}},"right":{"feature":"unem_x0","threshold":1.0,"left":{"action":1},"right":{"action":1}}},"right":{"feature":"earn_x0","threshold":1922.2360150843087,"left":{"feature":"earn_x0","threshold":1524.6271724684918,"left":{"action":1},"right":{"action":1}},"right":{"feature":"voc_deg","threshold":0.0,"left":{"action":1},"right":{"action":1}}}},"leaves":[{"conditions":["Prior months unemployed ≤ 3","Vocational degree: no degree","Prior average monthly earnings ≤ 2634.1395661979686"],"action":1,"n_train":263,"n_test":196},{"conditions":["Prior months unemployed ≤ 3","Vocational degree: no degree","Prior average monthly earnings > 2634.1395661979686"],"action":1,"n_train":389,"n_test":283},{"conditions":["Prior months unemployed ≤ 3","Vocational degree: below university, university","Prior months unemployed ≤ 1"],"action":1,"n_train":1215,"n_test":822},{"conditions":["Prior months unemployed ≤ 3","Vocational degree: below university, university","Prior months unemployed > 1"],"action":1,"n_train":1655,"n_test":1063},{"conditions":["Prior months unemployed > 3","Prior average monthly earnings ≤ 1922.2360150843087","Prior average monthly earnings ≤ 1524.6271724684918"],"action":1,"n_train":865,"n_test":575},{"conditions":["Prior months unemployed > 3","Prior average monthly earnings ≤ 1922.2360150843087","Prior average monthly earnings > 1524.6271724684918"],"action":1,"n_train":1713,"n_test":1111},{"conditions":["Prior months unemployed > 3","Prior average monthly earnings > 1922.2360150843087","Vocational degree: no degree"],"action":1,"n_train":3176,"n_test":2135},{"conditions":["Prior months unemployed > 3","Prior average monthly earnings > 1922.2360150843087","Vocational degree: below university, university"],"action":1,"n_train":14724,"n_test":9815}],"train":{"n":24000,"value":4905.033412840872,"shares":[0.0,1.0,0.0],"gain_vs_none":935.0589082985224,"unsupported_degree_action_count":0},"test":{"n":16000,"value":4889.1541100665745,"shares":[0.0,1.0,0.0],"gain_vs_none":916.2776108747806,"lo":4824.71919436979,"hi":4953.589025763359,"gain_lo":856.5317966225582,"gain_hi":976.0234251270031,"recommended_propensity_below_floor":0,"recommended_propensity_zero":0,"unsupported_degree_action_count":0},"sensitivity":{"0.01":4889.1541100665745,"0.05":4889.1541100665745},"test_subgroups":[{"variable":"sex","code":1,"label":"female","n":6464,"shares":[0.0,1.0,0.0]},{"variable":"sex","code":2,"label":"male","n":9536,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":1,"label":"local","n":11214,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":2,"label":"other European","n":2379,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":3,"label":"Asian","n":610,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":4,"label":"African","n":1026,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":5,"label":"American","n":771,"shares":[0.0,1.0,0.0]}]},{"id":"expanded_2","set":"expanded","depth":2,"tree":{"feature":"sex","threshold":1.0,"left":{"feature":"voc_deg","threshold":1.0,"left":{"action":2},"right":{"action":1}},"right":{"feature":"unem_x0","threshold":1.0,"left":{"action":1},"right":{"action":1}}},"leaves":[{"conditions":["Sex: female","Vocational degree: no degree, below university"],"action":2,"n_train":8043,"n_test":5510},{"conditions":["Sex: female","Vocational degree: university"],"action":1,"n_train":1495,"n_test":954},{"conditions":["Sex: male","Prior months unemployed ≤ 1"],"action":1,"n_train":919,"n_test":624},{"conditions":["Sex: male","Prior months unemployed > 1"],"action":1,"n_train":13543,"n_test":8912}],"train":{"n":24000,"value":5347.395990321848,"shares":[0.0,0.664875,0.335125],"gain_vs_none":1377.4214857794975,"unsupported_degree_action_count":0},"test":{"n":16000,"value":5339.608814844492,"shares":[0.0,0.655625,0.344375],"gain_vs_none":1366.7323156527002,"lo":5275.384389876219,"hi":5403.833239812766,"gain_lo":1307.5841708284509,"gain_hi":1425.8804604769496,"recommended_propensity_below_floor":0,"recommended_propensity_zero":0,"unsupported_degree_action_count":0},"sensitivity":{"0.01":5339.608814844492,"0.05":5338.888936872472},"test_subgroups":[{"variable":"sex","code":1,"label":"female","n":6464,"shares":[0.0,0.14758663366336633,0.8524133663366337]},{"variable":"sex","code":2,"label":"male","n":9536,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":1,"label":"local","n":11214,"shares":[0.0,0.6523096129837703,0.34769038701622973]},{"variable":"nation","code":2,"label":"other European","n":2379,"shares":[0.0,0.6717108028583438,0.32828919714165616]},{"variable":"nation","code":3,"label":"Asian","n":610,"shares":[0.0,0.6344262295081967,0.3655737704918033]},{"variable":"nation","code":4,"label":"African","n":1026,"shares":[0.0,0.6432748538011696,0.3567251461988304]},{"variable":"nation","code":5,"label":"American","n":771,"shares":[0.0,0.6874189364461738,0.3125810635538262]}]},{"id":"expanded_3","set":"expanded","depth":3,"tree":{"feature":"unem_x0","threshold":3.0,"left":{"feature":"earn_x0","threshold":5368.839560001624,"left":{"feature":"sex","threshold":1.0,"left":{"action":2},"right":{"action":1}},"right":{"feature":"sex","threshold":1.0,"left":{"action":1},"right":{"action":1}}},"right":{"feature":"sex","threshold":1.0,"left":{"feature":"voc_deg","threshold":1.0,"left":{"action":2},"right":{"action":1}},"right":{"feature":"unem_x0","threshold":12.0,"left":{"action":1},"right":{"action":1}}}},"leaves":[{"conditions":["Prior months unemployed ≤ 3","Prior average monthly earnings ≤ 5368.839560001624","Sex: female"],"action":2,"n_train":1102,"n_test":794},{"conditions":["Prior months unemployed ≤ 3","Prior average monthly earnings ≤ 5368.839560001624","Sex: male"],"action":1,"n_train":1930,"n_test":1261},{"conditions":["Prior months unemployed ≤ 3","Prior average monthly earnings > 5368.839560001624","Sex: female"],"action":1,"n_train":248,"n_test":157},{"conditions":["Prior months unemployed ≤ 3","Prior average monthly earnings > 5368.839560001624","Sex: male"],"action":1,"n_train":242,"n_test":152},{"conditions":["Prior months unemployed > 3","Sex: female","Vocational degree: no degree, below university"],"action":2,"n_train":6900,"n_test":4685},{"conditions":["Prior months unemployed > 3","Sex: female","Vocational degree: university"],"action":1,"n_train":1288,"n_test":828},{"conditions":["Prior months unemployed > 3","Sex: male","Prior months unemployed ≤ 12"],"action":1,"n_train":5522,"n_test":3570},{"conditions":["Prior months unemployed > 3","Sex: male","Prior months unemployed > 12"],"action":1,"n_train":6768,"n_test":4553}],"train":{"n":24000,"value":5353.82209434061,"shares":[0.0,0.6665833333333333,0.33341666666666664],"gain_vs_none":1383.8475897982596,"unsupported_degree_action_count":92},"test":{"n":16000,"value":5330.284035005497,"shares":[0.0,0.6575625,0.3424375],"gain_vs_none":1357.4075358137045,"lo":5266.34705627349,"hi":5394.221013737503,"gain_lo":1298.4876451401174,"gain_hi":1416.3274264872916,"recommended_propensity_below_floor":57,"recommended_propensity_zero":36,"unsupported_degree_action_count":57},"sensitivity":{"0.01":5330.284035005497,"0.05":5329.564157033477},"test_subgroups":[{"variable":"sex","code":1,"label":"female","n":6464,"shares":[0.0,0.15238242574257427,0.8476175742574258]},{"variable":"sex","code":2,"label":"male","n":9536,"shares":[0.0,1.0,0.0]},{"variable":"nation","code":1,"label":"local","n":11214,"shares":[0.0,0.654003923666845,0.345996076333155]},{"variable":"nation","code":2,"label":"other European","n":2379,"shares":[0.0,0.6733921815889029,0.3266078184110971]},{"variable":"nation","code":3,"label":"Asian","n":610,"shares":[0.0,0.639344262295082,0.36065573770491804]},{"variable":"nation","code":4,"label":"African","n":1026,"shares":[0.0,0.6491228070175439,0.3508771929824561]},{"variable":"nation","code":5,"label":"American","n":771,"shares":[0.0,0.6861219195849546,0.3138780804150454]}]}],"baselines":[{"id":"none","label":"Always assign no programme","train":{"n":24000,"value":3969.9745045423506,"shares":[1.0,0.0,0.0],"gain_vs_none":0.0,"unsupported_degree_action_count":0},"test":{"n":16000,"value":3972.876499191793,"shares":[1.0,0.0,0.0],"gain_vs_none":0.0,"lo":3949.2341185064233,"hi":3996.5188798771624,"gain_lo":0.0,"gain_hi":0.0,"recommended_propensity_below_floor":0,"recommended_propensity_zero":0,"unsupported_degree_action_count":0}},{"id":"training","label":"Always assign training programme","train":{"n":24000,"value":4905.033412840872,"shares":[0.0,1.0,0.0],"gain_vs_none":935.0589082985224,"unsupported_degree_action_count":0},"test":{"n":16000,"value":4889.1541100665745,"shares":[0.0,1.0,0.0],"gain_vs_none":916.2776108747806,"lo":4824.71919436979,"hi":4953.589025763359,"gain_lo":856.5317966225582,"gain_hi":976.0234251270031,"recommended_propensity_below_floor":0,"recommended_propensity_zero":0,"unsupported_degree_action_count":0}},{"id":"employment","label":"Always assign employment programme","train":{"n":24000,"value":3847.2482955473574,"shares":[0.0,0.0,1.0],"gain_vs_none":-122.72620899499267,"unsupported_degree_action_count":3729},"test":{"n":16000,"value":3814.046072269571,"shares":[0.0,0.0,1.0],"gain_vs_none":-158.83042692222227,"lo":3740.4005507843017,"hi":3887.6915937548406,"gain_lo":-230.1697057383921,"gain_hi":-87.49114810605242,"recommended_propensity_below_floor":2370,"recommended_propensity_zero":1257,"unsupported_degree_action_count":2370}},{"id":"observed","label":"Historical allocation","train":{"n":24000,"value":4226.635074851167,"shares":[0.4355,0.31666666666666665,0.24783333333333332],"gain_vs_none":256.66057030881683,"unsupported_degree_action_count":0},"test":{"n":16000,"value":4202.3769344495795,"shares":[0.4355,0.316625,0.247875],"gain_vs_none":229.50043525778736,"lo":4164.610134461321,"hi":4240.143734437838,"gain_lo":200.7608346693118,"gain_hi":258.2400358462629,"recommended_propensity_below_floor":0,"recommended_propensity_zero":0,"unsupported_degree_action_count":0}}],"contrasts":[{"a":"expanded_2","b":"restricted_2","diff":450.45470477791935,"lo":397.2698238571651,"hi":503.6395856986736,"disagreement_count":5510,"disagreement_share":0.344375},{"a":"expanded_3","b":"restricted_3","diff":441.12992493892403,"lo":387.8725891886971,"hi":494.387260689151,"disagreement_count":5479,"disagreement_share":0.3424375},{"a":"restricted_3","b":"restricted_2","diff":0.0,"lo":0.0,"hi":0.0,"disagreement_count":0,"disagreement_share":0.0},{"a":"expanded_3","b":"expanded_2","diff":-9.324779838995394,"lo":-18.50448798384356,"hi":-0.14507169414722654,"disagreement_count":145,"disagreement_share":0.0090625},{"a":"restricted_2","b":"none","diff":916.2776108747806,"lo":856.5317966225582,"hi":976.0234251270031,"disagreement_count":16000,"disagreement_share":1.0},{"a":"restricted_2","b":"training","diff":0.0,"lo":0.0,"hi":0.0,"disagreement_count":0,"disagreement_share":0.0},{"a":"restricted_2","b":"employment","diff":1075.1080377970031,"lo":981.5326030749281,"hi":1168.6834725190781,"disagreement_count":16000,"disagreement_share":1.0},{"a":"restricted_2","b":"observed","diff":686.7771756169933,"lo":640.2976096580941,"hi":733.2567415758925,"disagreement_count":10934,"disagreement_share":0.683375},{"a":"restricted_3","b":"none","diff":916.2776108747806,"lo":856.5317966225582,"hi":976.0234251270031,"disagreement_count":16000,"disagreement_share":1.0},{"a":"restricted_3","b":"training","diff":0.0,"lo":0.0,"hi":0.0,"disagreement_count":0,"disagreement_share":0.0},{"a":"restricted_3","b":"employment","diff":1075.1080377970031,"lo":981.5326030749281,"hi":1168.6834725190781,"disagreement_count":16000,"disagreement_share":1.0},{"a":"restricted_3","b":"observed","diff":686.7771756169933,"lo":640.2976096580941,"hi":733.2567415758925,"disagreement_count":10934,"disagreement_share":0.683375},{"a":"expanded_2","b":"none","diff":1366.7323156527002,"lo":1307.5841708284509,"hi":1425.8804604769496,"disagreement_count":16000,"disagreement_share":1.0},{"a":"expanded_2","b":"training","diff":450.45470477791935,"lo":397.2698238571651,"hi":503.6395856986736,"disagreement_count":5510,"disagreement_share":0.344375},{"a":"expanded_2","b":"employment","diff":1525.5627425749224,"lo":1450.744763662163,"hi":1600.3807214876817,"disagreement_count":10490,"disagreement_share":0.655625},{"a":"expanded_2","b":"observed","diff":1137.2318803949129,"lo":1087.3717811774252,"hi":1187.0919796124006,"disagreement_count":11566,"disagreement_share":0.722875},{"a":"expanded_3","b":"none","diff":1357.4075358137045,"lo":1298.4876451401174,"hi":1416.3274264872916,"disagreement_count":16000,"disagreement_share":1.0},{"a":"expanded_3","b":"training","diff":441.12992493892403,"lo":387.8725891886971,"hi":494.387260689151,"disagreement_count":5479,"disagreement_share":0.3424375},{"a":"expanded_3","b":"employment","diff":1516.2379627359269,"lo":1441.412670761555,"hi":1591.0632547102987,"disagreement_count":10521,"disagreement_share":0.6575625},{"a":"expanded_3","b":"observed","diff":1127.9071005559172,"lo":1078.4607890908983,"hi":1177.353412020936,"disagreement_count":11534,"disagreement_share":0.720875},{"a":"supported_expanded_3","b":"expanded_3","diff":0.3832333889788167,"lo":-11.571479068033863,"hi":12.337945845991495,"disagreement_count":315,"disagreement_share":0.0196875},{"a":"supported_expanded_3","b":"expanded_2","diff":-8.941546450016574,"lo":-16.85235007623433,"hi":-1.0307428237988159,"disagreement_count":186,"disagreement_share":0.011625},{"a":"supported_expanded_3","b":"training","diff":441.5131583279028,"lo":388.9018807163407,"hi":494.12443593946483,"disagreement_count":5324,"disagreement_share":0.33275}],"support_refits":[{"id":"supported_expanded_3","set":"expanded","depth":3,"tree":{"feature":"sex","threshold":1.0,"left":{"feature":"voc_deg","threshold":0.0,"left":{"feature":"unem_x0","threshold":3.0,"left":{"action":1},"right":{"action":2}},"right":{"feature":"voc_deg","threshold":1.0,"left":{"action":2},"right":{"action":1}}},"right":{"feature":"unem_x0","threshold":3.0,"left":{"feature":"voc_deg","threshold":0.0,"left":{"action":1},"right":{"action":1}},"right":{"feature":"unem_x0","threshold":12.0,"left":{"action":1},"right":{"action":1}}}},"leaves":[{"conditions":["Sex: female","Vocational degree: no degree","Prior months unemployed ≤ 3"],"action":1,"n_train":254,"n_test":186},{"conditions":["Sex: female","Vocational degree: no degree","Prior months unemployed > 3"],"action":2,"n_train":1610,"n_test":1068},{"conditions":["Sex: female","Vocational degree: below university, university","Vocational degree: no degree, below university"],"action":2,"n_train":6179,"n_test":4256},{"conditions":["Sex: female","Vocational degree: below university, university","Vocational degree: university"],"action":1,"n_train":1495,"n_test":954},{"conditions":["Sex: male","Prior months unemployed ≤ 3","Vocational degree: no degree"],"action":1,"n_train":398,"n_test":293},{"conditions":["Sex: male","Prior months unemployed ≤ 3","Vocational degree: below university, university"],"action":1,"n_train":1774,"n_test":1120},{"conditions":["Sex: male","Prior months unemployed > 3","Prior months unemployed ≤ 12"],"action":1,"n_train":5522,"n_test":3570},{"conditions":["Sex: male","Prior months unemployed > 3","Prior months unemployed > 12"],"action":1,"n_train":6768,"n_test":4553}],"train":{"n":24000,"value":5350.091757713121,"shares":[0.0,0.6754583333333334,0.3245416666666667],"gain_vs_none":1380.1172531707712,"unsupported_degree_action_count":0},"test":{"n":16000,"value":5330.667268394477,"shares":[0.0,0.66725,0.33275],"gain_vs_none":1357.7907692026836,"lo":5266.314329392824,"hi":5395.02020739613,"gain_lo":1298.518504403083,"gain_hi":1417.0630340022842,"recommended_propensity_below_floor":0,"recommended_propensity_zero":0,"unsupported_degree_action_count":0}}],"degree_action_counts":{"nuisance":[[2928,2344,2633],[9772,9039,7282],[4719,1283,0]],"full":[[5857,4672,5215],[19431,18110,14614],[9551,2550,0]],"degrees":[0,1,2],"actions":["No programme","Training programme","Employment programme"],"method":"Zero degree-by-action cells are determined on the independent nuisance sample. Supplementary policy-tree fits forbid these combinations in the policy training data; held-out counts are audited separately."},"diagnostics":{"train":{"observed_probability_quantiles":[0.030215314042897113,0.12415117752582201,0.39605260263767217,0.8757290073618551,0.932422061175155],"observed_probabilities_below_floor":0,"arm_probability_first_percentile":[0.2180253666431927,0.11169920634792989,0.0],"arm_probability_minimum":[0.12083058287362013,0.06757793882484518,0.0],"rows_with_any_arm_below_floor":3731,"multiclass_log_loss":0.9420837420685314,"observed_outcome_rmse":1583.2259223649078},"test":{"observed_probability_quantiles":[0.030992005415943786,0.12659012183534074,0.39431628981629535,0.8743025232986582,0.9297407391104207],"observed_probabilities_below_floor":0,"arm_probability_first_percentile":[0.21834635072772046,0.11242153228222108,0.0],"arm_probability_minimum":[0.14398133510668074,0.06997954503765949,0.0],"rows_with_any_arm_below_floor":2370,"multiclass_log_loss":0.9462659122020701,"observed_outcome_rmse":1594.660082404661}}}}</script>
+  <script>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll('.navigation [role="tab"]'));
+      const panels = new Map(tabs.map(tab => [tab.id.slice(4), document.getElementById(tab.getAttribute('aria-controls'))]));
+      const tabFor = id => document.getElementById('tab-' + id);
+
+      function activate(id) {
+        if (!panels.has(id)) return false;
+        for (const [name, panel] of panels) {
+          const selected = name === id;
+          const tab = tabFor(name);
+          panel.hidden = !selected;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        }
+        return true;
+      }
+      function showPanel(id, focus = false) {
+        if (!activate(id)) return;
+        const hash = '#' + id;
+        if (location.hash !== hash) location.hash = id;
+        if (focus) tabFor(id).focus();
+      }
+      window.showPanel = showPanel;
+      const syncFromHash = () => {
+        const id = location.hash.slice(1);
+        if (id === 'results') return;
+        activate(panels.has(id) ? id : 'overview');
+      };
+      window.addEventListener('hashchange', syncFromHash);
+      for (const [index, tab] of tabs.entries()) {
+        tab.addEventListener('click', () => showPanel(tab.id.slice(4)));
+        tab.addEventListener('keydown', event => {
+          const length = tabs.length;
+          const next = {ArrowLeft: (index + length - 1) % length, ArrowRight: (index + 1) % length, Home: 0, End: length - 1}[event.key];
+          if (next === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+          event.preventDefault();
+          showPanel(tabs[next].id.slice(4), true);
+        });
+      }
+      document.addEventListener('click', event => {
+        const link = event.target.closest('[data-panel-link], a[href^="#"]');
+        if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const target = link.dataset.panelLink || link.hash?.slice(1);
+        if (!panels.has(target)) return;
+        event.preventDefault();
+        showPanel(target, true);
+      });
+      let closedDetails = [];
+      window.addEventListener('beforeprint', () => {
+        closedDetails = Array.from(document.querySelectorAll('main details:not([open])'));
+        closedDetails.forEach(item => { item.open = true; });
+      });
+      window.addEventListener('afterprint', () => {
+        closedDetails.forEach(item => { item.open = false; });
+        closedDetails = [];
+      });
+      document.getElementById('print-report').addEventListener('click', () => window.print());
+      syncFromHash();
+    })();
+  </script>
+  <script>function renderLecture4(data) {
+  const panel = document.getElementById("panel-lecture4");
+  const num = (x, d = 0) => Number(x).toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+  const esc = x => String(x).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const outcomes = {
+    earnings: {name: "Earnings", units: "local currency units per month", short: "per month", multiplier: 1, digits: 1},
+    employment: {name: "Employment", units: "percentage points", short: "pp", multiplier: 100, digits: 2}
+  };
+  const features = {sex: "Sex", voc_deg: "Vocational education", age: "Age", nation: "Nationality"};
+  function describeGroup(row) {
+    if (row.feature==="age") return "people aged "+esc(row.label);
+    if (row.feature==="sex") return esc(row.label.toLowerCase());
+    if (row.feature==="voc_deg") return ["people with no vocational degree","people with a vocational degree below university level","university graduates"][row.level];
+    return 'the “'+esc(row.label)+'” nationality group';
+  }
+  const featureNotes = {
+    prior_earnings: ["Prior earnings", "per month", 0],
+    prior_employment_months: ["Prior employment", "months", 1],
+    schooling: ["Schooling", "years", 1],
+    caseworker_prospects: ["Caseworker prospects score", "1–4 scale", 2],
+    regional_unemployment: ["Regional unemployment", "%", 2]
+  };
+  const teal = "#147368", mauve = "#735d87", muted = "#54686a", grid = "#d5e0da";
+  const toUnits = (v, y) => v * outcomes[y].multiplier;
+  const effect = (v, y, signed = false) => (signed && v > 0 ? "+" : "") + num(toUnits(v, y), outcomes[y].digits);
+  const amount = (v, y, signed = false) => `${effect(v, y, signed)} ${outcomes[y].short}`;
+  const ci = (r, y, key = "") => `[${effect(r[key + "lo"], y)}, ${effect(r[key + "hi"], y)}]`;
+  const probability = p => p < .001 ? "&lt;0.001" : num(p,3);
+  const get = id => panel.querySelector("#l4-" + id);
+  const style = `<style>
+    #panel-lecture4 .l4-stack{display:grid;gap:1rem}
+    #panel-lecture4 .l4-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem;margin:1rem 0}
+    #panel-lecture4 .l4-fact{border-left:3px solid ${teal};padding:.3rem .85rem}
+    #panel-lecture4 .l4-fact strong{display:block;font-size:1.38rem;font-variant-numeric:tabular-nums;margin:.17rem 0}
+    #panel-lecture4 .l4-cap{font-size:.8rem;color:${muted};font-weight:600}
+    #panel-lecture4 .l4-chart{width:100%;height:auto;display:block;margin:.7rem 0 .2rem;overflow:visible}
+    #panel-lecture4 .l4-svg-box{width:100%;margin:0}
+    #panel-lecture4 .l4-svg-box figcaption{font-size:.83rem;color:${muted}}
+    #panel-lecture4 .l4-scroll{overflow-x:auto}
+    #panel-lecture4 .l4-details{margin-top:1rem}
+    #panel-lecture4 .l4-details>summary{cursor:pointer;font-size:.9rem;font-weight:650;color:${teal}}
+    #panel-lecture4 .l4-detail-line{border-top:1px solid ${grid};padding-top:.8rem;margin:.9rem 0 0}
+    #panel-lecture4 .l4-tagline{max-width:75ch}
+    #panel-lecture4 .l4-controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:end;margin:.9rem 0 1rem}
+    #panel-lecture4 .l4-controls label{display:grid;gap:.25rem;font-size:.78rem;font-weight:650}
+    #panel-lecture4 .l4-controls select{font:inherit;font-size:.9rem;background:#fff;color:#1c3737;border:1px solid #a7bdb5;border-radius:6px;padding:.42rem .7rem;min-height:36px}
+    #panel-lecture4 .l4-prompt{font-size:1.04rem;line-height:1.55}
+    #panel-lecture4 .l4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}
+    #panel-lecture4 .l4-grid>*{min-width:0}
+    #panel-lecture4 .l4-grid h4{margin:.1rem 0}
+    #panel-lecture4 .l4-density .l4-svg-box{border-top:1px solid ${grid};padding-top:.7rem}
+    #panel-lecture4 .l4-inline{white-space:nowrap}
+    #panel-lecture4 .table-wrap{overflow-x:auto}
+    #panel-lecture4 table{white-space:nowrap}
+    #panel-lecture4 .l4-compact{width:100%;max-width:57rem}
+    #panel-lecture4 .l4-axis{fill:${muted};font-size:12px}
+    #panel-lecture4 .l4-label{fill:#293d3c;font-size:12px}
+    @media (max-width:540px){#panel-lecture4 .l4-axis,#panel-lecture4 .l4-label{font-size:14px}#panel-lecture4 .l4-controls{gap:.65rem}}
+  </style>`;
+  const sel = (id, label, items) => `<label for="l4-${id}">${label}<select id="l4-${id}">${Object.entries(items).map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></label>`;
+  const outcomeSel = id => sel(id, "Outcome", Object.fromEntries(Object.entries(outcomes).map(([k,v]) => [k,v.name])));
+  const fact = (label, value, detail) => `<div class="l4-fact"><span class="l4-cap">${label}</span><strong>${value}</strong><span class="detail">${detail}</span></div>`;
+  const table = (headers, rows) => `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((v,i) => i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const expand = (label, body) => `<details class="l4-details"><summary>${label}</summary>${body}</details>`;
+  const sectionHead = (over, title, desc) => `<div class="section-head"><div><p class="eyebrow">${over}</p><h2>${title}</h2><p class="l4-tagline">${desc}</p></div></div>`;
+  const draw = (w,h,desc,body) => `<svg class="l4-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(desc)}" xmlns="http://www.w3.org/2000/svg"><title>${esc(desc)}</title>${body}</svg>`;
+  const line = (x1,y1,x2,y2,color,extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" ${extra}/>`;
+  const label = (x,y,v,anchor = "middle",cls = "l4-axis") => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${esc(v)}</text>`;
+  function axis(lo,hi,count = 5) {
+    if (hi <= lo) {hi += .5; lo -= .5;}
+    const rough = (hi-lo) / count, base = 10 ** Math.floor(Math.log10(rough));
+    const step = [1,2,2.5,5,10].map(v=>v*base).find(v=>v>=rough);
+    const lower = Math.floor(lo/step)*step, upper = Math.ceil(hi/step)*step;
+    const ticks = Array.from({length: Math.round((upper-lower)/step)+1}, (_,i)=>lower+i*step);
+    return {lo:lower, hi:upper, ticks, digits: Math.max(0,-Math.floor(Math.log10(step))) + (step/base===2.5 ? 1 : 0)};
+  }
+  const between = (value, a, left, right) => left + (value-a.lo)*(right-left)/(a.hi-a.lo);
+  function intervalPlot(rows, y, ref, refLabel) {
+    const w=window.matchMedia("(max-width: 540px)").matches ? 445 : 650;
+    const left=Math.min(188,Math.max(118,...rows.map(r=>r.name.length*6.7+12))), right=w-32;
+    const top=23, rowH=28, bottom=top + rowH*rows.length, height=bottom+46;
+    const vals=rows.flatMap(r=>[toUnits(r.lo,y),toUnits(r.hi,y)]);
+    if (ref !== null) vals.push(toUnits(ref,y));
+    const a=axis(Math.min(...vals),Math.max(...vals)), x=v=>between(v,a,left,right);
+    let s=a.ticks.map(v=>line(x(v),top-14,x(v),bottom,grid)+label(x(v),bottom+17,num(v,a.digits))).join("");
+    if(ref !== null) {const xx=x(toUnits(ref,y));s+=line(xx,top-14,xx,bottom,mauve,'stroke-width="1.5" stroke-dasharray="4 4"');}
+    rows.forEach((r,i)=>{
+      const yy=top+i*rowH, col=r.color||teal, low=x(toUnits(r.lo,y)), high=x(toUnits(r.hi,y));
+      s+=label(left-10,yy+4,r.name,"end","l4-label")+line(low,yy,high,yy,col,'stroke-width="2.2"')+line(low,yy-3,low,yy+3,col)+line(high,yy-3,high,yy+3,col);
+      s+=`<circle cx="${x(toUnits(r.estimate,y))}" cy="${yy}" r="4.6" fill="${col}"><title>${esc(r.name)}: ${amount(r.estimate,y)}, 95% CI ${ci(r,y)}</title></circle>`;
+    });
+    s+=label((left+right)/2,bottom+38,outcomes[y].units);
+    const caption=`Dots show estimates. Bars show pointwise 95% confidence intervals${refLabel ? ". The dashed line marks "+refLabel : ""}. The horizontal scale follows the estimates.`;
+    return `<figure class="l4-svg-box l4-compact">${draw(w,height,outcomes[y].name + " treatment effects and confidence intervals",s)}<figcaption>${caption}</figcaption></figure>`;
+  }
+  function agePlot(rows,y,ref,refLabel) {
+    const w=window.matchMedia("(max-width: 540px)").matches?445:650, h=234, left=54, right=w-19, top=29, bottom=h-45;
+    const ordered=rows.slice().sort((a,b)=>a.level-b.level);
+    const ages=ordered.map(r=>r.level), ax={lo:ages[0],hi:ages[ages.length-1]};
+    const bounds=ordered.flatMap(r=>[toUnits(r.lo,y),toUnits(r.hi,y)]).concat(toUnits(ref,y));
+    const ay=axis(Math.min(...bounds),Math.max(...bounds),5);
+    const px=v=>between(v,ax,left,right), py=v=>between(toUnits(v,y),ay,bottom,top);
+    let content=ay.ticks.map(t=>{const v=between(t,ay,bottom,top);return line(left,v,right,v,grid)+label(left-6,v+4,num(t,ay.digits),"end");}).join("");
+    content+=ages.filter((a,i)=>i===0||i===ages.length-1||a%5===0).map(a=>label(px(a),bottom+19,a)).join("");
+    const coords=(items,k)=>items.map(r=>px(r.level)+","+py(r[k])).join(" ");
+    content+=`<polygon points="${coords(ordered,"hi")} ${coords(ordered.slice().reverse(),"lo")}" fill="#bbd9d0"/>`;
+    content+=line(left,py(ref),right,py(ref),mauve,'stroke-width="1.7" stroke-dasharray="5 4"');
+    content+=`<polyline points="${coords(ordered,"estimate")}" fill="none" stroke="${teal}" stroke-width="2"/>`;
+    for(const r of ordered)content+=`<circle cx="${px(r.level)}" cy="${py(r.estimate)}" r="3.1" fill="${teal}"><title>Age ${r.level}: ${amount(r.estimate,y)}, 95% CI ${ci(r,y)}</title></circle>`;
+    content+=label(left,14,outcomes[y].units,"start")+label((left+right)/2,h-4,"Age at baseline (years)");
+    return `<figure class="l4-svg-box l4-compact">${draw(w,h,"Effect by age with pointwise confidence intervals",content)}<figcaption>Each dot represents one age. Shading shows pointwise 95% confidence intervals. The dashed line marks ${refLabel}.</figcaption></figure>`;
+  }
+  function iatePlots(dist, y) {
+    const nativeSorted=Array.isArray(dist.mcf_sorted), qs=nativeSorted?dist.mcf_sorted:dist.quantiles;
+    const density=dist.mcf_density || [], bins=dist.histogram, w=436, h=208, left=55, right=w-17, top=13, bottom=h-49;
+    const percentile=q=>Number(q.p);
+    const ay=axis(Math.min(...qs.map(q=>toUnits(q.value,y))),Math.max(...qs.map(q=>toUnits(q.value,y))),4);
+    const yp=v=>between(v,ay,bottom,top), xp=p=>left+(right-left)*p;
+    let qplot=ay.ticks.map(v=>line(left,yp(v),right,yp(v),v===0?muted:grid)+label(left-6,yp(v)+4,num(v,ay.digits),"end")).join("");
+    qplot += [0,.25,.5,.75,1].map(p=>label(xp(p),bottom+19,num(p*100))).join("");
+    const overall=toUnits(data.ate.find(r=>r.outcome===y).estimate,y);
+    qplot+=line(left,yp(overall),right,yp(overall),mauve,'stroke-width="1.5" stroke-dasharray="4 4"');
+    const coords=qs.map(q=>[xp(percentile(q)),yp(toUnits(q.value,y))].join(",")).join(" ");
+    qplot+=`<polyline points="${coords}" fill="none" stroke="${teal}" stroke-width="3" stroke-linejoin="round"/>`+label((left+right)/2,h-7,"Percentile of estimated effect");
+    const countTotal = bins.reduce((a,b)=>a+b.count,0);
+    const shares=bins.map(b=>100*b.count/countTotal);
+    // An equal-width bin has mass approximately density times its width in the original units.
+    const widthRaw=bins[0].hi-bins[0].lo, smooth=density.map(point=>100*point.density*widthRaw);
+    const xRange=[bins[0].lo,bins[bins.length-1].hi,...density.map(point=>point.x)].map(v=>toUnits(v,y));
+    const ax=axis(Math.min(...xRange),Math.max(...xRange),4), by=axis(0,Math.max(...shares,...smooth),4);
+    const xx=v=>between(v,ax,left,right), yy=v=>between(v,by,bottom,top);
+    let hist=by.ticks.map(v=>line(left,yy(v),right,yy(v),grid)+label(left-6,yy(v)+4,num(v,by.digits)+"%","end")).join("");
+    bins.forEach((b,i)=>{
+      const x1=xx(toUnits(b.lo,y)), x2=xx(toUnits(b.hi,y)), y1=yy(shares[i]);
+      hist+=`<rect x="${x1+.3}" y="${y1}" width="${Math.max(.1,x2-x1-.6)}" height="${bottom-y1}" fill="#82b7a9"><title>${effect(b.lo,y)} to ${amount(b.hi,y)}: ${num(b.count)} cases (${num(shares[i],1)}%)</title></rect>`;
+    });
+    if(density.length) {
+      const curve=density.map((point,i)=>xx(toUnits(point.x,y))+","+yy(smooth[i])).join(" ");
+      hist+=`<polyline points="${curve}" fill="none" stroke="${mauve}" stroke-width="2.4" stroke-linejoin="round"><title>MCF kernel density estimate, scaled to bin shares</title></polyline>`;
+    }
+    hist+=ax.ticks.map(v=>label(xx(v),bottom+19,num(v,ax.digits))).join("")+label((left+right)/2,h-7,"Estimated effect ("+outcomes[y].units+")");
+    return `<div class="l4-grid l4-density"><div><h4>Sorted effects</h4><figure class="l4-svg-box">${draw(w,h,"Ordered effect estimates in "+outcomes[y].units,qplot)}<figcaption>The vertical axis measures the effect in ${outcomes[y].units}. ${nativeSorted?"The curve samples MCF’s moving average over ordered effects at percentile intervals.":"The curve displays empirical percentiles of the ordered estimates."} The dashed line marks the overall effect.</figcaption></figure></div><div><h4>Distribution of effects</h4><figure class="l4-svg-box">${draw(w,h,"Share of the prediction sample in each estimated-effect interval",hist)}<figcaption>Green bars show the observed share of estimates in each interval. ${density.length?"The purple line is MCF’s kernel density estimate, scaled to the same bin width for comparison.":""}</figcaption></figure></div></div>`;
+  }
+  function clusterPlot(rows) {
+    const w=460, h=228, left=53, right=w-23, top=30, bottom=h-47;
+    const extent=values=>{
+      const a=Math.min(...values), b=Math.max(...values);
+      const pad=Math.max((b-a)*.07, Math.abs(b)*.001, .001);
+      return axis(a-pad,b+pad,4);
+    };
+    const ax=extent(rows.map(r=>r.earnings)), ay=extent(rows.map(r=>toUnits(r.employment,"employment")));
+    const x=v=>between(v,ax,left,right), y=v=>between(v,ay,bottom,top);
+    let content=label(left,13,"Employment gain (pp)","start");
+    content+=ax.ticks.map(v=>line(x(v),top,x(v),bottom,grid)+label(x(v),bottom+20,num(v,ax.digits))).join("");
+    content+=ay.ticks.map(v=>line(left,y(v),right,y(v),grid)+label(left-7,y(v)+4,num(v,ay.digits),"end")).join("");
+    const biggest=Math.max(...rows.map(r=>r.n));
+    for(const r of rows){
+      const px=x(r.earnings), py=y(toUnits(r.employment,"employment")), radius=16*Math.sqrt(r.n/biggest);
+      content+=`<circle cx="${px}" cy="${py}" r="${radius}" fill="${teal}" stroke="white" stroke-width="1.5"><title>Cluster ${esc(r.cluster)}, ${num(r.n)} people: ${amount(r.earnings,"earnings")} earnings, ${amount(r.employment,"employment")} employment</title></circle><text x="${px}" y="${py+4}" fill="white" text-anchor="middle" font-size="12" font-weight="bold">${esc(r.cluster)}</text>`;
+    }
+    content+=label((left+right)/2,h-3,"Earnings gain (local currency units per month)");
+    return `<figure class="l4-svg-box">${draw(w,h,"K-means cluster means for both outcomes",content)}<figcaption>Each circle marks a cluster’s average estimated effects. Its area is proportional to the number of people.</figcaption></figure>`;
+  }
+  panel.innerHTML = style + `
+    <section class="section">
+    ${sectionHead("Lecture 4 · Slides 38–39","Who benefits from the programme?","Four programme types are pooled. The comparison is participation versus no programme, measured through monthly earnings and employment in quarter 4 of 19X9.")}
+    <div class="l4-facts">${data.ate.map(r=>{
+      const y=r.outcome, last=data.lecture3.filter(j=>j.outcome===y && j.group==="All").map(j=>j.estimate);
+      return fact(outcomes[y].name+" · overall effect",amount(r.estimate,y,true),"95% CI "+ci(r,y)+" "+outcomes[y].short+"<br>Lecture 3 estimates range from "+effect(Math.min(...last),y)+" to "+amount(Math.max(...last),y)+".");
+    }).join("")}</div>
+    <article class="card"><h3>How close are the Lecture 3 and 4 estimates?</h3>
+    <p>Compare the modified causal forest (MCF) with the three DoubleML specifications, overall and by sex.</p>
+    <div class="controls l4-controls">${outcomeSel("compare-y")}${sel("compare-g","Population",{All:"All participants and controls",Women:"Women",Men:"Men"})}</div>
+    <div id="l4-compare" aria-live="polite"></div></article></section>
+    <section class="section">
+    ${sectionHead("Lecture 4 · Slide 39","How do effects vary across groups?","A group average treatment effect (GATE) averages the estimated programme effect within a subgroup. Compare each group with the overall average for the same outcome.")}
+    <article class="card"><div class="controls l4-controls">${outcomeSel("group-y")}${sel("group-f","Group by",{age:features.age,sex:features.sex,voc_deg:features.voc_deg,nation:features.nation})}${sel("group-m","Show",{level:"Group effect",diff:"Difference from overall effect"})}</div><div id="l4-groups" aria-live="polite"></div></article></section>
+    <section class="section">
+    ${sectionHead("Lecture 4 · Slide 40","How wide is the spread of estimated effects?","An individualized average treatment effect (IATE) is the model’s expected effect for a person with a given set of observed characteristics.")}
+    <article class="card"><div class="controls l4-controls">${outcomeSel("dist-y")}</div><div id="l4-dist" aria-live="polite"></div></article></section>
+    <section class="section">
+    ${sectionHead("Lecture 4 · Slide 40","Which other features distinguish the clusters?","K-means groups similar pairs of estimated earnings and employment effects. Both outcomes are standardized before forming clusters so their units receive comparable weight.")}
+    <article class="card"><div id="l4-clusters"></div></article></section>`;
+  function compare() {
+    const y=get("compare-y").value, g=get("compare-g").value;
+    const mcf=g==="All" ? data.ate.find(r=>r.outcome===y) : data.gates.find(r=>r.feature==="sex" && r.outcome===y && String(r.label).toLowerCase()===g.toLowerCase());
+    const prev=data.lecture3.filter(r=>r.group===g && r.outcome===y);
+    const rows=[{...mcf,name:"MCF · Lecture 4",color:teal},...prev.map(r=>({...r,name:r.method+" · Lecture 3",color:mauve}))];
+    const low=Math.min(...prev.map(r=>r.estimate)), high=Math.max(...prev.map(r=>r.estimate));
+    let pos= "within the range of";
+    if (mcf.estimate>high) pos="above all";
+    if (mcf.estimate<low) pos="below all";
+    const delta=Math.max(...prev.map(r=>Math.abs(mcf.estimate-r.estimate)));
+    const same=rows.every(r=>r.estimate>0) ? "All four estimates imply a gain. " : rows.every(r=>r.estimate<0) ? "All four estimates imply a loss. " : "The signs differ across methods. ";
+    const sexRows=data.gates.filter(r=>r.outcome===y && r.feature==="sex");
+    const gap=sexRows.find(r=>r.label==="Men").estimate-sexRows.find(r=>r.label==="Women").estimate;
+    const previousGap=prev.map(r=>{
+      const bySex=data.lecture3.filter(j=>j.outcome===y && j.method===r.method);
+      return bySex.find(j=>j.group==="Men").estimate-bySex.find(j=>j.group==="Women").estimate;
+    });
+    get("compare").innerHTML=`<p class="l4-prompt"><strong>${amount(mcf.estimate,y,true)}</strong> with MCF, ${pos} the Lecture 3 point estimates (${effect(low,y)} to ${amount(high,y)}). The largest absolute gap is ${amount(delta,y)}.</p>
+    ${intervalPlot(rows,y,null,"")}
+    <p class="l4-detail-line"><strong>Difference by sex.</strong> The estimated gain for men minus the estimated gain for women is ${amount(gap,y,true)} with MCF. Across the three Lecture 3 specifications, this gap ranges from ${effect(Math.min(...previousGap),y,true)} to ${amount(Math.max(...previousGap),y,true)}.</p>
+    ${expand("Compare exact estimates and standard errors",table(["Estimator","Effect ("+outcomes[y].short+")","Standard error","95% CI"],rows.map(r=>[esc(r.name),effect(r.estimate,y,true),effect(r.se,y),ci(r,y)])))}
+    <p class="note l4-detail-line">${same}Lecture 3 and Lecture 4 use different estimation procedures and evaluation samples. Each interval describes one estimate. Testing a difference between estimators would require its own standard error.</p>`;
+  }
+  function groupView() {
+    const y=get("group-y").value, f=get("group-f").value, asDiff=get("group-m").value==="diff";
+    const rows=data.gates.filter(r=>r.outcome===y && r.feature===f);
+    const overall=data.ate.find(r=>r.outcome===y);
+    const sorted=rows.slice().sort((a,b)=>a.estimate-b.estimate), low=sorted[0], high=sorted[sorted.length-1];
+    const above=rows.filter(r=>r.difference_lo>0), below=rows.filter(r=>r.difference_hi<0);
+    const holm=rows.filter(r=>r.difference_p_holm<.05);
+    const allContrasts=data.gates.filter(r=>r.outcome===y).length;
+    const rowsToPlot=rows.map(r=>({...r,name:r.label,...(asDiff?{estimate:r.difference,lo:r.difference_lo,hi:r.difference_hi}:{})}));
+    const tests=above.length+below.length;
+    const spans={};
+    const across=["voc_deg","age","nation"].map(key=>{
+      const subsets=data.gates.filter(r=>r.outcome===y && r.feature===key);
+      const estimates=subsets.map(r=>r.estimate);
+      spans[key]=Math.max(...estimates)-Math.min(...estimates);
+      const n=subsets.filter(r=>r.difference_p_holm<.05).length;
+      const desc={voc_deg:"vocational education groups",age:"single-year age groups",nation:"nationality groups"}[key];
+      return `${num(n)} of ${num(subsets.length)} ${desc}`;
+    });
+    get("groups").innerHTML=`<p class="l4-prompt">The point estimates range from <strong>${amount(low.estimate,y,true)}</strong> for ${describeGroup(low)} to <strong>${amount(high.estimate,y,true)}</strong> for ${describeGroup(high)}.</p>
+    ${(f==="age"?agePlot:intervalPlot)(rowsToPlot,y,asDiff?0:overall.estimate,asDiff?"zero difference from the overall effect":"the overall effect")}
+    <p class="note l4-detail-line">${num(tests)} of ${num(rows.length)} pointwise 95% intervals for the group-minus-overall difference exclude zero (${num(above.length)} above, ${num(below.length)} below). <strong>${num(holm.length)} of these groups</strong> differ from the overall effect at the 5% level after Holm correction for all ${num(allContrasts)} subgroup contrasts on this outcome. A direct comparison between two groups requires a separate test.</p>
+    <p><strong>How large are the differences?</strong> The spread from the lowest to the highest estimate is ${amount(spans.age,y)} across ages, ${amount(spans.voc_deg,y)} across vocational education levels and ${amount(spans.nation,y)} across nationalities. After correction, ${across[0]}, ${across[1]} and ${across[2]} differ from the overall ${outcomes[y].name.toLowerCase()} effect.</p>
+    ${expand("View group sizes, estimates and contrasts",table([features[f],"People","Group effect ("+outcomes[y].short+")","95% CI","Difference vs overall","95% CI for difference","Holm-adjusted p"],rows.map(r=>[esc(r.label),num(r.n),effect(r.estimate,y,true),ci(r,y),effect(r.difference,y,true),ci(r,y,"difference_"),probability(r.difference_p_holm)])))}`;
+  }
+  function distView() {
+    const y=get("dist-y").value, d=data.iates[y];
+    const quant=p=>d.quantiles.reduce((a,b)=>Math.abs(a.p-p)<=Math.abs(b.p-p)?a:b).value;
+    const lo=quant(.1), hi=quant(.9), neg=d.negative_share;
+    get("dist").innerHTML=`<div class="l4-facts">${fact("10th percentile",amount(lo,y,true),"Lower end of the central 80%")}${fact("Median",amount(quant(.5),y,true),"Half of estimated effects are smaller or equal")}${fact("90th percentile",amount(hi,y,true),"Upper end of the central 80%")}</div>
+    ${iatePlots(d,y)}
+    <p class="l4-prompt">The central 80% spans <strong>${amount(hi-lo,y)}</strong>. In this prediction sample of ${num(d.n)} people, ${num(neg*100,1)}% have a negative estimated effect. Sampling noise contributes to the spread, and an estimate’s sign alone cannot establish individual harm or benefit. Both outcomes share a forest whose splits were learned using earnings.</p>
+    ${expand("View empirical percentiles",table(["Percentile","Effect ("+outcomes[y].short+")"],d.quantiles.map(q=>[num(q.p*100,Number.isInteger(q.p*100)?0:1),effect(q.value,y,true)])))}
+    ${expand("View the histogram counts",table(["Effect interval ("+outcomes[y].short+")","Number of people","Sample share"],d.histogram.map((b,i)=>[`[${effect(b.lo,y)}, ${effect(b.hi,y)}${i===d.histogram.length-1?"]":")"}`,num(b.count),num(100*b.count/d.n,2)+"%"])))}
+    `;
+  }
+  function clusterView() {
+    const rows=data.clusters;
+    const featureKeys=Object.keys(featureNotes).filter(k=>rows.every(r=>Number.isFinite(r.features[k])));
+    const options=Object.fromEntries(featureKeys.map(k=>[k,featureNotes[k][0]]));
+    const earningsRank=rows.slice().sort((a,b)=>a.earnings-b.earnings);
+    const low=earningsRank[0], high=earningsRank[earningsRank.length-1];
+    get("clusters").innerHTML=`<h3>Average estimated gains by cluster</h3>
+      <p>MCF selected ${num(rows.length)} clusters from the candidate counts ${data.audit.cluster_candidate_k.join(", ")}. The resulting silhouette score is ${num(data.audit.cluster_silhouette,3)} on a scale from −1 to 1, where higher values indicate greater separation between clusters. The table reports effects in their original units.</p>
+      <div class="l4-grid">${clusterPlot(rows)}${table(["Cluster","People","Sample share","Earnings per month","Employment (pp)"],rows.map(r=>["Cluster "+esc(r.cluster),num(r.n),num(r.n/rows.reduce((s,v)=>s+v.n,0)*100,1)+"%",effect(r.earnings,"earnings",true),effect(r.employment,"employment",true)]))}</div>
+      <h3>Profiles before programme participation</h3>
+      <p>The lowest- and highest-earnings-gain clusters (${esc(low.cluster)} and ${esc(high.cluster)}) had average prior earnings of <strong>${num(low.features.prior_earnings)} and ${num(high.features.prior_earnings)} per month</strong>, respectively. Caseworkers had rated their baseline employment prospects at ${num(low.features.caseworker_prospects,2)} and ${num(high.features.caseworker_prospects,2)} on the 1–4 scale. Prior employment was much closer at ${num(low.features.prior_employment_months,1)} and ${num(high.features.prior_employment_months,1)} months over ten years.</p>
+      <div class="controls l4-controls">${sel("cluster-f","Compare a baseline feature",options)}</div><div id="l4-profile" aria-live="polite"></div>
+      ${expand("View all baseline profiles",table(["Feature",...rows.map(r=>"Cluster "+esc(r.cluster))],featureKeys.map(k=>[esc(featureNotes[k][0])+" ("+esc(featureNotes[k][1])+")",...rows.map(r=>num(r.features[k],featureNotes[k][2]))]))+"<p class='small'>Prior earnings and months employed refer to the ten years before 19X1. The caseworker score rates employment prospects without a programme, from 1 (very bad) to 4 (very good).</p>")}
+      <p class="note l4-detail-line">These profile means can motivate follow-up subgroup analysis. They do not establish that intervening on a baseline feature changes programme gains. Cluster-level averages do not determine the best assignment for any individual.</p>`;
+    function profile() {
+      const k=get("cluster-f").value, [name,unit,d]=featureNotes[k];
+      const ordered=rows.slice().sort((a,b)=>a.features[k]-b.features[k]), low=ordered[0], high=ordered[ordered.length-1];
+      get("profile").innerHTML=`<p class="l4-prompt">Mean ${esc(name.toLowerCase())} ranges from <strong>${num(low.features[k],d)} ${esc(unit)}</strong> in cluster ${esc(low.cluster)} to <strong>${num(high.features[k],d)} ${esc(unit)}</strong> in cluster ${esc(high.cluster)}. Their average earnings effects are ${amount(low.earnings,"earnings",true)} and ${amount(high.earnings,"earnings",true)}, respectively.</p>`;
+    }
+    get("cluster-f").addEventListener("change",profile);profile();
+  }
+  for (const id of ["compare-y","compare-g"]) get(id).addEventListener("change",compare);
+  for (const id of ["group-y","group-f","group-m"]) get(id).addEventListener("change",groupView);
+  get("dist-y").addEventListener("change",distView);
+  window.matchMedia("(max-width: 540px)").addEventListener("change",()=>{compare();groupView();});
+  compare();groupView();distView();clusterView();
+}
+
+
+function renderLecture5(data) {
+  const host = document.getElementById("panel-lecture5");
+  const {meta, policies, baselines, contrasts} = data;
+  const nameOfSet = {restricted: "Skills & work history", expanded: "Sex & nationality allowed"};
+  const armNames = ["No programme", "Training", "Employment programme"];
+  const shortName = {restricted: "Skills & history", expanded: "Expanded set"};
+  const integers = new Intl.NumberFormat("en", {maximumFractionDigits: 0});
+  const decimals = new Intl.NumberFormat("en", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+  const escape = value => String(value).replace(/[&<>"']/g, char => (
+    {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[char]
+  ));
+  const number = value => Number.isFinite(value) ? decimals.format(value) : "n/a";
+  const signed = value => Number.isFinite(value) ? (value > 0 ? "+" : "") + number(value) : "n/a";
+  const percent = value => Number.isFinite(value) ? number(100 * value) + "%" : "n/a";
+  const ci = (lo, hi) => Number.isFinite(lo) && Number.isFinite(hi) ? "[" + number(lo) + ", " + number(hi) + "]" : "n/a";
+  const label = policy => nameOfSet[policy.set] + " · level " + policy.depth;
+  const byId = id => policies.find(p => p.id === id);
+  const bySpec = (set, depth) => policies.find(p => p.set === set && p.depth === depth);
+  const ordered = ["restricted", "expanded"].flatMap(set => [2, 3].map(depth => bySpec(set, depth)));
+  const best = ordered.reduce((a, b) => a.test.value >= b.test.value ? a : b);
+  const bestFixed = baselines.find(b => b.id === meta.best_fixed_train);
+  const armColor = index => ["#c9cec8", "#147766", "#915a91"][index];
+  const featureText = name => (meta.feature_labels[name] || name).trim();
+  const normConditions = leaf => (leaf.conditions || []).map(s => String(s).trim()).filter(Boolean);
+  function compare(a, b) {
+    const direct = contrasts.find(c => c.a === a.id && c.b === b.id);
+    if (direct) return direct;
+    const reverse = contrasts.find(c => c.b === a.id && c.a === b.id);
+    return reverse
+      ? {diff: -reverse.diff, lo: -reverse.hi, hi: -reverse.lo}
+      : {diff: a.test.value - b.test.value};
+  }
+  function compactInterval(result) {
+    if (!Number.isFinite(result.lo) || !Number.isFinite(result.hi)) return "";
+    return '<span class="p5-interval">95% CI ' + ci(result.lo, result.hi) + '</span>';
+  }
+  function compareRow(title, a, b) {
+    const diff = compare(a, b);
+    const changed = Number.isFinite(diff.disagreement_count)
+      ? '<span class="p5-interval">' + integers.format(diff.disagreement_count) + ' assignments change ('
+        + percent(diff.disagreement_share) + ').</span>' : '';
+    return '<li><span>' + escape(title) + '</span><strong>' + signed(diff.diff)
+      + '</strong>' + compactInterval(diff) + changed + '</li>';
+  }
+  function summarize(pairs) {
+    const values = pairs.map(([a,b]) => compare(a,b));
+    if (values.every(v => Number.isFinite(v.lo) && Number.isFinite(v.hi))) {
+      const spanning = values.filter(v => v.lo <= 0 && v.hi >= 0).length;
+      if (spanning === values.length) return "Both intervals include zero on the held-out sample.";
+      if (values[0].lo === 0 && values[0].hi === 0 && values[1].hi < 0) {
+        return "The two skills-and-history rules give identical assignments. With sensitive attributes available, the deeper tree gains in training but loses earnings on the holdout.";
+      }
+      if (values.every(v => v.lo > 0)) return "Both intervals lie above zero on the held-out sample.";
+      if (values.every(v => v.hi < 0)) return "Both intervals lie below zero on the held-out sample.";
+      if (spanning === 1) return "One of the two intervals includes zero on the held-out sample.";
+      return "The two comparisons point in different directions on the held-out sample.";
+    }
+    return "These are held-out point estimates from the same people.";
+  }
+  const restricted2 = bySpec("restricted",2), restricted3 = bySpec("restricted",3);
+  const expanded2 = bySpec("expanded",2), expanded3 = bySpec("expanded",3);
+  const setPairs = [[expanded2,restricted2],[expanded3,restricted3]];
+  const depthPairs = [[restricted3,restricted2],[expanded3,expanded2]];
+
+  const styles = `
+    #panel-lecture5 .p5-lede{max-width:79ch}
+    #panel-lecture5 .p5-metric-table th:not(:first-child),#panel-lecture5 .p5-metric-table td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    #panel-lecture5 .p5-metric-table .p5-group th{text-align:left;font-size:.78rem;letter-spacing:.045em;color:var(--muted,#59665f);background:var(--canvas,#f1f3ef);padding-top:.65rem;padding-bottom:.65rem}
+    #panel-lecture5 .p5-metric-table tr.p5-strong{background:rgba(26,117,94,.055)}
+    #panel-lecture5 .p5-metric-table tbody small{display:block;font:inherit;font-weight:400;color:var(--muted,#53625d);font-size:.74rem}
+    #panel-lecture5 .p5-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    #panel-lecture5 .p5-cards h4{margin:0 0 .35rem;font-size:1.08rem}
+    #panel-lecture5 .p5-cards p{margin:.25rem 0 .8rem;line-height:1.48}
+    #panel-lecture5 .p5-pairs{list-style:none;padding:0;margin:.6rem 0 .9rem}
+    #panel-lecture5 .p5-pairs li{display:grid;grid-template-columns:1fr auto;gap:.08rem .5rem;padding:.48rem 0;border-top:1px solid var(--line,#d7ded7);font-variant-numeric:tabular-nums}
+    #panel-lecture5 .p5-pairs strong{text-align:right;font-size:1.06rem}
+    #panel-lecture5 .p5-interval{grid-column:1 / -1;font-size:.8rem;color:var(--muted,#53645b)}
+    #panel-lecture5 .p5-legend{display:flex;gap:.55rem 1.1rem;flex-wrap:wrap;align-items:center;margin:.8rem 0}
+    #panel-lecture5 .p5-legend span,#panel-lecture5 .p5-arm{display:inline-flex;gap:.38rem;align-items:center;font-size:.88rem}
+    #panel-lecture5 .p5-key{display:inline-block;inline-size:.72rem;block-size:.72rem;flex:none;border:1px solid #0002;border-radius:2px;background:var(--arm)}
+    #panel-lecture5 .p5-bar-row{display:grid;grid-template-columns:minmax(8.5rem,13rem) 1fr;align-items:center;gap:.5rem 1rem;padding:.55rem 0;border-bottom:1px solid var(--line,#d7ded7)}
+    #panel-lecture5 .p5-bar-row:last-child{border-bottom:0}
+    #panel-lecture5 .p5-bar-label{font-size:.87rem;font-weight:650}
+    #panel-lecture5 .p5-bar{height:1.25rem;display:flex;background:#e2e6e0;border-radius:3px;overflow:hidden}
+    #panel-lecture5 .p5-bar span{display:block;min-width:0}
+    #panel-lecture5 .p5-bar-values{grid-column:2;color:var(--muted,#53625b);font-size:.82rem;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:.15rem 1rem}
+    #panel-lecture5 .p5-bar-values span{white-space:nowrap}
+    #panel-lecture5 .p5-fine{font-size:.85rem;line-height:1.5;color:var(--muted,#53625b);max-width:88ch}
+    #panel-lecture5 .p5-rule-table{width:100%}
+    #panel-lecture5 .p5-rule-table td:first-child{min-width:14rem}
+    #panel-lecture5 .p5-condition{display:inline-block;line-height:1.55;color:var(--ink,#20392f)}
+    #panel-lecture5 .p5-effective{padding-inline-start:1.3rem;margin-block:.8rem 1rem}
+    #panel-lecture5 .p5-and{color:var(--muted,#53625b);font-size:.78rem;margin:0 .4rem}
+    #panel-lecture5 .p5-rules-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .8rem;margin:1rem 0 .5rem}
+    #panel-lecture5 .p5-rules-head h4{margin:0}
+    #panel-lecture5 .p5-rule-table td:nth-child(n+3),#panel-lecture5 .p5-rule-table th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+    #panel-lecture5 .p5-rules-panel{margin-top:.9rem}
+    #panel-lecture5 .p5-print-only{display:none}
+    @media(max-width:720px){#panel-lecture5 .p5-cards{grid-template-columns:1fr}#panel-lecture5 .p5-bar-row{grid-template-columns:1fr}#panel-lecture5 .p5-bar-values{grid-column:1}}
+    @media print{#panel-lecture5 .p5-print-only{display:block}#panel-lecture5 .p5-screen-only{display:none}#panel-lecture5 .p5-rule-table{font-size:8pt}#panel-lecture5 .p5-cards{display:block}#panel-lecture5 .p5-cards>.card{margin:.3rem 0}#panel-lecture5 .p5-rules-panel{break-inside:avoid}#panel-lecture5 .p5-bar{print-color-adjust:exact}}
+  `;
+  function colourKey(i) {
+    return '<i class="p5-key" aria-hidden="true" style="--arm:' + armColor(i) + '"></i>';
+  }
+  function settingsFeatures() {
+    const base = meta.feature_sets.restricted, additions = meta.feature_sets.expanded.filter(v => !base.includes(v));
+    const list = arr => arr.map(name => '<span title="' + escape(name) + '">' + escape(featureText(name)) + '</span>').join(', ');
+    return '<p><strong>Skills &amp; work history.</strong> ' + list(base) + '.</p>'
+      + '<p><strong>Expanded set.</strong> The same inputs, plus ' + list(additions)
+      + '. This tests the value of allowing sensitive attributes. Work-history variables can also proxy for group membership.</p>';
+  }
+  function tableRow(row, rowLabel, bestRow) {
+    const gain = row.test.gain_vs_none;
+    return '<tr' + (bestRow ? ' class="p5-strong"' : '') + '><th scope="row">' + escape(rowLabel)
+      + (row.id === 'employment' ? '<small>Requires extrapolation for graduates</small>' : '')
+      + '</th><td>' + number(row.train.value) + '</td><td>' + number(row.test.value)
+      + (Number.isFinite(row.test.lo) ? '<small>' + ci(row.test.lo,row.test.hi) + '</small>' : '')
+      + '</td><td>' + signed(gain)
+      + (Number.isFinite(row.test.gain_lo) ? '<small>' + ci(row.test.gain_lo,row.test.gain_hi) + '</small>' : '')
+      + '</td></tr>';
+  }
+  function shareRows(sample) {
+    return ordered.map(p => {
+      const shares = p[sample].shares, title = shortName[p.set] + ' · level ' + p.depth;
+      const bars = shares.map((s,i) => '<span style="width:' + (100*s) + '%;background:' + armColor(i) + '"></span>').join('');
+      const vals = shares.map((s,i) => '<span>' + escape(armNames[i]) + ' ' + percent(s) + '</span>').join('');
+      return '<div class="p5-bar-row"><div class="p5-bar-label">' + escape(title)
+        + '</div><div class="p5-bar" aria-hidden="true">' + bars + '</div><div class="p5-bar-values">' + vals + '</div></div>';
+    }).join('');
+  }
+  function rulesMarkup(p) {
+    const rows = p.leaves.map(leaf => {
+      const words = normConditions(leaf);
+      const path = words.length
+        ? words.map(x => '<span class="p5-condition">' + escape(x) + '</span>').join('<span class="p5-and">and</span>')
+        : 'Everyone';
+      return '<tr><td>' + path + '</td><td><span class="p5-arm">' + colourKey(leaf.action)
+        + escape(armNames[leaf.action]) + '</span></td><td>' + integers.format(leaf.n_train)
+        + '</td><td>' + integers.format(leaf.n_test) + '</td></tr>';
+    }).join('');
+    function actions(node) {
+      if ('action' in node) return [node.action];
+      return [...new Set([...actions(node.left), ...actions(node.right)])];
+    }
+    function effective(node, path) {
+      const possible = actions(node);
+      if (possible.length === 1) {
+        return '<li><strong>' + escape(armNames[possible[0]]) + '</strong> '
+          + (path.length ? 'if ' + path.map(escape).join(' and ') : 'for everyone') + '.</li>';
+      }
+      const feature = featureText(node.feature);
+      const codes = meta.code_labels[node.feature];
+      let left, right;
+      if (codes) {
+        const branchLabels = direction => Object.entries(codes).filter(([code]) => {
+          const inside = node.categories ? node.categories.includes(+code) : +code <= node.threshold;
+          return inside === direction;
+        }).map(([,v]) => v).join(' or ');
+        left = feature.toLowerCase() + ' is ' + branchLabels(true);
+        right = feature.toLowerCase() + ' is ' + branchLabels(false);
+      } else {
+        const limit = String(node.threshold);
+        left = feature.toLowerCase() + ' ≤ ' + limit;
+        right = feature.toLowerCase() + ' > ' + limit;
+      }
+      return effective(node.left,[...path,left]) + effective(node.right,[...path,right]);
+    }
+    const summary = '<ul class="p5-effective">' + effective(p.tree, []) + '</ul>';
+    return '<div class="p5-rules-panel"><div class="p5-rules-head"><h4>' + escape(label(p)) + '</h4>'
+      + '<span class="p5-fine">' + integers.format(p.leaves.length) + ' terminal groups</span></div>'
+      + summary + '<details><summary>All fitted paths and group sizes</summary><div class="table-wrap"><table class="p5-rule-table" aria-label="Decision paths for ' + escape(label(p))
+      + '"><thead><tr><th scope="col">If every condition holds</th><th scope="col">Assign</th><th scope="col">Train n</th>'
+      + '<th scope="col">Held-out n</th></tr></thead><tbody>' + rows + '</tbody></table></div></details></div>';
+  }
+  function subgroupShares(p) {
+    const groups = (p.test_subgroups || []).map(group =>
+      '<tr><th scope="row">' + escape(featureText(group.variable)) + ' · ' + escape(group.label)
+      + '</th><td class="num">' + integers.format(group.n) + '</td>'
+      + group.shares.map(s => '<td class="num">' + percent(s) + '</td>').join('') + '</tr>'
+    ).join('');
+    return '<details><summary>Held-out allocation by sex and nationality</summary>'
+      + '<p class="p5-fine">Each row shows recommendations for people in that group, including any differences that arise indirectly when a tree uses work history. These shares describe allocation. A fairness assessment also needs agreed criteria and evidence about outcomes.</p>'
+      + '<div class="table-wrap"><table aria-label="Subgroup allocations for ' + escape(label(p))
+      + '"><thead><tr><th scope="col">Group</th><th scope="col" class="num">People</th>'
+      + armNames.map(s => '<th scope="col" class="num">' + escape(s) + '</th>').join('')
+      + '</tr></thead><tbody>' + groups + '</tbody></table></div></details>';
+  }
+  function supportNote() {
+    const original = expanded3.test;
+    if (!Number.isFinite(original.unsupported_degree_action_count)) return '';
+    const fixedEmployment = baselines.find(b => b.id === 'employment');
+    const note = '<p class="note"><strong>Some assignments have no historical comparison group.</strong> No university graduate in the source data received an employment programme. Universal assignment to employment therefore extrapolates for '
+      + integers.format(fixedEmployment.test.unsupported_degree_action_count) + ' held-out graduates. The expanded level-3 tree assigns '
+      + integers.format(original.unsupported_degree_action_count) + ' such graduates to employment, compared with '
+      + integers.format(expanded2.test.unsupported_degree_action_count) + ' under expanded level 2. Its estimated value for those people depends on predictions beyond the observed treatment data. The confidence interval does not capture this uncertainty.</p>';
+    const sensitivity = (data.support_refits || []).find(p => p.id === 'supported_expanded_3');
+    if (!sensitivity) return note;
+    const comparison = compare(sensitivity, expanded2);
+    return note + '<p><strong>Support sensitivity.</strong> Re-estimating the expanded level-3 tree with the unsupported degree–programme combination excluded gives held-out earnings of <strong>'
+      + number(sensitivity.test.value) + '</strong>. Compared with expanded level 2, the paired difference is <strong>'
+      + signed(comparison.diff) + '</strong> (95% CI ' + ci(comparison.lo,comparison.hi) + '). The four main specifications above retain the original exercise settings.</p>';
+  }
+  const bestGainFixed = compare(best, bestFixed);
+  const bestLine = escape(label(best)) + ' has the highest held-out value of the four fitted trees ('
+    + number(best.test.value) + '). The best constant allocation on the training sample was “' + escape(bestFixed.label)
+    + '”. The tree’s held-out gain over that benchmark is <strong>' + signed(bestGainFixed.diff) + '</strong> per person per month.'
+    + (Number.isFinite(bestGainFixed.lo) ? ' Paired 95% CI ' + ci(bestGainFixed.lo, bestGainFixed.hi) + '.' : '');
+  const subgroup = (groupTitle, rows) =>
+    '<tbody><tr class="p5-group"><th colspan="4" scope="rowgroup">' + groupTitle + '</th></tr>' + rows + '</tbody>';
+  const comparisons = '<div class="p5-cards"><article class="card"><h4>Does the choice of variables matter?</h4>'
+    + '<p>Change in held-out earnings when the tree can also use sex and nationality.</p><ul class="p5-pairs">'
+    + compareRow("Level 2", ...setPairs[0]) + compareRow("Level 3", ...setPairs[1]) + '</ul><p class="p5-fine">'
+    + summarize(setPairs) + '</p></article><article class="card"><h4>Does tree depth matter?</h4>'
+    + '<p>Change in held-out earnings when a level-3 tree replaces a level-2 tree.</p><ul class="p5-pairs">'
+    + compareRow(shortName.restricted, ...depthPairs[0]) + compareRow(shortName.expanded, ...depthPairs[1])
+    + '</ul><p class="p5-fine">' + summarize(depthPairs) + '</p></article></div>';
+  const selected = best;
+  host.innerHTML = `
+    <style>${styles}</style>
+    <header class="section-head"><p class="eyebrow">Lecture 5 · Policy learning</p>
+      <h2>Who should receive each programme?</h2>
+      <p class="p5-lede">An employment office can offer training, offer an employment programme, or assign no programme. Four policy trees use baseline characteristics to choose the arm with the highest estimated average monthly earnings in Q4 of 19X9.</p>
+    </header>
+    <section class="section" aria-labelledby="p5-performance">
+      <h3 id="p5-performance">How much do the rules earn?</h3>
+      <p class="callout">${bestLine}</p>
+      <p class="p5-lede">Welfare is mean earnings per eligible person in local currency per month. The held-out sample contains ${integers.format(meta.n_test)} people whose outcomes were reserved for evaluation. The same people are used to compare every rule.</p>
+      <div class="table-wrap"><table class="p5-metric-table" aria-label="Policy values and held-out gains over no programme">
+        <thead><tr><th scope="col">Assignment rule</th><th scope="col">In-sample value</th><th scope="col">Held-out value<br><small>95% CI</small></th><th scope="col">Held-out gain vs none<br><small>95% CI</small></th></tr></thead>
+        ${subgroup("Learned trees", ordered.map(p => tableRow(p,label(p),p === best)).join(""))}
+        ${subgroup("Reference allocations", baselines.map(b => tableRow(b,b.label,false)).join(""))}</table></div>
+      <p class="p5-fine">Learned and constant rules use doubly robust scores. The observed allocation uses actual earnings. The intervals describe sampling uncertainty for these fitted rules, conditional on training. Ranking four estimates on the same holdout makes the largest estimate an exploratory comparison.</p>
+    </section>
+    <section class="section" aria-labelledby="p5-differences"><h3 id="p5-differences">What does additional flexibility buy?</h3>
+      ${comparisons}
+      <p class="p5-fine">Differences use paired scores on the held-out sample. They are measured in local currency per person per month. Pointwise 95% intervals do not adjust for multiple comparisons.</p>
+      ${supportNote()}
+    </section>
+    <section class="section" aria-labelledby="p5-alloc"><h3 id="p5-alloc">Where do the places go?</h3>
+      <p>Each row allocates the full sample across three arms. Training combines T1 and T2. The employment programme combines E1 and E2.</p>
+      <div class="controls p5-screen-only"><label for="p5-sample">Show allocation shares</label><select id="p5-sample"><option value="test">Held-out sample</option><option value="train">Policy training sample</option></select></div>
+      <div class="p5-legend">${armNames.map((name,i) => '<span>' + colourKey(i) + escape(name) + '</span>').join('')}</div>
+      <div id="p5-shares" class="p5-screen-only" aria-live="polite">${shareRows("test")}</div>
+      <div class="p5-print-only"><h4>Policy training sample</h4>${shareRows("train")}<h4>Held-out sample</h4>${shareRows("test")}</div>
+    </section>
+    <section class="section" aria-labelledby="p5-rules"><h3 id="p5-rules">Follow a decision rule</h3>
+      ${settingsFeatures()}
+      <p class="p5-fine">These restrictions apply to the variables a caseworker uses for assignment. The common outcome model can adjust for a broader set of pre-programme characteristics.</p>
+      <div class="controls p5-screen-only"><label for="p5-tree">Inspect tree</label><select id="p5-tree">${ordered.map(p => '<option value="' + escape(p.id) + '"' + (p === selected ? ' selected' : '') + '>' + escape(label(p)) + '</option>').join('')}</select></div>
+      <div id="p5-paths" class="p5-screen-only" aria-live="polite">${rulesMarkup(selected) + subgroupShares(selected)}</div>
+      <div class="p5-print-only">${ordered.map(rulesMarkup).join('')}</div>
+      <details><summary>How to read the split variables and tree levels</summary>
+        <p>Both prior earnings and unemployment refer to the ten years before 19X1. Earnings are measured in local currency per month. Vocational degree is coded 0 for no degree, 1 for a degree below university level, and 2 for a university degree.</p>
+        <p>The source codes sex as 1 for women and 2 for men, and nationality as 1 local, 2 other European, 3 Asian, 4 African, and 5 American. A category set groups exactly the listed codes. A level-2 tree allows up to two splits along a path (four terminal groups), and a level-3 tree allows up to three (eight terminal groups).</p>
+      </details>
+    </section>
+    <section class="section" aria-labelledby="p5-reading"><h3 id="p5-reading">Reading the policy estimates</h3>
+      <p>First-stage forests used ${integers.format(meta.n_nuisance)} people to estimate earnings under each arm and the probability of receiving it. The policy trees learned their allocation rules on ${integers.format(meta.n_train)} further people. Each held-out person has observed earnings under one actual programme and estimated counterfactual earnings under the alternatives.</p>
+      <details><summary>How does a doubly robust score value a policy?</summary>
+        <p>Start with predicted earnings under the recommended programme. If the individual actually received it, correct that prediction using their observed earnings error divided by their estimated probability of receiving the programme. Average these scores across people to value the rule.</p>
+        <p>The name refers to the two models of conditional earnings and assignment probability. Under overlap and conditional exchangeability, a correct model of either component can identify the policy’s value. For this run assignment probabilities in the correction have a lower bound of ${percent(meta.propensity_floor)}.</p>
+      </details>
+      <p>Programme assignment depended on caseworker judgement. A causal interpretation requires adequate overlap and adjustment for the factors affecting both assignment and earnings. This exercise maximises gross earnings. Programme costs, available places, and distributional objectives would change a planner’s choice.</p>
+    </section>`;
+  host.querySelector("#p5-sample").addEventListener("change", event => {
+    host.querySelector("#p5-shares").innerHTML = shareRows(event.target.value);
+  });
+  host.querySelector("#p5-tree").addEventListener("change", event => {
+    const tree = byId(event.target.value);
+    host.querySelector("#p5-paths").innerHTML = rulesMarkup(tree) + subgroupShares(tree);
+  });
+}
+
+
+function renderReportSummary(report) {
+  const { audit, lecture4, lecture5 } = report;
+  const integer = n => n.toLocaleString("en-US", {maximumFractionDigits: 0});
+  const decimal = (x, d = 1) => x.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+  const signed = (x, d = 1) => (x > 0 ? "+" : "") + decimal(x, d);
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
+  function kpi(label, value, detail) {
+    return `<article class="kpi"><span class="label">${label}</span><strong class="value">${value}</strong><span class="detail">${detail}</span></article>`;
+  }
+  const first = lecture4.ate.find(r => r.outcome === "earnings");
+  const employment = lecture4.ate.find(r => r.outcome === "employment");
+  const [untreated, treated] = audit.raw;
+  const exercise4 = lecture4.audit;
+  const policy = lecture5.meta;
+  const policies = [...lecture5.policies].sort((a,b) => b.test.value - a.test.value);
+  const best = policies[0];
+  const testValue = best.test.value;
+  const settings = {restricted:"Restricted variables", expanded:"Expanded variables"};
+  const bestLabel = `${settings[best.set]}, depth ${best.depth}`;
+  const allTraining = lecture5.baselines.find(row => row.id === "training");
+  const restricted = policies.find(row => row.set === "restricted" && row.depth === 2);
+  const expanded = policies.find(row => row.set === "expanded" && row.depth === 2);
+  const improvement = lecture5.contrasts.find(r => r.a === expanded.id && r.b === restricted.id);
+  function mixChart(row, label) {
+    const shares = row.test.shares.map(s => 100 * s);
+    const colours = ["#9aa79c", "#116854", "#78638e"];
+    const names = ["no programme", "training", "employment programme"];
+    return `<div style="margin:12px 0"><strong style="display:block;font-size:13px">${label}</strong>
+      <div style="display:flex;overflow:hidden;border-radius:3px;height:12px;margin:4px 0" aria-hidden="true">${shares.map((s,i) => `<i style="display:block;background:${colours[i]};width:${s}%"></i>`).join("")}</div>
+      <div class="caption">${shares.map((s,i) => s ? decimal(s, s === 100 ? 0 : 1) + "% " + names[i] : "").filter(Boolean).join(" · ")}</div></div>`;
+  }
+  const draw = (id, html) => { document.getElementById("panel-" + id).innerHTML = html; };
+  const gap = treated.earnings - untreated.earnings;
+  const cTraining = audit.arms[1].n + audit.arms[2].n;
+  const cEmployment = audit.arms[3].n + audit.arms[4].n;
+  const rows = audit.arms.map(arm => `<tr><td>${arm.code}</td><th scope="row">${arm.name}</th><td>${arm.code ? "Participated" : "No programme"}</td><td>${arm.code === 0 ? "No programme" : arm.code <= 2 ? "Training" : "Employment"}</td><td class="num">${integer(arm.n)}</td><td class="num">${decimal(100 * arm.n / audit.n)}%</td></tr>`).join("");
+  draw("overview", `
+    <section class="section">
+      <header class="section-head"><span class="eyebrow">Results at a glance</span><h2>What programme participation changed</h2>
+      <p>For ${integer(audit.n)} eligible jobseekers aged ${audit.age.join(" to ")}, the study links programmes starting in 19X3 to employment and earnings in the final quarter of 19X9.</p></header>
+      <div class="kpi-grid">
+        ${kpi("Effect on monthly earnings", signed(first.estimate, 0), `Local currency per person · 95% CI ${decimal(first.lo,0)} to ${decimal(first.hi,0)}`)}
+        ${kpi("Effect on employment", signed(100 * employment.estimate) + " pp", `Percentage points · 95% CI ${decimal(100*employment.lo)} to ${decimal(100*employment.hi)}`)}
+        ${kpi("Highest held-out policy value", integer(testValue), `Average monthly earnings · ${bestLabel}${allTraining ? " · "+signed(testValue - allTraining.test.value,0)+" versus training everyone" : ""}`)}
+      </div>
+      <div class="caption">The first two figures compare any programme with no programme using the Lecture 4 forest. The third is an estimated earnings <em>level</em> under one Lecture 5 allocation rule. See Lecture 5 for paired confidence intervals on differences between rules.</div>
+    </section>
+    <section class="section"><div class="grid-2">
+      <article class="card"><span class="eyebrow">Lecture 4 · Estimation</span><h3>Why the raw earnings gap is misleading</h3>
+      <p>Participants earned ${integer(treated.earnings)} per month on average. Nonparticipants earned ${integer(untreated.earnings)}. That raw difference of ${signed(gap,1)} compares people with different employment histories and prospects. After adjusting for baseline characteristics, the forest estimates an average effect of <strong>${signed(first.estimate,0)}</strong> on its supported evaluation cohort.</p>
+      <a href="#lecture4" data-panel-link="lecture4">Compare groups, estimators and individualised effects</a></article>
+      <article class="card"><span class="eyebrow">Lecture 5 · Allocation</span><h3>Which jobseekers switch programmes?</h3>
+      <p>In the depth-2 comparison, allowing sex and nationality changes the rule. The expanded tree uses sex and vocational education. Its estimated gain is <strong>${signed(improvement.diff,0)} per month</strong> over the restricted rule on ${integer(policy.n_test)} held-out people (paired 95% CI ${decimal(improvement.lo,0)} to ${decimal(improvement.hi,0)}).</p>
+      ${mixChart(restricted, "Skills and work history")}${mixChart(expanded, "Sex and nationality also available")}
+      <a href="#lecture5" data-panel-link="lecture5">Explore the four allocation rules and their uncertainty</a></article>
+    </div></section>`);
+
+  draw("methods", `
+    <section class="section"><header class="section-head"><span class="eyebrow">Data &amp; methods</span><h2>From programme records to estimates</h2>
+    <p>The sample contains ${integer(audit.n)} people eligible on 2 January 19X3. Caseworkers received clients randomly, then chose programmes using information about skills, prior work, local demand and clients’ prospects.</p></header>
+    <div class="table-wrap"><table><caption>Historical participation and the treatment definitions used in each exercise</caption><thead><tr><th>PTYPE</th><th>Original programme</th><th>Lecture 4</th><th>Lecture 5</th><th class="num">People</th><th class="num">Share</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="caption">Lecture 4 pools ${integer(treated.n)} participants. Lecture 5 keeps training (${integer(cTraining)}) separate from employment programmes (${integer(cEmployment)}). Each pooled category represents a mix of the two historical subprogrammes.</p></section>
+    <section class="section"><header class="section-head"><h3>Checks that affect the interpretation</h3></header>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Finding and handling</th></tr></thead><tbody>
+      <tr><th scope="row">File identity</th><td>${integer(audit.n)} rows, ${integer(audit.cols)} columns, ${integer(audit.ids)} unique person IDs, ${integer(audit.duplicates)} duplicate records and ${integer(audit.missing)} missing cells. ${audit.copy_matches ? "The copies in data/ and exercises/ have the same SHA-256 after normalising line endings to LF." : "The analysis reads data/ALMP_data.csv."}</td></tr>
+      <tr><th scope="row">Cancelled assignments</th><td>${integer(audit.n_cancelled)} people had an assignment cancelled. ${integer(audit.cancelled_in_none)} have PTYPE 0 and stay in the no-programme arm for the participation estimand. Cancellation flags and planned duration are excluded from the predictors.</td></tr>
+      <tr><th scope="row">Employment coding</th><td><code>EMPLX9_4 = 1</code> means employed. Codes 2 (unemployed) and 3 (neither) score zero. ${integer(audit.positive_earnings_not_employed)} people classified as unemployed or neither had positive monthly earnings in the quarter. Using earnings as an employment flag would misclassify them.</td></tr>
+      <tr><th scope="row">Earnings units</th><td><code>EARNX9_4</code> measures average monthly earnings in Q4 of 19X9, in anonymised local currency. All programme costs fall outside the exercise’s earnings objective.</td></tr>
+      <tr><th scope="row">Historical employment</th><td>The dictionary says <code>EM_X0</code>. The CSV uses <code>EMPL_X0</code>. Lecture 3’s column selection skipped that name. For all ${integer(audit.months_sum_120)} people, pre-period employment, unemployment and time out of the labour force sum to 120 months. Any two counts recover the third.</td></tr>
+      <tr><th scope="row">A missing treatment comparison</th><td>Of ${integer(audit.degree_n)} university graduates, ${integer(audit.degree_in_employment_programme)} participated in an employment programme. An estimated policy value for assigning graduates to this arm relies on extrapolation. The highest-scoring depth-2 rule avoids this unsupported assignment. The Lecture 5 tab identifies which alternatives use it.</td></tr>
+      <tr><th scope="row">Information at assignment</th><td>Both exercises use pretreatment information for adjustment. Later outcomes, the identifier, cancellation flags and programme duration stay out of the predictor sets. The rules in Lecture 5 have access to fewer variables than its adjustment models.</td></tr>
+    </tbody></table></div></section>
+    <section class="section"><div class="grid-2">
+    <article class="card"><h3>When the effects have a causal interpretation</h3>
+    <p>The estimates assume that the measured baseline variables account for differences in how people were assigned, that comparable people could receive each relevant programme, and that one person’s participation does not change another’s outcome. Random allocation to caseworkers alone does not randomise programme participation.</p>
+    <p>The pooled comparisons also assume the historical mix of programme versions remains meaningful. Changing that mix, scaling programme capacity or including costs could change the policy ranking.</p></article>
+    <article class="card"><h3>Who enters each estimate?</h3>
+    <p><strong>Lecture 4.</strong> ${integer(exercise4.train_n)} people entered model training. The forest predicted effects for ${integer(exercise4.support_n)} of ${integer(exercise4.evaluation_n)} held-out people after the overlap check. The Lecture 4 tab reports the size of each subgroup.</p>
+    <p><strong>Lecture 5.</strong> ${integer(policy.n_nuisance)} people estimated assignment probabilities and expected outcomes, ${integer(policy.n_train)} trained the four rules and ${integer(policy.n_test)} evaluated them. Each person belongs to one partition.</p></article>
+    </div>
+    <details><summary>Model settings and adjustment variables</summary>
+      <h4>Lecture 4 · Modified causal forest</h4>
+      <p>MCF ${esc(exercise4.mcf_version)}, ${integer(exercise4.trees)} trees, split seed ${integer(exercise4.seed)}. Of the training cohort, ${integer(exercise4.propensity_fit_n)} estimated treatment probabilities, ${integer(exercise4.local_centering_fit_n)} estimated the baseline conditional outcomes used for centering and ${integer(exercise4.forest_fit_n)} entered the honest forest. The forest learns splits for earnings and uses the same neighborhoods to estimate both outcomes.</p>
+      <p>The binary overlap cutoff is ${decimal(100*exercise4.minimum_propensity)}% per arm. The estimated participation probability among evaluated cases ranges from ${decimal(100*exercise4.propensity_quantiles["0"])}% to ${decimal(100*exercise4.propensity_quantiles["1"])}%. Cluster analysis standardises the two predicted effects so that earnings units do not dominate employment probabilities.</p>
+      <p><strong>Adjustment fields</strong> · <code>${esc([...exercise4.variables_ordered, ...exercise4.variables_unordered].join(", ").toUpperCase())}</code></p>
+      <h4>Lecture 5 · Multi-action policy learning</h4>
+      <p>Each first-stage forest uses ${integer(policy.rf_trees)} trees. The policy search in MCF uses a grid of ${integer(policy.grid)} candidate evaluation points and a minimum of ${integer(policy.min_leaf_size)} training people per terminal group. Optimality refers to the fitted scores and the search settings. No cost or capacity constraint enters the four assigned comparisons.</p>
+      <p><strong>Adjustment fields</strong> · <code>${esc(policy.nuisance_covariates.join(", "))}</code></p>
+    </details></section>
+    <section class="section"><header class="section-head"><h3>Reproduce the report</h3><p>From the repository root, use the checked-in environment and run these commands in order. The final command rebuilds this HTML from the aggregate JSON files.</p></header>
+    <pre><code id="reproduce-commands">uv sync --locked
+uv run python exercises/lecture04/solve.py
+uv run python exercises/lecture05/solve.py
+uv run python exercises/lecture04_05/build_dashboard.py</code></pre>
+    <div class="controls"><button type="button" id="download-exercise-results">Download aggregate results (JSON)</button></div>
+    <details><summary>Course sources and data fingerprint</summary><ul>
+    <li>Michael Lechner, <em>Causal Machine Learning &amp; Artificial Intelligence for Economists</em>. Lecture 4 slides 38–40 and Lecture 5 slides 45–47 specify the empirical tasks.</li>
+    <li><code>ALMP_data_info.pdf</code> defines fields, coding and observation dates. <code>ALMP_inst_info.pdf</code> describes the four programmes and the caseworker assignment process.</li>
+    <li><code>data/ALMP_data.csv</code> is the analysis input. SHA-256 after normalising line endings to LF <code>${esc(audit.sha256)}</code>.</li>
+    <li>Lecture 3 comparisons use <code>exercises/lecture3_ate_results.csv</code> produced by the repository’s DoubleML notebook.</li>
+    </ul></details></section>`);
+  document.getElementById("download-exercise-results").addEventListener("click", () => {
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type:"application/json"}));
+    link.href = url;
+    link.download = "almp_lectures_4_5_results.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+}
+
+{
+  const report = JSON.parse(document.getElementById("report-data").textContent);
+  renderReportSummary(report);
+  renderLecture4(report.lecture4);
+  renderLecture5(report.lecture5);
+}
+</script>
+</body>
+</html>

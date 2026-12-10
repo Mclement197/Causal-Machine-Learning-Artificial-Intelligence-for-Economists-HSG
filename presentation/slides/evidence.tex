@@ -1,0 +1,31 @@
+% !TeX root = ../presentation.tex
+% Edit these example counts once: the chart, difference and cue use them.
+\newcommand{\ReleasedSlots}{8}
+\newcommand{\DeskFilled}{2}
+\newcommand{\WaitlistFilled}{5}
+\newcommand{\ExtraFilled}{\number\numexpr\WaitlistFilled-\DeskFilled\relax}
+
+\Speaker{\PresenterTwo}{0:50–2:00}{Read the counts, explain their limits and propose the next comparison.}
+\Slide{More released slots found a second group}{EVIDENCE}
+  {Two example periods, each with \ReleasedSlots{} unclaimed bookings}
+  {Source: illustrative counts for the template. Each bar uses the same denominator.}{
+  \Panel[5]{30}{116}{578}{311}{Wash}
+  \Word[Muted]{54}{144}{11}{\Caps{SLOTS USED BY A SECOND GROUP}}
+  \Word{54}{196}{17}{\bfseries Desk only}
+  \Word[Slate]{434}{196}{17}{\bfseries \DeskFilled{} of \ReleasedSlots}
+  \Panel[3]{54}{232}{527}{22}{Edge}
+  \Panel[3]{54}{232}{527*\DeskFilled/\ReleasedSlots}{22}{Slate}
+  \Word{54}{284}{17}{\bfseries Desk + waitlist}
+  \Word[Forest]{434}{284}{17}{\bfseries \WaitlistFilled{} of \ReleasedSlots}
+  \Panel[3]{54}{320}{527}{22}{Edge}
+  \Panel[3]{54}{320}{527*\WaitlistFilled/\ReleasedSlots}{22}{Forest}
+  \Txt[Muted]{54}{373}{527}{13}{17}{Full bar = all released slots. Colour = slots actually used.}
+
+  \Panel[5]{628}{116}{302}{311}{Deep}
+  \Word[SoftGreen]{652}{144}{11}{\Caps{OBSERVED DIFFERENCE}}
+  \Word[white]{652}{188}{64}{\bfseries \ExtraFilled}
+  \Txt[white]{654}{290}{247}{19}{25}{additional slots used in the waitlist period}
+  \Takeaway{Interpretation}{Demand can vary by hour. Compare matched periods before crediting the waitlist.}
+}
+\Cue{0:50–1:25}{Read the denominator aloud}
+  {Both periods start with \ReleasedSlots{} released slots. A second group took \DeskFilled{} under the desk-only rule and \WaitlistFilled{} with the waitlist. That is a difference of \ExtraFilled{} slots in this example. We do not yet know how much of it came from the message.}
