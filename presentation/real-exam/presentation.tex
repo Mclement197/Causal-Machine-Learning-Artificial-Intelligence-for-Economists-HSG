@@ -1,0 +1,57 @@
+% !TeX program = xelatex
+% Build this folder's slides and notes together: python build/build.py
+\ifdefined\HSGNotes
+  \documentclass[a4paper,11pt]{article}
+  \usepackage[margin=23mm]{geometry}
+  \usepackage{xcolor,hyperref}
+\else
+  \documentclass[aspectratio=169,10pt,usepdftitle=false]{beamer}
+  \geometry{paperwidth=960bp,paperheight=540bp}
+  \usepackage{lmodern,graphicx,tikz,bookmark}
+\fi
+\usepackage{fontspec}
+\IfFontExistsTF{Segoe UI}{\setsansfont{Segoe UI}}{\setsansfont{TeX Gyre Heros}}
+\renewcommand{\familydefault}{\sfdefault}
+\XeTeXgenerateactualtext=1
+\frenchspacing
+\definecolor{Ink}{HTML}{203934}
+\definecolor{Muted}{HTML}{50655F}
+\definecolor{Forest}{HTML}{205F47}
+
+\input{metadata.tex}
+\hypersetup{pdftitle={\DeckTitle},pdfauthor={\DeckAuthors},pdfsubject={\DeckLabel},hidelinks}
+\ifdefined\HSGNotes
+  \hypersetup{pdftitle={Speaker notes: \DeckTitle}}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{4pt}
+  \raggedbottom
+  \newcounter{noteslide}
+  \newcommand{\Slide}[5]{\stepcounter{noteslide}}
+  \newcommand{\Part}[1]{%
+    \ifnum\value{noteslide}>0\clearpage\fi
+    \pdfbookmark[0]{#1}{part-\thenoteslide}%
+    {\small\bfseries\color{Forest}\DeckLabel\quad / \quad SPEAKER NOTES}\par
+    {\LARGE\bfseries\color{Ink}\DeckTitle}\par
+    {\large\color{Muted}#1}\par\medskip\hrule\medskip}
+  \newcommand{\Cue}[3]{%
+    \medskip{\small\bfseries\color{Forest}%
+      \href[page=\arabic{noteslide}]{../presentation.pdf}{SLIDE \arabic{noteslide}}\quad / \quad #1}\par
+    {\large\bfseries\color{Ink}#2}\par {\raggedright #3\par}}
+  \newcommand{\Source}[1]{{\raggedright\footnotesize\color{Muted}Source: #1\par}}
+\else
+  \input{slide-style.tex}
+  \newcommand{\Part}[1]{\DeckPart{#1}}
+  \newcommand{\Cue}[3]{}
+  \newcommand{\Source}[1]{}
+\fi
+
+\begin{document}
+\Part{The question, simulation and prediction}
+\input{slides/opening.tex}
+\input{slides/simulation.tex}
+\input{slides/prediction.tex}
+\Part{Average effects, group effects and allocation}
+\input{slides/ate.tex}
+\input{slides/heterogeneity.tex}
+\input{slides/policy.tex}
+\end{document}

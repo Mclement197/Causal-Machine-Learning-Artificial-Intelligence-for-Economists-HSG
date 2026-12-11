@@ -1,0 +1,15 @@
+% !TeX root = ../presentation.tex
+\Slide{DoubleML estimates gains in pay and employment}{LECTURE 3 · AVERAGE EFFECTS}
+  {Any programme versus no programme, averaged over all 80,000 jobseekers. Both outcomes refer to Q4 19X9.}
+  {Source: full DoubleML IRM, three-fold cross-fitting. Cards show ridge outcome models and a logistic participation model; pointwise 95\% intervals.}{
+  \EffectCard{30}{Pale}{MONTHLY EARNINGS}{+600}
+    {local currency units per person}{95\% CI: +578 to +622}
+  \EffectCard{490}{Wash}{EMPLOYMENT}{+9.54}
+    {percentage points}{95\% CI: +8.91 to +10.17 pp}
+  \Word[Forest]{30}{372}{11}{\Caps{SENSITIVITY TO THE LEARNER}}
+  \Txt{30}{399}{883}{16}{21}{Across ridge, LASSO and forest specifications, the earnings estimate ranges from +600 to +617 per month.}
+  \Takeaway{Assumption}{A causal reading requires overlap and no unmeasured confounding.}
+}
+\Cue{2:05–3:00}{Define the comparison before reading the numbers}
+  {The treated group pools training and employment programmes. Employment here means status code 1. Each person's participation and outcome predictions come from models fitted without that person. DoubleML combines these out-of-fold predictions to estimate the effect. With ridge, the employment estimate is 0.0954, or 9.54 percentage points. Subgroup fits give monthly earnings effects of about +500 for women and +659 for men. Assignment to caseworkers does not make participation random.}
+\Source{\nolinkurl{runs/20261211T152114Z-full-ate-47408c24/ate/estimates.csv}}

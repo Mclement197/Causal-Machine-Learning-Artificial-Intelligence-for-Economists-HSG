@@ -153,7 +153,7 @@ function renderLecture5(data) {
       let left, right;
       if (codes) {
         const branchLabels = direction => Object.entries(codes).filter(([code]) => {
-          const inside = node.categories ? node.categories.includes(+code) : +code <= node.threshold;
+          const inside = node.categories ? node.categories.some(v => String(v) === code) : +code <= node.threshold;
           return inside === direction;
         }).map(([,v]) => v).join(' or ');
         left = feature.toLowerCase() + ' is ' + branchLabels(true);

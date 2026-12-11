@@ -25,7 +25,7 @@ function renderLecture4(data) {
   const effect = (v, y, signed = false) => (signed && v > 0 ? "+" : "") + num(toUnits(v, y), outcomes[y].digits);
   const amount = (v, y, signed = false) => `${effect(v, y, signed)} ${outcomes[y].short}`;
   const ci = (r, y, key = "") => `[${effect(r[key + "lo"], y)}, ${effect(r[key + "hi"], y)}]`;
-  const probability = p => p < .001 ? "&lt;0.001" : num(p,3);
+  const probability = p => !Number.isFinite(p) ? "n/a" : p < .001 ? "&lt;0.001" : num(p,3);
   const get = id => panel.querySelector("#l4-" + id);
   const style = `<style>
     #panel-lecture4 .l4-stack{display:grid;gap:1rem}
@@ -166,10 +166,10 @@ function renderLecture4(data) {
     ${sectionHead("Lecture 4 · Slides 38–39","Who benefits from the programme?","Four programme types are pooled. The comparison is participation versus no programme, measured through monthly earnings and employment in quarter 4 of 19X9.")}
     <div class="l4-facts">${data.ate.map(r=>{
       const y=r.outcome, last=data.lecture3.filter(j=>j.outcome===y && j.group==="All").map(j=>j.estimate);
-      return fact(outcomes[y].name+" · overall effect",amount(r.estimate,y,true),"95% CI "+ci(r,y)+" "+outcomes[y].short+"<br>Lecture 3 estimates range from "+effect(Math.min(...last),y)+" to "+amount(Math.max(...last),y)+".");
+       return fact(outcomes[y].name+" · overall effect",amount(r.estimate,y,true),"95% CI "+ci(r,y)+" "+outcomes[y].short+(last.length?"<br>Full-cohort Lecture 3 estimates range from "+effect(Math.min(...last),y)+" to "+amount(Math.max(...last),y)+".":""));
     }).join("")}</div>
     <article class="card"><h3>How close are the Lecture 3 and 4 estimates?</h3>
-    <p>Compare the modified causal forest (MCF) with the three DoubleML specifications, overall and by sex.</p>
+     <p>The forest targets its supported evaluation cohort. Optional DoubleML estimates use the full analysis cohort, overall and by sex.</p>
     <div class="controls l4-controls">${outcomeSel("compare-y")}${sel("compare-g","Population",{All:"All participants and controls",Women:"Women",Men:"Men"})}</div>
     <div id="l4-compare" aria-live="polite"></div></article></section>
     <section class="section">
@@ -184,23 +184,27 @@ function renderLecture4(data) {
   function compare() {
     const y=get("compare-y").value, g=get("compare-g").value;
     const mcf=g==="All" ? data.ate.find(r=>r.outcome===y) : data.gates.find(r=>r.feature==="sex" && r.outcome===y && String(r.label).toLowerCase()===g.toLowerCase());
-    const prev=data.lecture3.filter(r=>r.group===g && r.outcome===y);
-    const rows=[{...mcf,name:"MCF · Lecture 4",color:teal},...prev.map(r=>({...r,name:r.method+" · Lecture 3",color:mauve}))];
+     const prev=data.lecture3.filter(r=>r.group===g && r.outcome===y);
+     const rows=[{...mcf,name:"MCF · Lecture 4",color:teal},...prev.map(r=>({...r,name:r.method+" · Lecture 3",color:mauve}))];
+     if (!prev.length) {
+       get("compare").innerHTML=intervalPlot(rows,y,null,"")+"<p>No compatible DoubleML comparison was supplied for this group.</p>";
+       return;
+     }
     const low=Math.min(...prev.map(r=>r.estimate)), high=Math.max(...prev.map(r=>r.estimate));
     let pos= "within the range of";
     if (mcf.estimate>high) pos="above all";
     if (mcf.estimate<low) pos="below all";
     const delta=Math.max(...prev.map(r=>Math.abs(mcf.estimate-r.estimate)));
-    const same=rows.every(r=>r.estimate>0) ? "All four estimates imply a gain. " : rows.every(r=>r.estimate<0) ? "All four estimates imply a loss. " : "The signs differ across methods. ";
+     const same=rows.every(r=>r.estimate>0) ? "All estimates imply a gain. " : rows.every(r=>r.estimate<0) ? "All estimates imply a loss. " : "The signs differ across methods. ";
     const sexRows=data.gates.filter(r=>r.outcome===y && r.feature==="sex");
     const gap=sexRows.find(r=>r.label==="Men").estimate-sexRows.find(r=>r.label==="Women").estimate;
     const previousGap=prev.map(r=>{
       const bySex=data.lecture3.filter(j=>j.outcome===y && j.method===r.method);
-      return bySex.find(j=>j.group==="Men").estimate-bySex.find(j=>j.group==="Women").estimate;
-    });
+       return bySex.find(j=>j.group==="Men")?.estimate-bySex.find(j=>j.group==="Women")?.estimate;
+     }).filter(Number.isFinite);
     get("compare").innerHTML=`<p class="l4-prompt"><strong>${amount(mcf.estimate,y,true)}</strong> with MCF, ${pos} the Lecture 3 point estimates (${effect(low,y)} to ${amount(high,y)}). The largest absolute gap is ${amount(delta,y)}.</p>
     ${intervalPlot(rows,y,null,"")}
-    <p class="l4-detail-line"><strong>Difference by sex.</strong> The estimated gain for men minus the estimated gain for women is ${amount(gap,y,true)} with MCF. Across the three Lecture 3 specifications, this gap ranges from ${effect(Math.min(...previousGap),y,true)} to ${amount(Math.max(...previousGap),y,true)}.</p>
+     <p class="l4-detail-line"><strong>Difference by sex.</strong> The estimated gain for men minus the estimated gain for women is ${amount(gap,y,true)} with MCF. ${previousGap.length?"Across available Lecture 3 specifications, this gap ranges from "+effect(Math.min(...previousGap),y,true)+" to "+amount(Math.max(...previousGap),y,true)+".":""}</p>
     ${expand("Compare exact estimates and standard errors",table(["Estimator","Effect ("+outcomes[y].short+")","Standard error","95% CI"],rows.map(r=>[esc(r.name),effect(r.estimate,y,true),effect(r.se,y),ci(r,y)])))}
     <p class="note l4-detail-line">${same}Lecture 3 and Lecture 4 use different estimation procedures and evaluation samples. Each interval describes one estimate. Testing a difference between estimators would require its own standard error.</p>`;
   }
@@ -210,7 +214,7 @@ function renderLecture4(data) {
     const overall=data.ate.find(r=>r.outcome===y);
     const sorted=rows.slice().sort((a,b)=>a.estimate-b.estimate), low=sorted[0], high=sorted[sorted.length-1];
     const above=rows.filter(r=>r.difference_lo>0), below=rows.filter(r=>r.difference_hi<0);
-    const holm=rows.filter(r=>r.difference_p_holm<.05);
+    const holm=rows.filter(r=>Number.isFinite(r.difference_p_holm) && r.difference_p_holm<.05);
     const allContrasts=data.gates.filter(r=>r.outcome===y).length;
     const rowsToPlot=rows.map(r=>({...r,name:r.label,...(asDiff?{estimate:r.difference,lo:r.difference_lo,hi:r.difference_hi}:{})}));
     const tests=above.length+below.length;
@@ -219,7 +223,7 @@ function renderLecture4(data) {
       const subsets=data.gates.filter(r=>r.outcome===y && r.feature===key);
       const estimates=subsets.map(r=>r.estimate);
       spans[key]=Math.max(...estimates)-Math.min(...estimates);
-      const n=subsets.filter(r=>r.difference_p_holm<.05).length;
+      const n=subsets.filter(r=>Number.isFinite(r.difference_p_holm) && r.difference_p_holm<.05).length;
       const desc={voc_deg:"vocational education groups",age:"single-year age groups",nation:"nationality groups"}[key];
       return `${num(n)} of ${num(subsets.length)} ${desc}`;
     });
@@ -240,14 +244,15 @@ function renderLecture4(data) {
     ${expand("View the histogram counts",table(["Effect interval ("+outcomes[y].short+")","Number of people","Sample share"],d.histogram.map((b,i)=>[`[${effect(b.lo,y)}, ${effect(b.hi,y)}${i===d.histogram.length-1?"]":")"}`,num(b.count),num(100*b.count/d.n,2)+"%"])))}
     `;
   }
-  function clusterView() {
-    const rows=data.clusters;
+   function clusterView() {
+     const rows=data.clusters;
+     if (!rows.length) {get("clusters").textContent="No effect clusters available for this fit.";return;}
     const featureKeys=Object.keys(featureNotes).filter(k=>rows.every(r=>Number.isFinite(r.features[k])));
     const options=Object.fromEntries(featureKeys.map(k=>[k,featureNotes[k][0]]));
     const earningsRank=rows.slice().sort((a,b)=>a.earnings-b.earnings);
     const low=earningsRank[0], high=earningsRank[earningsRank.length-1];
     get("clusters").innerHTML=`<h3>Average estimated gains by cluster</h3>
-      <p>MCF selected ${num(rows.length)} clusters from the candidate counts ${data.audit.cluster_candidate_k.join(", ")}. The resulting silhouette score is ${num(data.audit.cluster_silhouette,3)} on a scale from −1 to 1, where higher values indicate greater separation between clusters. The table reports effects in their original units.</p>
+      <p>MCF selected ${num(rows.length)} clusters from the candidate counts ${data.audit.cluster_candidate_k.join(", ")}. The resulting silhouette score is ${num(data.audit.cluster_silhouette,3)} on a scale from −1 to 1, where higher values indicate greater separation between clusters. ${data.audit.cluster_fit_n && data.audit.cluster_fit_n < data.audit.support_n ? "Clustering and silhouette used a deterministic sample of "+num(data.audit.cluster_fit_n)+" people; other cases were assigned to the nearest standardized centroid." : ""} The table reports effects in their original units.</p>
       <div class="l4-grid">${clusterPlot(rows)}${table(["Cluster","People","Sample share","Earnings per month","Employment (pp)"],rows.map(r=>["Cluster "+esc(r.cluster),num(r.n),num(r.n/rows.reduce((s,v)=>s+v.n,0)*100,1)+"%",effect(r.earnings,"earnings",true),effect(r.employment,"employment",true)]))}</div>
       <h3>Profiles before programme participation</h3>
       <p>The lowest- and highest-earnings-gain clusters (${esc(low.cluster)} and ${esc(high.cluster)}) had average prior earnings of <strong>${num(low.features.prior_earnings)} and ${num(high.features.prior_earnings)} per month</strong>, respectively. Caseworkers had rated their baseline employment prospects at ${num(low.features.caseworker_prospects,2)} and ${num(high.features.caseworker_prospects,2)} on the 1–4 scale. Prior employment was much closer at ${num(low.features.prior_employment_months,1)} and ${num(high.features.prior_employment_months,1)} months over ten years.</p>

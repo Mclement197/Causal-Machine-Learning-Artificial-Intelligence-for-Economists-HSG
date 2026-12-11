@@ -1,5 +1,9 @@
 # HSG-style presentation
 
+**Lectures 1–5:** [Worked mock presentation](template/presentation.pdf) · [Template sources](template/) · **[Real exam folder for Codex](real-exam/)**. Each folder contains its own editable slides, build script and speaker notes.
+
+### Original seminar example
+
 [Audience slides](presentation.pdf) · [A4 speaker guide](build/speaker-notes.pdf)
 
 This two-minute seminar example follows a fictional study-room pilot. The four timed slides cover the question, booking rules, evidence and decision; the fifth is an untimed Q&A backup. The presenters and counts are illustrative.

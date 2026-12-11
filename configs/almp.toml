@@ -1,0 +1,127 @@
+stages = ["simulation", "prediction", "ate", "cate", "policy"]
+seed = 42
+jobs = 2
+
+[data]
+input = "../data/ALMP_data.csv"
+output = "../runs"
+id = "pers"
+adapter = "almp"  # "csv" for a generic UTF-8, comma-delimited file
+
+# Explicit pre-treatment allowlist. Numeric codes may be modelled as categories
+# in individual exercises. No caseworker allocation shares, cancellations or X3+.
+[features]
+numeric = ["age", "sex", "school", "voc_deg", "reg_al", "reg_prg", "reg_ser", "reg_pro", "reg_agri",
+ "sect_al", "prof_al", "specia_cw", "lmp_cw", "empl_x0", "unem_x0", "olf_x0", "earn_x0",
+ "earnx1_1", "earnx1_2", "earnx1_3", "earnx1_4", "earnx2_1", "earnx2_2", "earnx2_3", "earnx2_4"]
+categorical = ["nation", "region", "emplx1_1", "emplx1_2", "emplx1_3", "emplx1_4",
+ "emplx2_1", "emplx2_2", "emplx2_3", "emplx2_4"]
+
+[outcomes.unemployment]
+kind = "indicator"
+columns = ["emplx9_4"]
+codes = ["1", "2", "3"]
+event = "2"  # 1 = employed, 2 = unemployed, 3 = neither
+units = "unemployed in Q4 19X9 (0/1)"
+
+[outcomes.unemployed_quarters]
+kind = "count"
+columns = ["emplx3_1", "emplx3_2", "emplx3_3", "emplx3_4", "emplx4_1", "emplx4_2", "emplx4_3", "emplx4_4",
+ "emplx5_1", "emplx5_2", "emplx5_3", "emplx5_4", "emplx6_1", "emplx6_2", "emplx6_3", "emplx6_4",
+ "emplx7_1", "emplx7_2", "emplx7_3", "emplx7_4", "emplx8_1", "emplx8_2", "emplx8_3", "emplx8_4",
+ "emplx9_1", "emplx9_2", "emplx9_3", "emplx9_4"]
+codes = ["1", "2", "3"]
+event = "2"
+units = "quarters unemployed, 19X3–19X9"
+
+[outcomes.earnings]
+kind = "numeric"
+columns = ["earnx9_4"]
+units = "local currency/month, Q4 19X9"
+
+[outcomes.employment]
+kind = "indicator"
+columns = ["emplx9_4"]
+codes = ["1", "2", "3"]
+event = "1"
+units = "employment probability, Q4 19X9"
+
+[treatment]
+column = "ptype"
+actions = { "0" = "none", "1" = "training", "2" = "training", "3" = "employment", "4" = "employment" }
+control = "none"
+treated = ["training", "employment"]  # explicitly pooled for binary IRM/MCF
+labels = { none = "No programme", training = "Training programme", employment = "Employment programme" }
+
+[prediction]
+classification = "unemployment"
+regression = "unemployed_quarters"
+predictors = ["age", "sex", "school", "voc_deg", "nation", "region", "reg_al", "reg_prg", "reg_ser", "reg_pro",
+ "reg_agri", "sect_al", "prof_al", "unem_x0", "olf_x0", "empl_x0", "earn_x0", "emplx1_1", "emplx1_2",
+ "emplx1_3", "emplx1_4", "emplx2_1", "emplx2_2", "emplx2_3", "emplx2_4", "earnx1_1", "earnx1_2",
+ "earnx1_3", "earnx1_4", "earnx2_1", "earnx2_2", "earnx2_3", "earnx2_4"]
+extra_categorical = ["sex", "school", "voc_deg"]
+classifiers = ["dummy", "logistic", "forest"]  # also: mlp
+regressors = ["dummy", "ridge", "forest"]
+test_share = 0.2
+validation_share = 0.2  # fraction of the remaining training sample
+regularization = [0.1, 1.0, 10.0]  # logistic C / ridge alpha; validation selects
+forest_leaves = [5, 14]
+thresholds = [0.1, 0.2, 0.3, 0.4, 0.5]
+
+[ate]
+outcomes = ["earnings", "employment"]
+omit = ["empl_x0"]  # explicitly redundant: 120 - unem_x0 - olf_x0
+extra_categorical = ["sex", "voc_deg", "lmp_cw", "specia_cw"]
+methods = ["ridge", "lasso", "forest"]
+group_by = "sex"
+groups = { Women = "1", Men = "2" }
+ridge_alpha = 10.0
+lasso_alpha = 0.1
+propensity_clip = 0.01
+
+[cate]
+seed = 4145
+outcomes = ["earnings", "employment"]  # first outcome determines forest splits
+omit = ["olf_x0", "reg_agri"]
+groups = ["sex", "voc_deg", "age", "nation"]
+profile = { prior_earnings = "earn_x0", prior_employment_months = "empl_x0", schooling = "school", caseworker_prospects = "lmp_cw", regional_unemployment = "reg_al" }
+test_share = 0.2
+min_leaf = 35
+min_treated_leaf = 5
+min_propensity = 0.025
+individual_se = false
+cluster_sample = 3000  # bounded MCF k-means/silhouette sample; assign remaining cases to centroids
+
+[policy]
+seed = 5042026
+outcome = "earnings"
+direction = "maximize"
+omit = ["empl_x0"]
+extra_categorical = ["sex"]
+feature_sets = { restricted = ["voc_deg", "earn_x0", "unem_x0"], expanded = ["voc_deg", "earn_x0", "unem_x0", "sex", "nation"] }
+subgroups = ["sex", "nation"]
+support_by = "voc_deg"  # empirical zero-cell sensitivity, not an eligibility rule
+nuisance_share = 0.5
+test_share = 0.2  # fraction of the entire cohort
+depths = [2, 3]
+grid = 12
+min_leaf_share = 0.01
+propensity_floor = 0.025
+sensitivity_floors = [0.01, 0.05]
+
+[smoke]
+sample = 4000
+simulation_n = 6000
+folds = 2
+trees = 20
+cate_trees = 40
+policy_trees = 30
+
+[full]
+sample = 0  # all input rows
+simulation_n = 200000
+folds = 3
+trees = 100
+cate_trees = 120
+policy_trees = 300

@@ -1,0 +1,18 @@
+% !TeX root = ../presentation.tex
+\Slide{A better forecast barely moved the treatment coefficient}{LECTURE 1 · SIMULATION}
+  {We know the answer by construction: treatment adds one unit for every simulated person.}
+  {Source: full simulation, seed 42. Shown: strong selection on \(X\) and a quadratic outcome; 100,000 fit and 100,000 test draws.}{
+  \Panel[6]{30}{114}{580}{327}{Wash}
+  \Word[Forest]{53}{140}{11}{\Caps{OUT-OF-SAMPLE PREDICTION ERROR}}
+  \Word[Muted]{53}{171}{14}{Root mean squared error (RMSE) · lower is better}
+  \ErrorBar{222}{OLS with \(D\) and \(X\)}{1.74}{2}
+  \ErrorBar{309}{OLS adding \(X^2\)}{1.00}{2}
+  \Txt[Muted]{53}{390}{532}{13}{18}{Both bars share a 0–2 scale. The outcome contains \(X^2\).}
+  \SideStat{TRUE TREATMENT EFFECT}{+1}
+    {Both fitted effects are close to the truth.}
+    {The coefficient on \(D\) is 1.001 in the linear fit and 0.990 after adding \(X^2\).}
+  \Takeaway{Reading}{Prediction error measures fit. Here, it gives little guidance on treatment-effect error.}
+}
+\Cue{0:25–1:10}{Compare two scores for the same two models}
+  {Four designs vary the strength of treatment selection and whether the outcome is linear or quadratic in \(X\). This is the strong-selection, quadratic case: \(D=1[5X+v>0]\) and \(Y=1+D+X^2+u\). Adding the missing term cuts test error from 1.74 to 1.00, while both treatment coefficients remain close to one. That last result is specific to this design.}
+\Source{\nolinkurl{runs/20261211T153111Z-full-simulation-0d270c35/simulation/simulation.csv}}

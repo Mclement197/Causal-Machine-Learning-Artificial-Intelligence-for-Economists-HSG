@@ -1,0 +1,132 @@
+% !TeX root = presentation.tex
+% Adapted from the DRF deck. Coordinates are PDF points from the top left.
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{background canvas}{}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\definecolor{Deep}{HTML}{123E2E}
+\definecolor{Edge}{HTML}{D3E0D8}
+\definecolor{Pale}{HTML}{EAF3EC}
+\definecolor{Wash}{HTML}{F5F8F5}
+\definecolor{Slate}{HTML}{536974}
+\definecolor{SoftGreen}{HTML}{D5E8D5}
+\definecolor{Amber}{HTML}{8A481F}
+
+\newcommand{\DeckPart}[1]{\bookmark[page=\thepage,level=0]{#1}}
+
+% Title, section label, subtitle (or {}), source line, body.
+\newcommand{\Slide}[5]{%
+  \begin{frame}[plain]
+    \bookmark[page=\thepage,level=1]{#1}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \begin{scope}[shift={(current page.north west)},x=1bp,y=-1bp]
+        \fill[white] (0,0) rectangle (960,540);
+        \Baseline[Forest]{30}{24}{9.5}{\Caps{\DeckLabel\enspace / \enspace #2}}
+        \node[type node,anchor=base east,text=Muted,font=\Type{9.5}{11}\bfseries]
+          at (930,24) {\ifnum\value{framenumber}<10 0\fi\arabic{framenumber}\,/\,\inserttotalframenumber};
+        \Baseline{30}{57}{26}{\bfseries #1}
+        \ifblank{#3}{\HRule{30}{75}{900}}{%
+          \Baseline[Muted]{30}{82}{13.5}{#3}
+          \HRule{30}{95}{900}}
+        #5
+        \HRule{30}{512}{900}
+        \Baseline[Muted]{30}{528}{9.5}{#4}
+      \end{scope}
+    \end{tikzpicture}
+  \end{frame}}
+
+\newcommand{\Type}[2]{\sffamily\fontsize{#1bp}{#2bp}\selectfont}
+\newcommand{\Caps}[1]{{\bfseries\addfontfeatures{LetterSpace=6}#1}}
+\tikzset{type node/.style={inner sep=0pt,outer sep=0pt}}
+\pgfkeys{/pgf/number format/.cd,fixed,assume math mode,1000 sep={,}}
+\newcommand{\Baseline}[5][Ink]{%
+  \node[type node,anchor=base west,text=#1,font=\Type{#4}{#4}]
+    at ({#2},{#3}) {#5};}
+% Word: x, top, size, text. Txt: x, top, width, size, line spacing, paragraph.
+\newcommand{\Word}[5][Ink]{\Baseline[#1]{#2}{(#3)+.76*(#4)}{#4}{#5}}
+\newcommand{\RightWord}[5][Ink]{%
+  \node[type node,anchor=base east,text=#1,font=\Type{#4}{#4}]
+    at ({#2},{(#3)+.76*(#4)}) {#5};}
+\newcommand{\Txt}[7][Ink]{%
+  \node[type node,anchor=base west,text=#1,font=\Type{#5}{#6}]
+    at ({#2},{(#3)+.76*(#5)}) {\parbox[t]{\fpeval{#4}bp}{\raggedright #7\par}};}
+\newcommand{\Panel}[6][0]{%
+  \fill[#6,rounded corners=#1bp] ({#2},{#3}) rectangle ++({#4},{#5});}
+\newcommand{\HRule}[4][Edge]{\draw[#1,line width=.65bp] ({#2},{#3})--++({#4},0);}
+\newcommand{\FitImage}[5]{%
+  \node[type node] at ({(#1)+(#3)/2},{(#2)+(#4)/2})
+    {\includegraphics[width=\fpeval{#3}bp,height=\fpeval{#4}bp,keepaspectratio]{#5}};}
+
+\newcommand{\Takeaway}[2]{%
+  \Panel[4]{30}{462}{900}{42}{Pale}
+  \Panel{30}{462}{3}{42}{Forest}
+  \node[type node,text=Deep,font=\Type{14}{17}\bfseries] at (111,483) {#1};
+  \draw[Edge,line width=.65bp] (192,471)--(192,495);
+  \node[type node,text=Ink,text width=706bp,align=center,font=\Type{14}{17}]
+     at (561,483) {#2};}
+
+% Reusable evidence layouts. Empty numeric fields leave an unfilled chart.
+\newcommand{\CohortRow}[4]{% top, group, count, cohort total
+  \Word[white]{517}{#1}{16}{#2}
+  \Panel[2]{517}{#1+24}{385}{4}{Forest}
+  \ifblank{#3}{\RightWord[SoftGreen]{902}{#1}{16}{—}}{%
+    \RightWord[white]{902}{#1}{16}{\bfseries\pgfmathprintnumber[precision=0]{#3}}
+    \Panel[2]{517}{#1+24}{\fpeval{385*(#3)/(#4)}}{4}{SoftGreen}}}
+
+\newcommand{\SideStat}[4]{% label, large figure, interpretation, detail
+  \Panel[6]{630}{114}{300}{327}{Deep}
+  \Word[SoftGreen]{653}{140}{11}{\Caps{#1}}
+  \Word[white]{651}{177}{51}{\bfseries #2}
+  \HRule[Forest]{653}{258}{253}
+  \Txt[white]{653}{280}{253}{18}{23}{\bfseries #3}
+  \Txt[SoftGreen]{653}{352}{253}{15}{20}{#4}}
+
+\newcommand{\ErrorBar}[4]{% top, model, displayed error, axis maximum
+  \Word{53}{#1}{17}{\bfseries #2}
+  \Panel[3]{53}{#1+32}{531}{15}{Edge}
+  \ifblank{#3}{\RightWord[Muted]{584}{#1}{17}{—}}{%
+    \RightWord[Forest]{584}{#1}{17}{\bfseries #3}
+    \Panel[3]{53}{#1+32}{\fpeval{531*(#3)/(#4)}}{15}{Forest}}}
+
+\newcommand{\TableHead}[4]{% panel label and three column labels
+  \Panel[6]{30}{114}{580}{327}{Wash}
+  \Word[Forest]{53}{140}{11}{\Caps{#1}}
+  \Word[Muted]{53}{190}{13}{#2}
+  \RightWord[Muted]{435}{190}{13}{#3}
+  \RightWord[Muted]{586}{190}{13}{#4}
+  \HRule{53}{216}{533}}
+\newcommand{\TableRow}[4]{% top, row label, first value, second value
+  \Word{53}{#1}{16}{#2}
+  \RightWord{435}{#1}{17}{#3}
+  \RightWord{586}{#1}{17}{#4}
+  \HRule{53}{#1+32}{533}}
+
+\newcommand{\EffectCard}[6]{% left, colour, outcome, estimate, units, interval
+  \Panel[6]{#1}{114}{440}{231}{#2}
+  \Word[Forest]{#1+25}{141}{11}{\Caps{#3}}
+  \Word[Deep]{#1+23}{180}{53}{\bfseries #4}
+  \Word{#1+25}{257}{16}{#5}
+  \HRule{#1+25}{296}{388}
+  \Word[Muted]{#1+25}{312}{14}{#6}}
+
+% The plot area runs from 237 to 581 bp. Labels and marks share one scale.
+\newcommand{\RangeX}[1]{\fpeval{237+344*((#1)-(\RangeLow))/((\RangeHigh)-(\RangeLow))}}
+\newcommand{\IntervalAxis}[4][0]{% [decimal places], minimum, maximum, reference
+  \def\RangePrecision{#1}\def\RangeLow{#2}\def\RangeHigh{#3}
+  \HRule{237}{374}{344}
+  \ifblank{#2}{}{%
+    \foreach \i in {0,1,2,3}{%
+      \edef\tickvalue{\fpeval{(#2)+\i*((#3)-(#2))/3}}
+      \draw[Edge,line width=.6bp] ({\RangeX{\tickvalue}},205)--({\RangeX{\tickvalue}},378);
+      \node[type node,anchor=north,text=Muted,font=\Type{12}{14}] at ({\RangeX{\tickvalue}},382)
+        {\pgfmathprintnumber[precision=\RangePrecision]{\tickvalue}};}
+    \ifblank{#4}{}{\draw[Slate,dashed,line width=1bp] ({\RangeX{#4}},205)--({\RangeX{#4}},374);}}}
+\newcommand{\IntervalRow}[5]{% centre height, group, estimate, lower, upper
+  \Word{53}{#1-12}{14.5}{#2}
+  \ifblank{#3}{\Word[Muted]{53}{#1+8}{12}{—}}{%
+    \Word[Forest]{53}{#1+8}{12}{\bfseries\pgfmathprintnumber[precision=\RangePrecision,showpos]{#3}}
+    \draw[Forest,line width=2bp] ({\RangeX{#4}},#1)--({\RangeX{#5}},#1);
+    \foreach \bound in {#4,#5}{\draw[Forest,line width=1bp] ({\RangeX{\bound}},#1-5)--({\RangeX{\bound}},#1+5);}
+    \fill[Forest] ({\RangeX{#3}},#1) circle (4bp);}}

@@ -1,0 +1,17 @@
+% !TeX root = ../presentation.tex
+\Slide{A supported rule gains about 450 per person per month}{LECTURE 5 · POLICY}
+  {Compare three-action allocation rules on the same 16,000 held-out people using doubly robust policy scores.}
+  {Source: full policy run. 40,000 cases for nuisance models, 24,000 to learn rules, 16,000 to evaluate; currency units per month.}{
+  \TableHead{FIXED BENCHMARK AND DEPTH-TWO RULES}{Assignment rule}{Mean earnings}{Unsupported cases}
+  \TableRow{240}{Train everyone}{4,887}{0}
+  \TableRow{294}{Expanded tree}{5,324}{\textcolor{Amber}{\bfseries 630}}
+  \TableRow{348}{\bfseries Supported expanded tree}{\textcolor{Forest}{\bfseries 5,337}}{\textcolor{Forest}{\bfseries 0}}
+  \Word[Muted]{53}{405}{13}{Unsupported: the proposed action was unseen in that degree group.}
+  \SideStat{GAIN VS TRAINING FOR ALL}{+450}
+    {Paired 95\% CI: +396 to +503 per month.}
+    {The rule sends 34.4\% to employment programmes and the rest to training.}
+  \Takeaway{Decision}{Test the supported rule against training for all. Programme costs could change the choice.}
+}
+\Cue{4:00–5:00}{Close on a rule the data can support}
+  {Training for all was the best fixed action on the training sample. The unconstrained expanded tree assigns an unobserved degree–action combination to 630 holdout cases. Its constrained refit sends 5,510 women without a university degree to employment programmes and everyone else to training. The paired gain against training for all is 450 per month, with an interval from 396 to 503. Before a pilot, assess costs and whether using sex as a decision variable is acceptable.}
+\Source{\nolinkurl{runs/20261211T151914Z-full-policy-5708acbf/policy/results.json}}
