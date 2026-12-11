@@ -10,3 +10,6 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Local estimation runs (including models, split IDs and exports)
+/runs/

@@ -1,0 +1,17 @@
+% !TeX root = ../presentation.tex
+\Slide{Work histories improve unemployment forecasts modestly}{LECTURE 2 · PREDICTION}
+  {Two targets: unemployment in Q4 19X9, and the number of quarters unemployed over 19X3–19X9.}
+  {Source: full prediction run. Pre-programme predictors only; model settings and classification thresholds selected on validation data.}{
+  \TableHead{HELD-OUT PERFORMANCE}{Model}{Q4 status: ROC AUC}{Quarter count: RMSE}
+  \TableRow{240}{Constant baseline}{0.500}{7.07}
+  \TableRow{294}{Logistic / ridge}{0.633}{6.53}
+  \TableRow{348}{\bfseries Random forest}{\textcolor{Forest}{\bfseries 0.637}}{\textcolor{Forest}{\bfseries 6.50}}
+  \Word[Muted]{53}{405}{13}{Higher AUC and lower RMSE are better. RMSE is in quarters.}
+  \SideStat{BASELINE ACCURACY}{81.3\%}
+    {Yet the baseline misses every unemployed person.}
+    {A constant probability gives everyone the same rank. At its 0.5 threshold, nobody is flagged.}
+  \Takeaway{Reading}{On 16,000 test cases per task, the linear models come close to the forests.}
+}
+\Cue{1:10–2:05}{Ask what the accuracy number hides}
+  {Unemployed means status code 2; code 3 means neither employed nor unemployed. For regression we count quarters coded 2, up to 28. The classification baseline gets 81.3 percent right by always predicting a negative. The forest ranks cases better, but its AUC of 0.637 still leaves considerable uncertainty. These test results describe forecasts under historical participation.}
+\Source{\nolinkurl{runs/20261211T152553Z-full-prediction-cdd25701/prediction/metrics.csv}}

@@ -1,0 +1,20 @@
+% !TeX root = ../presentation.tex
+\Slide{Graduates show the largest estimated earnings gain}{LECTURE 4 · GROUP EFFECTS}
+  {The modified causal forest compares any programme with none. Here the groups are defined by vocational education.}
+  {Source: full 120-tree modified causal forest. 64,000 training cases; all 16,000 evaluation cases passed the binary overlap check.}{
+  \Panel[6]{30}{114}{580}{327}{Wash}
+  \Word[Forest]{53}{140}{11}{\Caps{GROUP AVERAGE TREATMENT EFFECTS}}
+  \Word[Muted]{53}{171}{14}{Monthly earnings · local currency per person}
+  \IntervalAxis{0}{1200}{541.05}
+  \IntervalRow{233}{No vocational degree}{442.54}{395.49}{489.59}
+  \IntervalRow{292}{Below university}{463.07}{415.36}{510.77}
+  \IntervalRow{351}{University}{1017.27}{914.02}{1120.51}
+  \Word[Muted]{53}{409}{12.5}{Whiskers: pointwise 95\% CIs. Dashed line: overall forest estimate.}
+  \SideStat{OVERALL FOREST ESTIMATE}{+541}
+    {per month on the supported holdout}
+    {95\% CI: +493 to +589. The population here is the forest's evaluation sample.}
+  \Takeaway{Which offer?}{No graduate received an employment programme. The pooled gain cannot establish that arm's value.}
+}
+\Cue{3:00–4:00}{Use the group pattern to expose a missing comparison}
+  {The forest estimates an earnings gain of about 1,017 per month for university graduates, compared with 443 for people without a vocational degree. This is a group average for any programme. The source has 12,101 graduates and none entered the employment-programme arm. Their pooled gain therefore cannot identify the value of assigning them to that arm. The separate analysis of individual predictions yielded two descriptive clusters; it does not reveal anyone's realised individual treatment effect.}
+\Source{\nolinkurl{runs/20261211T154721Z-full-cate-21f243c3/cate/results.json}}

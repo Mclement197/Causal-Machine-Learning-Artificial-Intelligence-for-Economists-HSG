@@ -1,18 +1,23 @@
 [project]
 name = "causal-machine-learning-artificial-intelligence-for-economists-hsg"
 version = "0.1.0"
-description = "Add your description here"
+description = "Local prediction, treatment effect and policy exercises for CML at HSG"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "doubleml>=0.11.4",
+    "jinja2>=3.1.6",
+    "joblib>=1.6.0",
+    "matplotlib>=3.11.2",
     "mcf>=0.11.0",
+    "numba>=0.68.0",
     "numpy>=2.5.3",
     "pandas>=3.0.6",
     "polars>=2.1.0",
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
     "statsmodels>=0.15.0",
+    "threadpoolctl>=3.8.0",
 ]
 
 [dependency-groups]
