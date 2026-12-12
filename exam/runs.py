@@ -79,7 +79,8 @@ def code_state():
 
 def preflight(c, mode, frame, stages):
     """Validate the actual analysis cohort and split feasibility before fitting any stage."""
-    from .data import actions, group_counts, outcome
+    import numpy as np
+    from .data import actions, code_values, group_counts, mcf_features, outcome
     if "prediction" in stages:
         from .prediction import split
         for task, target, _ in c.prediction.tasks():
@@ -92,19 +93,27 @@ def preflight(c, mode, frame, stages):
         from sklearn.model_selection import train_test_split
         f = c.cate
         d = actions(frame, c.treatment).ne(0).astype(int)
-        train, test = train_test_split(d, stratify=d, test_size=f.test_share, random_state=f.seed)
-        group_counts(train, [0, 1], 4*f.min_treated_leaf, "MCF train")
-        group_counts(test, [0, 1], 2, "MCF evaluation")
+        train, test = train_test_split(np.arange(len(d)), stratify=d, test_size=f.test_share, random_state=f.seed)
+        group_counts(d.iloc[train], [0, 1], 4*f.min_treated_leaf, "MCF train")
+        group_counts(d.iloc[test], [0, 1], 2, "MCF evaluation")
+        mcf_features(frame, c.controls("cate"), c.features.categorical, train, c.data.id)
         require(not set(f.outcomes + ["binary_treatment"]) & set(c.controls("cate") + [c.data.id])
                 and "binary_treatment" not in f.outcomes, "MCF outcome/ID/feature name collision")
         for k in f.groups:
             require(2 <= frame[k].nunique() <= 30, f"Use a discrete MCF subgroup (2–30 levels): {k}")
+            require(set(frame[k].iloc[test]) == set(frame[k].iloc[train]), f"MCF subgroup levels differ across split: {k}")
+        for q in c.questions.values():
+            if q.estimand == "pooled_binary_gate":
+                require(code_values(frame.iloc[test][q.feature], [q.level]).eq(q.level).any(),
+                        f"Missing requested GATE level: {q.feature}={q.level}")
     if "policy" in stages:
         from exercises.lecture05.scores import partition
         a = actions(frame, c.treatment).to_numpy()
         first, train, test = partition(a, c.policy)
         for ids in (first, train, test):
             group_counts(a[ids], range(len(c.treatment.arms)), 2, "policy split")
+        features = list(dict.fromkeys(sum(c.policy.feature_sets.values(), [])))
+        mcf_features(frame.iloc[np.r_[train, test]], features, c.features.categorical, np.arange(len(train)), c.data.id)
         strata = frame[c.policy.support_by]
         require(set(strata) <= set(strata.iloc[first[a[first] == 0]]), "Control lacks nuisance-sample support in a stratum")
 

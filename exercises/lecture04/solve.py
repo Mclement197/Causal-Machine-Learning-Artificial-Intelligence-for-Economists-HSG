@@ -1,8 +1,8 @@
 """Lecture 4: honest modified causal forest, held-out effects and heterogeneity."""
 
 from importlib.metadata import version
+import json
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
@@ -68,6 +68,7 @@ def estimate(c, mode, frame, scratch):
 
 
 def interval(value, se):
+    require(np.isfinite(value) and np.isfinite(se) and se >= 0, "Invalid forest estimate or standard error")
     margin = norm.ppf(.975) * se
     return dict(estimate=float(value), se=float(se), lo=float(value-margin), hi=float(value+margin))
 
@@ -147,56 +148,46 @@ def clusters(forest, results, effects, c):
         cluster_sampling="MCF deterministic bounded sample (seed 124535); remaining rows assigned to nearest standardized centroid")
 
 
-def run(c, mode, frame, out, audit):
+def fit_core(c, mode, frame, out, audit, scratch):
     f = c.cate
     identifier = c.data.id
-    with TemporaryDirectory(prefix="almp_mcf_", ignore_cleanup_errors=True) as temp:
-        forest, results, train, test, x, decode = estimate(c, mode, frame, Path(temp) / "forest")
-        people = results["iate_data_df"]
-        pos = people[identifier].to_numpy(dtype=int)
-        require(len(pos) == len(set(pos)) and set(pos) <= set(test) and np.array_equal(pos, people[identifier]),
-                "MCF returned misaligned or repeated evaluation IDs")
-        held = x.iloc[pos]
-        names = results["iate_names_dic"][1]
-        effects = names["names_iate"]
-        require([s.removesuffix("_lc") for s in forest.var_cfg.y_name] == f.outcomes
-                and len(effects) == len(f.outcomes) and np.array_equal(results["ate_effect_list"], [[1, 0]]),
-                "Unexpected MCF outcome or treatment comparison")
-        individual = frame.iloc[pos][[identifier, *f.profile.values()]].reset_index(drop=True)
-        ate, gates = [], []
-        for i, target in enumerate(f.outcomes):
-            ate.append(dict(outcome=target, units=c.outcomes[target].units, comparison=c.treatment.comparison,
-                            population="held-out evaluation cohort after MCF overlap check", n=len(held),
-                            **interval(results["ate"][i, 0, 0], results["ate_se"][i, 0, 0])))
-            gates.extend(group_effects(results, i, target, held, decode, c))
-            individual[target] = people[effects[i]].to_numpy()
-            if f.individual_se:
-                se = people[names["names_iate_se"][i]].to_numpy()
-                individual[target+"_se"] = se
-                individual[target+"_lo"] = individual[target] - norm.ppf(.975)*se
-                individual[target+"_hi"] = individual[target] + norm.ppf(.975)*se
-        iates = distributions(forest, results, effects, f.outcomes)
-        labels, cluster_info = clusters(forest, results, effects, c)
-        profiles = []
-        if labels is not None:
-            individual["cluster"] = labels
-            for label, rows in individual.groupby("cluster"):
-                profiles.append(dict(cluster=label, n=len(rows), **rows[f.outcomes].mean().to_dict(),
-                                     features={k: rows[v].mean() for k, v in f.profile.items()}))
-        # MCF reserves propensity-fit observations before applying its overlap test.
-        half = len(train)//2
-        ps_n = sum(int(np.ceil(n * forest.lc_cfg.cs_share)) for n in (half, len(train)-half))
-        remain, fit_n = int(forest.report["cs_t_obs_remain"]), int(forest.cf_cfg.n_train)
-        probs = results["common_support_probabilities"]["P1"]
-        info = dict(**audit, train_n=len(train), evaluation_n=len(test), support_n=len(pos),
-                    removed_evaluation=len(test)-len(pos), training_off_support=len(train)-ps_n-remain,
-                    propensity_fit_n=ps_n, local_centering_fit_n=remain-fit_n, forest_fit_n=fit_n,
-                    seed=f.seed, trees=mode.cate_trees, jobs=c.jobs, mcf_version=version("mcf"),
-                    minimum_propensity=f.min_propensity, cluster_features=f.profile, **cluster_info,
-                    variables_ordered=[k for k in c.controls("cate") if len(decode.get(k, {})) <= 2],
-                    variables_unordered=[k for k, mapping in decode.items() if len(mapping) > 2],
-                    category_codes=decode,
-                    propensity_quantiles={str(q): probs.quantile(q) for q in [0, .01, .5, .99, 1]})
+    forest, results, train, test, x, decode = estimate(c, mode, frame, scratch)
+    people = results["iate_data_df"]
+    pos = people[identifier].to_numpy(dtype=int)
+    require(len(pos) == len(set(pos)) and set(pos) <= set(test) and np.array_equal(pos, people[identifier]),
+            "MCF returned misaligned or repeated evaluation IDs")
+    held = x.iloc[pos]
+    names = results["iate_names_dic"][1]
+    effects = names["names_iate"]
+    require([s.removesuffix("_lc") for s in forest.var_cfg.y_name] == f.outcomes
+            and len(effects) == len(f.outcomes) and np.array_equal(results["ate_effect_list"], [[1, 0]]),
+            "Unexpected MCF outcome or treatment comparison")
+    individual = frame.iloc[pos][[identifier, *f.profile.values()]].reset_index(drop=True)
+    ate, gates = [], []
+    for i, target in enumerate(f.outcomes):
+        ate.append(dict(outcome=target, units=c.outcomes[target].units, comparison=c.treatment.comparison,
+                        population="held-out evaluation cohort after MCF overlap check", n=len(held),
+                        **interval(results["ate"][i, 0, 0], results["ate_se"][i, 0, 0])))
+        gates.extend(group_effects(results, i, target, held, decode, c))
+        individual[target] = people[effects[i]].to_numpy()
+        if f.individual_se:
+            se = people[names["names_iate_se"][i]].to_numpy()
+            individual[target+"_se"] = se
+            individual[target+"_lo"] = individual[target] - norm.ppf(.975)*se
+            individual[target+"_hi"] = individual[target] + norm.ppf(.975)*se
+    require(np.isfinite(individual.drop(columns=identifier)).all().all(), "Invalid individual estimates")
+    half = len(train)//2
+    ps_n = sum(int(np.ceil(n * forest.lc_cfg.cs_share)) for n in (half, len(train)-half))
+    remain, fit_n = int(forest.report["cs_t_obs_remain"]), int(forest.cf_cfg.n_train)
+    probs = results["common_support_probabilities"]["P1"]
+    info = dict(**audit, train_n=len(train), evaluation_n=len(test), support_n=len(pos),
+                removed_evaluation=len(test)-len(pos), training_off_support=len(train)-ps_n-remain,
+                propensity_fit_n=ps_n, local_centering_fit_n=remain-fit_n, forest_fit_n=fit_n,
+                seed=f.seed, trees=mode.cate_trees, jobs=c.jobs, mcf_version=version("mcf"),
+                minimum_propensity=f.min_propensity, cluster_features=f.profile,
+                variables_ordered=[k for k in c.controls("cate") if len(decode.get(k, {})) <= 2],
+                variables_unordered=[k for k, mapping in decode.items() if len(mapping) > 2],
+                category_codes=decode, propensity_quantiles={str(q): probs.quantile(q) for q in [0, .01, .5, .99, 1]})
     splits = frame[[identifier]].copy()
     splits["split"] = "train"
     splits.loc[test, "split"] = "evaluation"
@@ -205,7 +196,32 @@ def run(c, mode, frame, out, audit):
     individual.to_csv(out / "individual-estimates.csv", index=False)
     pd.DataFrame(ate).to_csv(out / "estimates.csv", index=False)
     pd.DataFrame(gates).to_csv(out / "gates.csv", index=False)
-    write_json(out / "results.json", dict(audit=info, ate=ate, gates=gates, iates=iates, clusters=profiles, lecture3=[]))
+    write_json(out/"core.json", dict(audit=info, ate=ate, gates=gates))
+    return forest, results, effects
+
+
+def postprocess(c, core, live, out):
+    forest, results, effects = live
+    individual = pd.read_csv(core/"individual-estimates.csv", dtype={c.data.id: str}, float_precision="round_trip")
+    iates = distributions(forest, results, effects, c.cate.outcomes)
+    labels, cluster_info = clusters(forest, results, effects, c)
+    profiles = []
+    if labels is not None:
+        individual["cluster"] = labels
+        for label, rows in individual.groupby("cluster"):
+            profiles.append(dict(cluster=label, n=len(rows), **rows[c.cate.outcomes].mean().to_dict(),
+                                 features={k: rows[v].mean() for k, v in c.cate.profile.items()}))
+    individual.to_csv(out/"individual-estimates.csv", index=False)
+    report = json.loads((core/"core.json").read_text("utf-8"))
+    report["audit"].update(cluster_info)
+    write_json(out/"results.json", dict(report, iates=iates, clusters=profiles, lecture3=[]))
+    return cluster_info
+
+
+def run(c, mode, frame, out, audit):
+    live = fit_core(c, mode, frame, out, audit, out/"forest")
+    cluster_info = postprocess(c, out, live, out)
+    info = json.loads((out/"core.json").read_text("utf-8"))["audit"]
     return {"split_file": "splits.csv", "training_off_support": info["training_off_support"],
             "excluded_evaluation_off_support": info["removed_evaluation"], **cluster_info}
 

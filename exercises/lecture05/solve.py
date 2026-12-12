@@ -1,6 +1,7 @@
 """Lecture 5: train decision trees on independent scores and evaluate frozen rules."""
 
 from importlib.metadata import version
+import json
 from itertools import combinations
 from pathlib import Path
 
@@ -95,13 +96,67 @@ def fit_policy(x, train_scores, setting, depth, min_leaf, c, decode, labels):
     return dict(id=f"{setting}_{depth}", set=setting, depth=depth, tree=tree, leaves=leaves), allocation
 
 
-def compute_results(c, frame, split, y_all, a_all, mu, ps, audit, mode, out):
+def score_frame(c, frame, split, y, a, mu, ps):
+    _, train, test = split
+    idx = np.r_[train, test]
+    score = policy_scores(y[idx], a[idx], mu, ps, c.policy.propensity_floor)
+    scores = pd.DataFrame({c.data.id: frame[c.data.id].iloc[idx].to_numpy(),
+                           "split": np.where(np.arange(len(idx)) < len(train), "train", "test"),
+                           "observed_outcome": y[idx], "observed_action": np.array(c.treatment.arms)[a[idx]]})
+    for i, arm in enumerate(c.treatment.arms):
+        for prefix, arr in [("mu", mu), ("p", ps), ("score", score)]:
+            scores[f"{prefix}_{arm}"] = arr[:, i]
+    return scores
+
+
+def fit_scores(c, mode, frame, out, *, checkpoint=None):
+    y = outcome(frame, c.outcomes[c.policy.outcome]).to_numpy()
+    a = actions(frame, c.treatment).to_numpy()
+    split = partition(a, c.policy)
+    first, train, test = split
+    splits = frame[[c.data.id]].copy()
+    for ids, role in zip(split, ("nuisance", "train", "test"), strict=True):
+        splits.loc[ids, "split"] = role
+    if checkpoint is None:
+        splits.to_csv(out/"splits.csv", index=False)
+    else:
+        checkpoint(("split",), lambda dest: splits.to_csv(dest/"splits.csv", index=False))
+    mu, ps = nuisance_predictions(frame, y, a, first, np.r_[train, test], c, mode, checkpoint=checkpoint)
+    scores = score_frame(c, frame, split, y, a, mu, ps)
+    scores.to_csv(out/"scores.csv", index=False)
+    write_json(out/"score-diagnostics.json", dict(n_nuisance=len(first), n_train=len(train), n_test=len(test),
+               propensity_floor=c.policy.propensity_floor,
+               holdout=diagnostics(y[test], a[test], mu[len(train):], ps[len(train):], c.policy.propensity_floor)))
+    return split, y, a, mu, ps, scores
+
+
+def load_scores(c, frame, src):
+    y = outcome(frame, c.outcomes[c.policy.outcome]).to_numpy()
+    a = actions(frame, c.treatment).to_numpy()
+    split = partition(a, c.policy)
+    _, train, test = split
+    idx = np.r_[train, test]
+    scores = pd.read_csv(src/"scores.csv", dtype={c.data.id: str, "observed_action": str}, keep_default_na=False,
+                         float_precision="round_trip")
+    require(np.array_equal(scores[c.data.id], frame[c.data.id].iloc[idx])
+            and np.array_equal(scores.split, np.where(np.arange(len(idx)) < len(train), "train", "test"))
+            and np.array_equal(scores.observed_outcome, y[idx])
+            and np.array_equal(scores.observed_action, np.array(c.treatment.arms)[a[idx]]),
+            "Saved policy scores do not match the configured splits, outcomes and actions")
+    mu, ps = (scores[[prefix+arm for arm in c.treatment.arms]].to_numpy() for prefix in ("mu_", "p_"))
+    return split, y, a, mu, ps, scores
+
+
+def compute_results(c, frame, split, y_all, a_all, mu, ps, audit, mode, out, *, scores=None, only=None, checkpoint=None):
     p, t = c.policy, c.treatment
     first, train, test = split
     idx = np.r_[train, test]
     n = len(train)
     y, a = y_all[idx], a_all[idx]
-    score = policy_scores(y, a, mu, ps, p.propensity_floor)
+    if scores is None:
+        scores = score_frame(c, frame, split, y_all, a_all, mu, ps)
+        scores.to_csv(out/"scores.csv", index=False)
+    score = scores[["score_"+arm for arm in t.arms]].to_numpy()
     objective = score[:n] if p.direction == "maximize" else -score[:n]
     people = frame.iloc[idx].reset_index(drop=True)
     cols = list(dict.fromkeys(sum(p.feature_sets.values(), [])))
@@ -116,17 +171,7 @@ def compute_results(c, frame, split, y_all, a_all, mu, ps, audit, mode, out):
     support = table.reindex(strata.iloc[idx], fill_value=0).to_numpy() > 0
     require(support[:, 0].all(), f"Control has no nuisance-sample support in a {p.support_by} stratum")
     values_by_id, allocations, policies, baselines, refits = {}, {}, [], [], []
-    split_labels = np.where(row < n, "train", "test")
-    scores = pd.DataFrame({c.data.id: people[c.data.id], "split": split_labels, "observed_outcome": y,
-                           "observed_action": np.array(t.arms)[a]})
-    for i, arm in enumerate(t.arms):
-        for prefix, arr in [("mu", mu), ("p", ps), ("score", score)]:
-            scores[f"{prefix}_{arm}"] = arr[:, i]
-    scores.to_csv(out / "scores.csv", index=False)
-
     def record(item, alloc, values):
-        allocations[item["id"]] = alloc
-        values_by_id[item["id"]] = values[n:]
         for role, sl in [("train", slice(None, n)), ("test", slice(n, None))]:
             group, v = alloc[sl], values[sl]
             gain = v - score[sl, 0]
@@ -144,18 +189,14 @@ def compute_results(c, frame, split, y_all, a_all, mu, ps, audit, mode, out):
                 _, summary["gain_lo"], summary["gain_hi"] = mean_ci(gain)
             item[role] = summary
 
-    for i, arm in enumerate(t.arms):
-        base = dict(id=arm, label="Always assign " + t.labels[arm])
-        record(base, np.full(len(y), i), score[:, i])
-        baselines.append(base)
-    best = t.arms[int(objective.mean(axis=0).argmax())]
-    historical = dict(id="observed", label="Historical allocation")
-    record(historical, a, y)
-    baselines.append(historical)
-    sensitivity = {str(v): policy_scores(y[n:], a[n:], mu[n:], ps[n:], v) for v in p.sensitivity_floors}
+    # The lecture reference includes these exploratory comparisons. A targeted
+    # assessment question needs the prespecified paired holdout comparison.
+    sensitivity = {str(v): policy_scores(y[n:], a[n:], mu[n:], ps[n:], v) for v in p.sensitivity_floors if only is None}
 
     def evaluate(item, alloc):
         record(item, alloc, score[row, alloc])
+        if only is not None:
+            return
         item["sensitivity"] = {k: s[np.arange(len(test)), alloc[n:]].mean() for k, s in sensitivity.items()}
         item["test_subgroups"] = []
         for col in p.subgroups:
@@ -166,25 +207,63 @@ def compute_results(c, frame, split, y_all, a_all, mu, ps, audit, mode, out):
                 item["test_subgroups"].append(dict(variable=col, code=code, label=labels.get(col, {}).get(code, code),
                                                    n=len(group), shares=shares))
 
+    def saved(rule, calculate):
+        def build(dest):
+            item, alloc = calculate()
+            if "tree" in item:
+                evaluate(item, alloc)
+            else:
+                record(item, alloc, y if rule == "observed" else score[row, alloc])
+            np.save(dest/"allocation.npy", alloc, allow_pickle=False)
+            write_json(dest/"evaluation.json", item)
+        if checkpoint:
+            dest = checkpoint(rule, build)
+        else:
+            dest = out/"parts"/str(len(allocations))
+            dest.mkdir(parents=True, exist_ok=True)
+            build(dest)
+        item = json.loads((dest/"evaluation.json").read_text("utf-8"))
+        alloc = np.load(dest/"allocation.npy", allow_pickle=False)
+        require(item["id"] == rule and alloc.shape == y.shape and np.isin(alloc, arms).all(), "Invalid saved policy")
+        allocations[rule] = alloc
+        values_by_id[rule] = y[n:] if rule == "observed" else score[row[n:], alloc[n:]]
+        return item, alloc
+
+    best = t.arms[int(objective.mean(axis=0).argmax())]
+    for i, arm in enumerate(t.arms):
+        if only is None or arm == only[1]:
+            item, _ = saved(arm, lambda: (dict(id=arm, label="Always assign "+t.labels[arm]), np.full(len(y), i)))
+            baselines.append(item)
+    if only is None:
+        item, _ = saved("observed", lambda: (dict(id="observed", label="Historical allocation"), a))
+        baselines.append(item)
     for setting in p.feature_sets:
         for depth in p.depths:
-            item, allocation = fit_policy(x, objective, setting, depth, min_leaf, c, decode, labels)
-            evaluate(item, allocation)
+            name = f"{setting}_{depth}"
+            supported = "supported_" + name
+            if only is not None and only[0] not in (name, supported):
+                continue
+            def fit(obj):
+                return fit_policy(x, obj, setting, depth, min_leaf, c, decode, labels)
+            item, allocation = saved(name, lambda: fit(objective))
             policies.append(item)
-            # Only training recommendations trigger a supplementary fit. The
-            # barrier dominates the largest possible training-score improvement.
-            if not support[row[:n], allocation[:n]].all():
-                barrier = np.ptp(objective, axis=1).sum() + 1
-                constrained = np.where(support[:n], objective, objective.min(axis=1)[:, None] - barrier)
-                item, alloc = fit_policy(x, constrained, setting, depth, min_leaf, c, decode, labels)
-                item["id"] = "supported_" + item["id"]
+            needs_refit = not support[row[:n], allocation[:n]].all()
+            def supported_rule():
+                if needs_refit:
+                    barrier = np.ptp(objective, axis=1).sum() + 1
+                    constrained = np.where(support[:n], objective, objective.min(axis=1)[:, None] - barrier)
+                    tree, alloc = fit(constrained)
+                else:
+                    tree, alloc = dict(item), allocation
+                tree.update(id=supported, constrained_refit=needs_refit)
                 require(support[row[:n], alloc[:n]].all(), "Constrained tree violates training support")
-                # Commit to this fallback for new covariate combinations before evaluation.
-                item["support_rule"] = f"If the tree action is unobserved in the nuisance {p.support_by} stratum, assign {t.control}"
-                item["fallback_count_test"] = int((~support[row[n:], alloc[n:]]).sum())
+                tree["support_rule"] = f"If the tree action is unobserved in the nuisance {p.support_by} stratum, assign {t.control}"
+                tree["fallback_count_test"] = int((~support[row[n:], alloc[n:]]).sum())
                 alloc = np.where(support[row, alloc], alloc, 0)
                 require(support[row, alloc].all(), "Constrained policy violated empirical support")
-                evaluate(item, alloc)
+                return tree, alloc
+            if (only is None and needs_refit) or (only is not None and only[0] == supported):
+                item, _ = saved(supported, supported_rule)
                 refits.append(item)
     contrasts = []
     for b, a_id in combinations(allocations, 2):
@@ -192,10 +271,11 @@ def compute_results(c, frame, split, y_all, a_all, mu, ps, audit, mode, out):
         disagree = allocations[a_id][n:] != allocations[b][n:]
         contrasts.append(dict(a=a_id, b=b, diff=diff, lo=lo, hi=hi, disagreement_count=int(disagree.sum()),
                               disagreement_share=disagree.mean()))
-    assignments = scores[[c.data.id, "split"]].copy()
-    for key, alloc in allocations.items():
-        assignments[key] = np.array(t.arms)[alloc]
-    assignments.to_csv(out / "allocations.csv", index=False)
+    if only is None:  # the reference exercise exports a wide table of all rules
+        assignments = scores[[c.data.id, "split"]].copy()
+        for key, alloc in allocations.items():
+            assignments[key] = np.array(t.arms)[alloc]
+        assignments.to_csv(out / "allocations.csv", index=False)
     arm_labels = [t.labels[k] for k in t.arms]
     counts = dict(variable=p.support_by, nuisance=table.to_numpy().tolist(),
                   full=pd.crosstab(strata, a_all).reindex(index=table.index, columns=arms, fill_value=0).to_numpy().tolist(),
@@ -218,16 +298,9 @@ def compute_results(c, frame, split, y_all, a_all, mu, ps, audit, mode, out):
 
 
 def run(c, mode, frame, out, audit):
-    y = outcome(frame, c.outcomes[c.policy.outcome]).to_numpy()
-    a = actions(frame, c.treatment).to_numpy()
-    split = partition(a, c.policy)
-    first, train, test = split
-    mu, ps = nuisance_predictions(frame, y, a, first, np.r_[train, test], c, mode)
-    splits = frame[[c.data.id]].copy()
-    for ids, role in zip(split, ("nuisance", "train", "test"), strict=True):
-        splits.loc[ids, "split"] = role
-    splits.to_csv(out / "splits.csv", index=False)
-    result = compute_results(c, frame, split, y, a, mu, ps, dict(audit, source_sha256=audit["sha256"]), mode, out)
+    split, y, a, mu, ps, scores = fit_scores(c, mode, frame, out)
+    result = compute_results(c, frame, split, y, a, mu, ps, dict(audit, source_sha256=audit["sha256"]),
+                             mode, out, scores=scores)
     write_json(out / "results.json", result)
     return {"split_file": "splits.csv", "score_file": "scores.csv", "best_fixed_train": result["meta"]["best_fixed_train"],
             "support_by": c.policy.support_by, "direction": c.policy.direction}

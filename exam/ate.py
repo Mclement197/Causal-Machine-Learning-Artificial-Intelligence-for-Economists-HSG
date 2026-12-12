@@ -1,6 +1,7 @@
 """Lecture 3: cross-fitted nuisance predictions and DoubleML's binary IRM ATE."""
 
 from itertools import combinations
+import json
 
 import numpy as np
 import pandas as pd
@@ -51,50 +52,91 @@ def estimate(y, d, folds, g, m, raw, clip):
     return dict(estimate=model.coef[0], se=model.se[0], lo=lo, hi=hi, p_value=model.pval[0])
 
 
+def design(c, mode, part):
+    x = part[c.controls("ate")]
+    d = actions(part, c.treatment).ne(0).to_numpy(dtype=int)
+    folds = list(StratifiedKFold(mode.folds, shuffle=True, random_state=c.seed).split(x, d))
+    return x, d, folds
+
+
+def propensity(c, mode, label, part, method, out):
+    x, d, folds = design(c, mode, part)
+    group_counts(d, [0, 1], 2 * mode.folds, f"ATE {label}")
+    _, m, _, _ = learners(c, mode, method, list(x))
+    ps = np.empty(len(d))
+    splits = part[[c.data.id]].copy()
+    splits["group"] = label
+    fold_ids = np.empty(len(d), dtype=int)
+    mappings, overlap = [], []
+    for k, (train, valid) in enumerate(folds):
+        m.fit(x.iloc[train], d[train])
+        ps[valid] = m.predict_proba(x.iloc[valid])[:, 1]
+        fold_ids[valid] = k
+        mappings.append(dict(group=label, method=method, fold=k, learner="propensity",
+                             features=m.steps[0][1].get_feature_names_out().tolist()))
+    require(np.all((ps >= 0) & (ps <= 1)), "Invalid out-of-fold propensity")
+    splits["validation_fold"] = fold_ids
+    splits.to_csv(out/"splits.csv", index=False)
+    np.save(out/"propensity.npy", ps, allow_pickle=False)
+    for arm in (0, 1):
+        values = ps[d == arm]
+        overlap.append(dict(group=label, method=method, treated=arm, n=len(values), minimum=values.min(),
+                            p01=np.quantile(values,.01), median=np.median(values), p99=np.quantile(values,.99),
+                            maximum=values.max(), outside_clip=int(((values < c.ate.propensity_clip) |
+                                                                   (values > 1-c.ate.propensity_clip)).sum())))
+    pd.DataFrame(overlap).to_csv(out/"overlap.csv", index=False)
+    write_json(out/"features.json", mappings)
+
+
+def fit_outcome(c, mode, label, part, method, target, cache, out):
+    cols = c.controls("ate")
+    x, d, folds = design(c, mode, part)
+    splits = pd.read_csv(cache/"splits.csv", dtype={c.data.id: str, "group": str}, keep_default_na=False)
+    require(np.array_equal(splits[c.data.id], part[c.data.id]) and splits.group.eq(label).all(),
+            "Saved propensity population differs")
+    for k, (_, valid) in enumerate(folds):
+        require(np.array_equal(np.flatnonzero(splits.validation_fold == k), valid), "Saved propensity folds differ")
+    g, m, g_name, m_name = learners(c, mode, method, cols)
+    y = outcome(part, c.outcomes[target]).to_numpy(dtype=float)
+    raw = {"ml_m": np.load(cache/"propensity.npy", allow_pickle=False)}
+    mappings = []
+    for arm in (0, 1):
+        preds = np.empty(len(d))
+        for k, (train, valid) in enumerate(folds):
+            fit = train[d[train] == arm]
+            g.fit(x.iloc[fit], y[fit])
+            preds[valid] = g.predict(x.iloc[valid])
+            mappings.append(dict(group=label, method=method, fold=k, learner=f"outcome_arm_{arm}",
+                                 features=g.steps[0][1].get_feature_names_out().tolist()))
+        raw[f"ml_g{arm}"] = preds
+    require(all(v.shape == d.shape and np.isfinite(v).all() for v in raw.values()), "Invalid out-of-fold predictions")
+    inference = estimate(y, d, folds, g, m, raw, c.ate.propensity_clip)
+    row = dict(estimand="ATE", comparison=c.treatment.comparison, outcome=target, units=c.outcomes[target].units,
+               group=label, population="analysis cohort (untrimmed)", method=method, outcome_learner=g_name,
+               propensity_learner=m_name, n=len(d), treated=int(d.sum()), control=int(len(d)-d.sum()), **inference)
+    write_json(out/"estimate.json", row)
+    write_json(out/"features.json", mappings)
+    return row
+
+
 def run(c, mode, frame, out, audit):
     a = c.ate
-    cols = c.controls("ate")
     rows, overlap, split_rows, mappings, differences = [], [], [], [], []
-    for label, part in populations(frame, c):
-        x = part[cols]
-        d = actions(part, c.treatment).ne(0).to_numpy(dtype=int)
-        group_counts(d, [0, 1], 2 * mode.folds, f"ATE {label}")
-        folds = list(StratifiedKFold(mode.folds, shuffle=True, random_state=c.seed).split(x, d))
-        for k, (_, valid) in enumerate(folds):
-            split_rows.append(pd.DataFrame({c.data.id: part[c.data.id].iloc[valid], "group": label, "validation_fold": k}))
-        for method in a.methods:
-            g, m, g_name, m_name = learners(c, mode, method, cols)
-            ps = np.empty(len(d))
-            for k, (train, valid) in enumerate(folds):
-                m.fit(x.iloc[train], d[train])
-                ps[valid] = m.predict_proba(x.iloc[valid])[:, 1]
-                mappings.append(dict(group=label, method=method, fold=k, learner="propensity",
-                                     features=m.steps[0][1].get_feature_names_out().tolist()))
-            for arm in (0, 1):
-                values = ps[d == arm]
-                overlap.append(dict(group=label, method=method, treated=arm, n=len(values), minimum=values.min(),
-                                    p01=np.quantile(values,.01), median=np.median(values), p99=np.quantile(values,.99),
-                                    maximum=values.max(), outside_clip=int(((values < a.propensity_clip) |
-                                                                           (values > 1-a.propensity_clip)).sum())))
+    for i, (label, part) in enumerate(populations(frame, c)):
+        for j, method in enumerate(a.methods):
+            cache = out/"parts"/str(i)/method
+            cache.mkdir(parents=True)
+            propensity(c, mode, label, part, method, cache)
+            if j == 0:
+                split_rows.append(pd.read_csv(cache/"splits.csv", dtype={c.data.id: str}, keep_default_na=False))
+            overlap.extend(pd.read_csv(cache/"overlap.csv").to_dict("records"))
+            mappings.extend(json.loads((cache/"features.json").read_text("utf-8")))
             for target in a.outcomes:
-                y = outcome(part, c.outcomes[target]).to_numpy(dtype=float)
-                raw = {"ml_m": ps}
-                for arm in (0, 1):
-                    preds = np.empty(len(d))
-                    for k, (train, valid) in enumerate(folds):
-                        fit = train[d[train] == arm]
-                        g.fit(x.iloc[fit], y[fit])
-                        preds[valid] = g.predict(x.iloc[valid])
-                        if target == a.outcomes[0]:
-                            mappings.append(dict(group=label, method=method, fold=k, learner=f"outcome_arm_{arm}",
-                                                 features=g.steps[0][1].get_feature_names_out().tolist()))
-                    raw[f"ml_g{arm}"] = preds
-                require(all(np.isfinite(v).all() for v in raw.values()), "Non-finite out-of-fold nuisance predictions")
-                inference = estimate(y, d, folds, g, m, raw, a.propensity_clip)
-                rows.append(dict(estimand="ATE", comparison=c.treatment.comparison, outcome=target,
-                                 units=c.outcomes[target].units, group=label, population="analysis cohort (untrimmed)",
-                                 method=method, outcome_learner=g_name, propensity_learner=m_name,
-                                 n=len(d), treated=int(d.sum()), control=int(len(d)-d.sum()), **inference))
+                dest = cache/target
+                dest.mkdir()
+                rows.append(fit_outcome(c, mode, label, part, method, target, cache, dest))
+                if target == a.outcomes[0]:
+                    mappings.extend(json.loads((dest/"features.json").read_text("utf-8")))
     estimates = pd.DataFrame(rows)
     for (target, method), group in estimates.groupby(["outcome", "method"]):
         for left, right in combinations(group[group.group != "All"].itertuples(), 2):

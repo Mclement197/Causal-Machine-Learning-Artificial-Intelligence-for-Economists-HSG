@@ -55,8 +55,8 @@ def split(y, classification, p, seed):
     fit, valid = train_test_split(train, test_size=p.validation_share, random_state=seed + 1,
                                   stratify=y[train] if classification else None)
     if classification:
-        for part in (fit, valid):
-            group_counts(y[part], [0, 1], 1, "classification fit/validation")
+        for part in (fit, valid, test):
+            group_counts(y[part], [0, 1], 1, "classification fit/validation/test")
     return fit, valid, test
 
 
@@ -84,12 +84,16 @@ def probability(model, x):
     return model.predict_proba(x)[:, 1]
 
 
-def run(c, mode, frame, out, audit):
+def run(c, mode, frame, out, audit, *, only=None, run_id=None):
     p = c.prediction
     cats = c.features.categorical + p.extra_categorical
     x = frame[p.predictors]
     rows, split_rows, tuning = [], [], []
     for task, target, models in p.tasks():
+        if only is not None:
+            if target != only[0]:
+                continue
+            models = [only[1]]
         classification = task == "classification"
         spec = c.outcomes[target]
         y = outcome(frame, spec).to_numpy()
@@ -120,7 +124,8 @@ def run(c, mode, frame, out, audit):
             prob = probability(model, x.iloc[test]) if classification else None
             pred = (prob >= threshold).astype(int) if classification else model.predict(x.iloc[test])
             row = dict(task=task, model=name, outcome=target, units=spec.units, n_train=len(train), n_test=len(test),
-                       validation_loss=best_loss, threshold=threshold, **metrics(y[test], pred, prob))
+                       n_fit=len(fit), n_validation=len(valid), validation_loss=best_loss, threshold=threshold,
+                       **metrics(y[test], pred, prob))
             rows.append(row)
             predictions[name] = pred
             if classification:
@@ -130,9 +135,13 @@ def run(c, mode, frame, out, audit):
                             categorical=[v for v in p.predictors if v in c.features.categorical], target=target,
                             outcome=asdict(spec), positive_class=spec.event if classification else None,
                             feature_names=model.steps[0][1].get_feature_names_out().tolist(),
-                            sklearn_version=version("scikit-learn"), run_id=out.parent.name)
+                            sklearn_version=version("scikit-learn"), run_id=run_id or out.parent.name)
             joblib.dump(artifact, out / f"{task}-{name}.joblib", compress=3)
-        predictions.to_csv(out / f"{task}-test.csv", index=False)
+            cols = [c.data.id, "observed", name] + ([f"{name}_p1"] if classification else [])
+            predictions[cols].to_csv(out/f"{task}-{name}-test.csv", index=False)
+            write_json(out/f"{task}-{name}-metrics.json", dict(row, selected_parameters=best_params))
+        if only is None:  # multi-model lecture export
+            predictions.to_csv(out / f"{task}-test.csv", index=False)
     pd.concat(split_rows).to_csv(out / "splits.csv", index=False)
     pd.DataFrame(rows).to_csv(out / "metrics.csv", index=False)
     write_json(out / "validation.json", tuning)

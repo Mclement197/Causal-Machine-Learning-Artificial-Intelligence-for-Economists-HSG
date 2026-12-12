@@ -1,7 +1,9 @@
 """Read the exam settings. All column references use stripped, lower-case names."""
 
 from dataclasses import dataclass, field, fields
+from datetime import datetime, timedelta, timezone
 import math
+import ntpath
 from pathlib import Path
 import re
 import tomllib
@@ -10,6 +12,7 @@ from typing import get_args, get_origin
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "configs" / "almp.toml"
+EXAM = ROOT / "configs" / "exam.toml"
 STAGES = ("simulation", "prediction", "ate", "cate", "policy")
 
 
@@ -136,6 +139,45 @@ class Mode:
 
 
 @dataclass
+class Assessment:
+    name: str
+    kind: str
+    end_at: str = ""
+    finalisation_minutes: int = 8
+
+    def timing(self):
+        require(self.name.strip() and self.kind in ("rehearsal", "assessment"), "Name the rehearsal or assessment")
+        require(1 <= self.finalisation_minutes < 30, "Reserve 1–29 minutes for finalisation")
+        if self.kind == "rehearsal":
+            require(not self.end_at, "A rehearsal has no assessment deadline")
+            return dict(main_target=None, compute_cutoff=None, results_deadline=None, end_at=None)
+        end = datetime.fromisoformat(self.end_at)
+        require(end.utcoffset() is not None, "Assessment end_at needs an explicit timezone offset")
+        end = end.astimezone(timezone.utc)
+        deadline = end - timedelta(minutes=30)
+        return dict(main_target=(end-timedelta(hours=1)).isoformat(),
+                    compute_cutoff=(deadline-timedelta(minutes=self.finalisation_minutes)).isoformat(),
+                    results_deadline=deadline.isoformat(), end_at=end.isoformat())
+
+
+@dataclass
+class Question:
+    stage: str
+    text: str
+    estimand: str
+    required: bool
+    outcome: str = ""
+    method: str = ""
+    population: str = "All"
+    feature: str = ""
+    level: str = ""
+    rule: str = ""
+    benchmark: str = ""
+    selection: int = 5
+    power: int = 2
+
+
+@dataclass
 class Config:
     stages: list[str]
     seed: int
@@ -150,6 +192,8 @@ class Config:
     ate: Ate | None = None
     cate: Cate | None = None
     policy: Policy | None = None
+    assessment: Assessment | None = None
+    questions: dict[str, Question] = field(default_factory=dict)
 
     def controls(self, stage):
         return [c for c in self.features.controls if c not in getattr(self, stage).omit]
@@ -291,19 +335,68 @@ def validate(c):
         require(p.grid >= 5 and 0 < p.min_leaf_share <= 1 / 2**max(p.depths)
                 and all(0 < v < 1 for v in [p.propensity_floor, *p.sensitivity_floors])
                 and 0 <= p.seed < 2**32 - len(c.treatment.arms) - 1, "Invalid policy settings (MCF grid must be at least 5)")
+    if c.assessment is not None:
+        validate_assignment(c)
+    else:
+        require(not c.questions, "Questions require [assessment] settings")
     return c
+
+
+def validate_assignment(c):
+    c.assessment.timing()
+    require(c.full.sample == 0, "Assessment mode requires full.sample = 0 (all eligible input rows)")
+    require(c.questions and any(q.required for q in c.questions.values()), "Select at least one required question")
+    require({q.stage for q in c.questions.values()} == set(c.stages),
+            "stages must match the stages selected by questions")
+    supported = {"simulation": ["simulation_effect"], "prediction": ["test_performance"], "ate": ["pooled_binary_ate"],
+                 "cate": ["pooled_binary_ate", "pooled_binary_gate", "iate_distribution"], "policy": ["paired_policy_gain"]}
+    for key, q in c.questions.items():
+        require(re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", key) and not ntpath.isreserved(key) and q.text.strip(),
+                f"Invalid question ID or text: {key}")
+        require(q.estimand in supported[q.stage], f"{key}: unsupported estimand for {q.stage}; choose {supported[q.stage]}")
+        if q.stage == "simulation":
+            require(not q.outcome and q.selection in (0, 5) and q.power in (1, 2) and q.method in ("linear", "quadratic"),
+                    f"{key}: select an implemented simulation design and model")
+        else:
+            require(q.selection == 5 and q.power == 2, f"{key}: DGP parameters only apply to simulation")
+        if q.stage == "prediction":
+            require(any(q.outcome == t and q.method in models for _, t, models in c.prediction.tasks()),
+                    f"{key}: prediction outcome/model not configured")
+        if q.stage == "ate":
+            require(q.outcome in c.ate.outcomes and q.method in c.ate.methods and q.population in ["All", *c.ate.groups],
+                    f"{key}: invalid IRM outcome, method or population")
+        if q.stage == "cate":
+            require(q.outcome in c.cate.outcomes, f"{key}: unknown forest outcome")
+            require((q.feature in c.cate.groups and bool(q.level)) if q.estimand == "pooled_binary_gate"
+                    else not (q.feature or q.level), f"{key}: select an explicit configured GATE feature and level")
+        if q.stage == "policy":
+            rules = [f"{s}_{d}" for s in c.policy.feature_sets for d in c.policy.depths]
+            require(q.outcome == c.policy.outcome and q.rule in rules + ["supported_"+s for s in rules]
+                    and q.benchmark in c.treatment.arms, f"{key}: select a policy tree, outcome and fixed comparison arm")
+        require(q.stage == "ate" or q.population == "All", f"{key}: unsupported population restriction")
+        require(q.stage in ("prediction", "ate", "simulation") or not q.method, f"{key}: unsupported method override")
+        require(q.stage == "policy" or not (q.rule or q.benchmark), f"{key}: rule/benchmark only applies to policy")
+        require(q.stage == "cate" or not (q.feature or q.level), f"{key}: subgroup level only applies to GATEs")
 
 
 def load_config(path=DEFAULT):
     path = Path(path).resolve()
     raw = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    return parse_config(raw, path.parent)
+
+
+def parse_config(raw, base):
+    raw = dict(raw)
     for key, cls in (("data", Data), ("features", Features), ("treatment", Treatment), ("prediction", Prediction),
-                     ("ate", Ate), ("cate", Cate), ("policy", Policy), ("smoke", Mode), ("full", Mode)):
-        if key in raw:
+                     ("ate", Ate), ("cate", Cate), ("policy", Policy), ("smoke", Mode), ("full", Mode),
+                     ("assessment", Assessment)):
+        if raw.get(key) is not None:
             raw[key] = section(cls, raw[key])
     if not isinstance(raw.get("outcomes"), dict):
         raise ValueError("Expected [outcomes] definitions")
     raw["outcomes"] = {k: section(Outcome, v) for k, v in raw["outcomes"].items()}
+    require(isinstance(raw.get("questions", {}), dict), "Expected [questions.<id>] definitions")
+    raw["questions"] = {k: section(Question, v) for k, v in raw.get("questions", {}).items()}
     try:
         c = Config(**raw)
     except TypeError as exc:
@@ -311,5 +404,5 @@ def load_config(path=DEFAULT):
     require(typed(c.stages, list[str]) and typed(c.jobs, int) and typed(c.seed, int), "Invalid stages, jobs or seed")
     validate(c)
     for key in ("input", "output"):
-        setattr(c.data, key, str((path.parent / getattr(c.data, key)).resolve()))
+        setattr(c.data, key, str((base / getattr(c.data, key)).resolve()))
     return c

@@ -299,6 +299,73 @@ class RunTests(unittest.TestCase):
             for p in updated["support_refits"]:
                 self.assertEqual(p["test"]["unsupported_action_count"], 0)
 
+    def test_assessment_recovers_forest_core_and_individual_policy_rules(self):
+        from exam.assessment import run_assessment
+        from exam.checkpoints import Store
+        from exam.files import read_json
+        from exercises.lecture05.solve import fit_policy
+
+        extra = '''
+[assessment]
+kind = "rehearsal"
+name = "Synthetic checkpoint exercise"
+[questions.groups]
+stage = "cate"
+text = "Supported group"
+outcome = "wages"
+estimand = "pooled_binary_gate"
+feature = "sector"
+level = "services"
+required = true
+[questions.rule]
+stage = "policy"
+text = "Feasible rule versus coaching"
+outcome = "wages"
+estimand = "paired_policy_gain"
+rule = "supported_short_2"
+benchmark = "coaching"
+required = true
+[questions.distribution]
+stage = "cate"
+text = "Optional distribution"
+outcome = "wages"
+estimand = "iate_distribution"
+required = false
+'''
+        real_task = Store.task
+        def interrupt(store, key, build, deps=()):
+            path = real_task(store, key, build, deps)
+            if key == "policy/rule/short_2":
+                raise KeyboardInterrupt
+            return path
+        def local(command, *args, **kwargs):
+            from exam.assessment import finalise, work
+            op, root, deck = command[-3:]
+            (work if op == "work" else finalise)(Path(root), Path(deck))
+            return "finished"
+        with TemporaryDirectory() as tmp, patch("exam.assessment.supervised", local):
+            path = Path(tmp)/"assignment.toml"
+            path.write_text(self.config.read_text().replace('"people.csv"', f'"{self.source.as_posix()}"')
+                            .replace('["prediction", "ate", "cate", "policy"]', '["cate", "policy"]')+extra)
+            deck = Path(tmp)/"deck"
+            with patch.object(Store, "task", interrupt):
+                root = run_assessment(path, deck=deck)
+            m = read_json(root/"manifest.json")
+            keys = ["cate/core", "policy/scores", "policy/rule/short_2"]
+            signatures = [m["tasks"][k]["signature"] for k in keys]
+            self.assertEqual(m["stop_reason"], "Ctrl+C")
+            self.assertIn("evaluation.json", (root/"RESULTS.md").read_text("utf-8"))
+            with patch("exercises.lecture04.solve.fit_core", side_effect=AssertionError("forest refit")), \
+                    patch("exercises.lecture05.solve.nuisance_predictions", side_effect=AssertionError("scores refit")), \
+                    patch("exercises.lecture05.solve.fit_policy", wraps=fit_policy) as fitter:
+                run_assessment(path, resume=True, deck=deck)
+            m = read_json(root/"manifest.json")
+            self.assertEqual(signatures, [m["tasks"][k]["signature"] for k in keys])
+            self.assertLessEqual(fitter.call_count, 1)  # at most the unfinished constrained refit
+            self.assertTrue(m["required_complete"])
+            self.assertEqual(m["status"], "incomplete")
+            self.assertIn("No automatic refit", m["questions"]["distribution"]["error"])
+
 
 if __name__ == "__main__":
     unittest.main()
