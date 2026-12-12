@@ -6,7 +6,7 @@ import statsmodels.api as sm
 from sklearn.metrics import root_mean_squared_error
 
 
-def simulate(n, seed):
+def simulate(n, seed, *, only=None):
     x, v, u = np.random.default_rng(seed).normal(size=(3, n))
     half = n // 2
     rows = []
@@ -15,6 +15,8 @@ def simulate(n, seed):
         for power in (1, 2):
             y = 1 + d + x**power + u
             for form in ("linear", "quadratic"):
+                if only is not None and (selection, power, form) != only:
+                    continue
                 features = [np.ones(n), x, d]
                 if form == "quadratic":
                     features.append(x**2)
@@ -29,6 +31,6 @@ def simulate(n, seed):
     return pd.DataFrame(rows)
 
 
-def run(c, mode, frame, out, audit):
-    simulate(mode.simulation_n, c.seed).to_csv(out / "simulation.csv", index=False)
+def run(c, mode, frame, out, audit, *, only=None):
+    simulate(mode.simulation_n, c.seed, only=only).to_csv(out / "simulation.csv", index=False)
     return {"split": "first floor(n/2) simulated draws train; remaining draws test"}

@@ -138,10 +138,13 @@ def policy_tables(src, out, mode):
     save(fig, out, "policy-allocations")
 
 
-def export_run(root):
+def export_run(root, *, partial=False):
     root = Path(root).resolve()
     path = root/"manifest.json"
     manifest = json.loads(path.read_text("utf-8"))
+    if manifest.get("format") == "assessment-v1":
+        from .assessment import export_assessment
+        return export_assessment(root, partial=partial)
     require(manifest["status"] == "complete" and all(s["status"] == "complete" for s in manifest["stages"].values()),
             "Export requires a completed run")
     start = perf_counter()

@@ -1,0 +1,108 @@
+# Active assignment. Paths are relative to this file. almp.toml is the separate
+# five-lecture reference; its stages do not implicitly become assessment tasks.
+stages = ["ate", "prediction"]
+seed = 42
+jobs = 2
+
+[assessment]
+name = "ALMP rehearsal"
+kind = "rehearsal"       # for the real assignment: "assessment"
+end_at = ""              # real assessment: ISO 8601 date/time WITH UTC offset
+finalisation_minutes = 8 # taken FROM the results deadline (end minus 30 min)
+
+[questions.pay]
+text = "What is the average effect of programme participation on monthly earnings?"
+stage = "ate"
+estimand = "pooled_binary_ate"
+method = "ridge"
+outcome = "earnings"
+population = "All"
+required = true
+
+[questions.forecast]
+text = "How well do baseline characteristics predict unemployment?"
+stage = "prediction"
+estimand = "test_performance"
+method = "logistic"
+outcome = "unemployment"
+required = true
+
+[questions.forest]
+text = "How sensitive is the earnings estimate to forest nuisance models?"
+stage = "ate"
+estimand = "pooled_binary_ate"
+method = "forest"
+outcome = "earnings"
+population = "All"
+required = false
+
+[data]
+input = "../data/ALMP_data.csv"
+output = "../runs"
+id = "pers"              # one record per person
+adapter = "almp"
+
+[features]               # explicitly pre-treatment; review against the new codebook
+numeric = ["age", "sex", "school", "voc_deg", "reg_al", "reg_prg", "reg_ser", "reg_pro", "reg_agri",
+ "sect_al", "prof_al", "specia_cw", "lmp_cw", "empl_x0", "unem_x0", "olf_x0", "earn_x0",
+ "earnx1_1", "earnx1_2", "earnx1_3", "earnx1_4", "earnx2_1", "earnx2_2", "earnx2_3", "earnx2_4"]
+categorical = ["nation", "region", "emplx1_1", "emplx1_2", "emplx1_3", "emplx1_4",
+ "emplx2_1", "emplx2_2", "emplx2_3", "emplx2_4"]
+
+[outcomes.earnings]
+kind = "numeric"
+columns = ["earnx9_4"]
+units = "local currency/month, Q4 19X9"
+
+[outcomes.unemployment]
+kind = "indicator"
+columns = ["emplx9_4"]
+codes = ["1", "2", "3"]
+event = "2"
+units = "unemployed in Q4 19X9 (0/1)"
+
+[treatment]
+column = "ptype"
+actions = { "0" = "none", "1" = "training", "2" = "training", "3" = "employment", "4" = "employment" }
+control = "none"
+treated = ["training", "employment"]
+labels = { none = "No programme", training = "Training programme", employment = "Employment programme" }
+
+[prediction]
+classification = "unemployment"
+predictors = ["age", "sex", "school", "voc_deg", "nation", "region", "reg_al", "reg_prg", "reg_ser", "reg_pro",
+ "reg_agri", "sect_al", "prof_al", "unem_x0", "olf_x0", "empl_x0", "earn_x0", "emplx1_1", "emplx1_2",
+ "emplx1_3", "emplx1_4", "emplx2_1", "emplx2_2", "emplx2_3", "emplx2_4", "earnx1_1", "earnx1_2",
+ "earnx1_3", "earnx1_4", "earnx2_1", "earnx2_2", "earnx2_3", "earnx2_4"]
+extra_categorical = ["sex", "school", "voc_deg"]
+classifiers = ["logistic"]
+test_share = 0.2
+validation_share = 0.2
+regularization = [0.1, 1.0, 10.0]
+forest_leaves = [5, 14]
+thresholds = [0.1, 0.2, 0.3, 0.4, 0.5]
+
+[ate]
+outcomes = ["earnings"]
+omit = ["empl_x0"]
+extra_categorical = ["sex", "voc_deg", "lmp_cw", "specia_cw"]
+methods = ["ridge", "forest"]
+ridge_alpha = 10.0
+lasso_alpha = 0.1
+propensity_clip = 0.01
+
+[full]
+sample = 0
+simulation_n = 200000
+folds = 3
+trees = 100
+cate_trees = 120
+policy_trees = 300
+
+[smoke]                  # explicit 'run --mode smoke' only
+sample = 4000
+simulation_n = 6000
+folds = 2
+trees = 20
+cate_trees = 40
+policy_trees = 30

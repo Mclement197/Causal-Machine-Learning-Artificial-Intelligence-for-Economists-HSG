@@ -1,6 +1,8 @@
 """Build the public deck and the private speaker guide with XeLaTeX."""
 
 from pathlib import Path
+import importlib.util
+import hashlib
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -30,7 +32,7 @@ def compile_pdf(engine, options, root, work, jobname, source):
     return work / f"{jobname}.pdf"
 
 
-def main(check_only=False, root=ROOT):
+def main(check_only=False, root=ROOT, final=False):
     engine = shutil.which("xelatex")
     if not engine:
         raise SystemExit("Install MiKTeX or TeX Live and add xelatex to PATH.")
@@ -38,18 +40,45 @@ def main(check_only=False, root=ROOT):
     options = ["--disable-installer"] if b"MiKTeX" in version else []
     build = root / "build"
     scratch = build / "work"
-    scratch.mkdir(exist_ok=True)
+    scratch.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=scratch) as directory:
         work = Path(directory)
-        slides = compile_pdf(engine, options, root, work, "presentation", "presentation.tex")
+        prefix = ""
+        adapter = build/"results.py"
+        selection = root/"generated"/"selected.json"
+        def binding():
+            return hashlib.sha256(selection.read_bytes()).digest() if selection.is_file() else None
+        selected = binding()
+        if adapter.is_file():
+            spec = importlib.util.spec_from_file_location("deck_results", adapter)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            prefix = module.prepare(root, work, final)
+        elif final:
+            raise ValueError("--final needs the real-exam results adapter")
+        source = prefix + r"\input{presentation.tex}"
+        slides = compile_pdf(engine, options, root, work, "presentation", source)
         notes = compile_pdf(engine, options, root, work, "speaker-notes",
-                            r"\def\HSGNotes{1}\input{presentation.tex}")
+                            r"\def\HSGNotes{1}"+source)
+        if adapter.is_file() and selected != binding():
+            raise ValueError("The selected run changed during compilation; rebuild for the new run")
         # Keep the last good PDFs in place if either TeX job fails.
         if check_only:
             print("Verified both XeLaTeX documents (two passes each).")
             return
-        slides.replace(root / "presentation.pdf")
-        notes.replace(build / "speaker-notes.pdf")
+        audience = root/"presentation.pdf"
+        previous = work/"previous.pdf"
+        if audience.is_file():
+            shutil.copyfile(audience, previous)
+        slides.replace(audience)
+        try:
+            notes.replace(build/"speaker-notes.pdf")
+        except OSError:
+            if previous.is_file():
+                previous.replace(audience)
+            else:
+                audience.unlink()
+            raise
     print(f"Built {root / 'presentation.pdf'} and {build / 'speaker-notes.pdf'}")
 
 
@@ -57,4 +86,6 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    main(check_only=parser.parse_args().check)
+    parser.add_argument("--final", action="store_true")
+    args = parser.parse_args()
+    main(check_only=args.check, final=args.final)

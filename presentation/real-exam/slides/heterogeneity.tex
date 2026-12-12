@@ -1,22 +1,10 @@
 % !TeX root = ../presentation.tex
-\Slide{[For whom do the estimated effects differ?]}{GROUP EFFECTS}
-  {[Define the comparison, grouping variable and population retained after overlap checks.]}
-  {[Forest or subgroup estimator, training and evaluation sizes, and interval type.]}{
-  \Panel[6]{30}{114}{580}{327}{Wash}
-  \Word[Forest]{53}{140}{11}{\Caps{GROUP AVERAGE TREATMENT EFFECTS}}
-  \Word[Muted]{53}{171}{14}{[Outcome and measurement units]}
-  % Axis: [display decimals]{minimum}{maximum}{optional overall estimate}.
-  % Row: {height}{label}{estimate}{lower CI}{upper CI}.
-  \IntervalAxis{}{}{}
-  \IntervalRow{233}{[Group A]}{}{}{}
-  \IntervalRow{292}{[Group B]}{}{}{}
-  \IntervalRow{351}{[Group C]}{}{}{}
-  \Word[Muted]{53}{409}{12.5}{[Define the intervals and the reference line.]}
-  \SideStat{OVERALL ESTIMATE}{—}
-    {[Reference population and units]}
-    {[Reference interval and overlap exclusions.]}
-  \Takeaway{Interpretation}{[What do these group averages support, and where is the evidence thin?]}
+\Slide{\Prompt{For whom do estimated effects differ?}}{HETEROGENEITY}
+  {\Prompt{Define the treatment comparison, subgroup and evaluation population.}}
+  {\ExamOrigin}{
+  \ExamEvidence
+  \Takeaway{Interpretation}{\Prompt{What group pattern is supported by the evidence?}}
 }
-\Cue{3:00–4:00}{Put the subgroup result in context}
-  {[Compare the pattern with the overall effect. Distinguish group averages from individual effects and mention limited support where relevant.]}
-\Source{[Verified subgroup estimates, reference estimate and support counts.]}
+\Cue{\ExamQuestion}{Put heterogeneity in context}
+  {\Prompt{Interpret the subgroup or distribution. Distinguish a predicted effect from an observed individual effect.}}
+\Source{\ExamOrigin\ · \ExamQuestion}

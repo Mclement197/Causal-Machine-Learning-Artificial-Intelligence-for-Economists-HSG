@@ -1,17 +1,10 @@
 % !TeX root = ../presentation.tex
-\Slide{[How well do the forecasts perform?]}{PREDICTION}
-  {[Define the prediction target or targets, the horizon and the held-out population.]}
-  {[Verified prediction output. Specify how tuning and final evaluation were separated.]}{
-  \TableHead{HELD-OUT PERFORMANCE}{Model}{[Metric A]}{[Metric B]}
-  \TableRow{240}{[Baseline]}{—}{—}
-  \TableRow{294}{[Comparator]}{—}{—}
-  \TableRow{348}{\bfseries [Candidate model]}{—}{—}
-  \Word[Muted]{53}{405}{13}{[Metric units and preferred direction.]}
-  \SideStat{BASELINE CHECK}{—}
-    {[What does this number measure?]}
-    {[Explain why the baseline is easy or difficult to beat.]}
-  \Takeaway{Reading}{[How much predictive improvement matters for this task?]}
+\Slide{\Prompt{How well does the forecast perform?}}{PREDICTION}
+  {\Prompt{Define the target, forecast horizon and held-out population.}}
+  {\ExamOrigin}{
+  \ExamEvidence
+  \Takeaway{Reading}{\Prompt{What does the held-out score mean for this decision?}}
 }
-\Cue{1:10–2:05}{Interpret the held-out comparison}
-  {[Define the positive class or continuous outcome. Describe the baseline and compare the results on the same task.]}
-\Source{[Verified validation and test metrics.]}
+\Cue{\ExamQuestion}{Interpret held-out performance}
+  {\Prompt{Explain the baseline, validation criterion and test metric.}}
+\Source{\ExamOrigin\ · \ExamQuestion}

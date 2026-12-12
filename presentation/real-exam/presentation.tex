@@ -18,6 +18,14 @@
 \definecolor{Muted}{HTML}{50655F}
 \definecolor{Forest}{HTML}{205F47}
 
+\ifdefined\ExamInputs\input{\ExamInputs}\else
+  \errmessage{Use python build/build.py to snapshot the selected results}
+\fi
+\ifdefined\ExamFinal
+  \newcommand{\Prompt}[1]{\PackageError{assessment}{Unresolved required placeholder: #1}{}}
+\else
+  \newcommand{\Prompt}[1]{[#1]}
+\fi
 \input{metadata.tex}
 \hypersetup{pdftitle={\DeckTitle},pdfauthor={\DeckAuthors},pdfsubject={\DeckLabel},hidelinks}
 \ifdefined\HSGNotes
@@ -40,18 +48,29 @@
   \newcommand{\Source}[1]{{\raggedright\footnotesize\color{Muted}Source: #1\par}}
 \else
   \input{slide-style.tex}
+  \newcommand{\ExamEvidence}{%
+    \Panel[6]{30}{114}{580}{327}{Wash}
+    \Word[Forest]{53}{139}{11}{\Caps{VERIFIED EVIDENCE · \ExamQuestion}}
+    \ifx\ExamFigure\empty
+      \Txt[Muted]{53}{252}{525}{18}{23}{Awaiting results from the selected run.}
+    \else
+      \FitImage{48}{166}{542}{254}{\ExamFigure}
+    \fi
+    \Panel[6]{630}{114}{300}{327}{Deep}
+    \Txt[SoftGreen]{651}{137}{255}{14}{18}{\ExamMetric}
+    \Word[white]{650}{194}{37}{\bfseries\ExamPoint}
+    \Txt[white]{652}{249}{255}{15}{20}{\ExamUnits}
+    \HRule[Forest]{652}{305}{252}
+    \Txt[white]{652}{324}{254}{15}{19}{\bfseries\ExamInterval}
+    \Txt[SoftGreen]{652}{375}{254}{14}{18}{\ExamPopulation}}
   \newcommand{\Part}[1]{\DeckPart{#1}}
   \newcommand{\Cue}[3]{}
   \newcommand{\Source}[1]{}
 \fi
 
 \begin{document}
-\Part{The question, simulation and prediction}
+\Part{Assessment briefing}
 \input{slides/opening.tex}
-\input{slides/simulation.tex}
-\input{slides/prediction.tex}
-\Part{Average effects, group effects and allocation}
-\input{slides/ate.tex}
-\input{slides/heterogeneity.tex}
-\input{slides/policy.tex}
+\Part{Evidence and interpretation}
+\ExamQuestions
 \end{document}

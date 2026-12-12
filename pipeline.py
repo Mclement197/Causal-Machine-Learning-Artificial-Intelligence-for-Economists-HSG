@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from exam.config import DEFAULT, STAGES, load_config
+from exam.config import DEFAULT, EXAM, STAGES, load_config
 
 
 def analysis_options(p):
@@ -16,7 +16,8 @@ def analysis_options(p):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("--resume", action="store_true", help="reuse the latest compatible configured assessment run")
+    sub = parser.add_subparsers(dest="command")
     sub.add_parser("check", help="check project Python, packages, lock and optional XeLaTeX")
     audit = sub.add_parser("audit", help="validate all enabled data tasks without fitting")
     audit.add_argument("--config", type=Path, default=DEFAULT)
@@ -26,6 +27,7 @@ def main(argv=None):
     run.add_argument("--dml-run", type=Path, help="optional completed ATE run for a forest comparison")
     export = sub.add_parser("export", help="build tables and figures from a completed run")
     export.add_argument("--run-dir", required=True, type=Path)
+    export.add_argument("--partial", action="store_true", help="export validated assessment tasks, including incomplete runs")
     predict = sub.add_parser("predict", help="apply a locally saved prediction pipeline")
     for name in ("model", "data", "output"):
         predict.add_argument("--"+name, required=True, type=Path)
@@ -33,9 +35,19 @@ def main(argv=None):
     deck.add_argument("--deck", choices=["original", "template", "real-exam"], default="original",
                       help="original seminar deck, worked lecture template, or editable exam copy")
     deck.add_argument("--check", action="store_true", help="compile both documents without replacing the published PDFs")
+    deck.add_argument("--final", action="store_true", help="validate required results and narrative before building the real-exam deck")
     args = parser.parse_args(argv)
     try:
-        if args.command == "check":
+        if args.resume and args.command:
+            parser.error("--resume is a standalone assessment command")
+        if args.command is None:
+            from exam.assessment import run_assessment
+            from exam.files import read_json
+            root = run_assessment(EXAM, resume=args.resume)
+            m = read_json(root/"manifest.json")
+            if not m["required_complete"] or m["finalisation"] != "finished" or m["handoff_on_time"] is False:
+                parser.exit(1, f"Incomplete or late handoff. See {root/'RESULTS.md'}\n")
+        elif args.command == "check":
             from exam.runs import check
             print(json.dumps(check(), indent=2))
         elif args.command == "audit":
@@ -54,7 +66,7 @@ def main(argv=None):
             print(run_stage(args.config, args.stage, args.mode, jobs=args.jobs, dml_run=args.dml_run))
         elif args.command == "export":
             from exam.export import export_run
-            print(export_run(args.run_dir))
+            print(export_run(args.run_dir, partial=args.partial))
         elif args.command == "predict":
             from exam.prediction import predict
             report = predict(args.model, args.data, args.output)
@@ -62,9 +74,11 @@ def main(argv=None):
         else:
             from presentation.build.build import ROOT as presentation_root, main as build
             directory = presentation_root if args.deck == "original" else presentation_root / args.deck
-            build(check_only=args.check, root=directory)
+            if args.final and args.deck != "real-exam":
+                parser.error("--final applies to --deck real-exam")
+            build(check_only=args.check, root=directory, final=args.final)
     except (ValueError, OSError, ImportError) as exc:
-        parser.exit(1, f"{args.command}: {exc}\n")
+        parser.exit(1, f"{args.command or 'assessment'}: {exc}\n")
 
 
 def lecture_main(stage):

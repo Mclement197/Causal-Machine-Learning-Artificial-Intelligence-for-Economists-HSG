@@ -1,19 +1,10 @@
 % !TeX root = ../presentation.tex
-\Slide{[What did the simulation establish?]}{DESIGN CHECK}
-  {[State the data-generating process, the known quantity and the comparison.]}
-  {[Simulation source, seed, and sizes of the fit and evaluation samples.]}{
-  \Panel[6]{30}{114}{580}{327}{Wash}
-  \Word[Forest]{53}{140}{11}{\Caps{TEST ERROR}}
-  \Word[Muted]{53}{171}{14}{[Metric, units and preferred direction]}
-  % Each bar takes {top}{model}{error}{common positive axis maximum}.
-  \ErrorBar{222}{[Reference specification]}{}{}
-  \ErrorBar{309}{[Alternative specification]}{}{}
-  \Txt[Muted]{53}{390}{532}{13}{18}{[Give the common scale and the one specification change.]}
-  \SideStat{KNOWN QUANTITY}{—}
-    {[What is the true value?]}
-    {[Compare the two estimates against that value.]}
-  \Takeaway{Reading}{[What did predictive fit and recovery of the known quantity tell you?]}
+\Slide{\Prompt{What did the simulation establish?}}{DESIGN CHECK}
+  {\Prompt{State the data-generating process, known quantity and fitted specification.}}
+  {\ExamOrigin}{
+  \ExamEvidence
+  \Takeaway{Reading}{\Prompt{How did predictive fit and recovery of the known effect compare?}}
 }
-\Cue{0:25–1:10}{Explain why this comparison is informative}
-  {[Give the known answer, vary one part of the design, and explain which result changed.]}
-\Source{[Verified simulation result.]}
+\Cue{\ExamQuestion}{Explain the design check}
+  {\Prompt{Explain which feature of the design changed the answer.}}
+\Source{\ExamOrigin\ · \ExamQuestion}

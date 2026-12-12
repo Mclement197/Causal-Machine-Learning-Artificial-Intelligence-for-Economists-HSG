@@ -139,7 +139,7 @@ def load_data(c, stages):
         # Compare original field values, including unused fields; numeric type
         # inference must not turn distinct records for one ID into an exact copy.
         raw = read_csv(c.data.input, raw.columns)
-    frame, removed = validate_ids(raw, c.data.id, remove_exact=True)
+    frame, removed = validate_ids(raw, c.data.id, remove_exact=c.assessment is None or c.data.adapter == "almp")
     used = set()
     targets = set()
     for stage in stages:

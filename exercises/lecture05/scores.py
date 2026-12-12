@@ -17,7 +17,7 @@ def partition(a, p):
     return first, train, test
 
 
-def nuisance_predictions(frame, y, a, first, other, c, mode):
+def nuisance_predictions(frame, y, a, first, other, c, mode, *, checkpoint=None):
     from mcf.mcf_estimation_generic import classif_instance, regress_instance
 
     cols = c.controls("policy")
@@ -29,17 +29,36 @@ def nuisance_predictions(frame, y, a, first, other, c, mode):
     group_counts(a0, arms, 2, "nuisance sample")
     params = dict(n_estimators=mode.policy_trees, max_features=.45, min_samples_leaf=14,
                   max_samples=.8, n_jobs=c.jobs, random_state=c.policy.seed)
-    model = classif_instance("RandomForestClass5", params)
-    model.fit(x0, a0)
-    require(np.array_equal(model.classes_, arms), "Probability columns and configured actions do not match")
-    model.set_params(n_jobs=1)  # deterministic tree-summation order
-    ps = model.predict_proba(x1)
-    mu = np.empty_like(ps)
-    for arm in arms:
+    def propensity():
+        model = classif_instance("RandomForestClass5", params)
+        model.fit(x0, a0)
+        require(np.array_equal(model.classes_, arms), "Probability columns and configured actions do not match")
+        model.set_params(n_jobs=1)  # deterministic tree-summation order
+        return model.predict_proba(x1)
+
+    def regression(arm):
         reg = regress_instance("RandomForest", {**params, "random_state": c.policy.seed + int(arm) + 1})
         reg.fit(x0[a0 == arm], y0[a0 == arm])
         reg.set_params(n_jobs=1)
-        mu[:, arm] = reg.predict(x1)
+        return reg.predict(x1)
+
+    def predictions(key, calculate, shape):
+        def validated():
+            values = calculate()
+            require(values.shape == shape and np.isfinite(values).all(), f"Invalid policy nuisance predictions: {key}")
+            if key == ("propensity",):
+                require(np.all((values >= 0) & (values <= 1)) and np.allclose(values.sum(axis=1), 1),
+                        "Invalid policy propensity probabilities")
+            return values
+        if checkpoint is None:
+            return validated()
+        dest = checkpoint(key, lambda out: np.save(out/"predictions.npy", validated(), allow_pickle=False))
+        return np.load(dest/"predictions.npy", allow_pickle=False)
+
+    ps = predictions(("propensity",), propensity, (len(other), len(arms)))
+    mu = np.empty_like(ps)
+    for arm in arms:
+        mu[:, arm] = predictions(("outcome", c.treatment.arms[arm]), lambda: regression(arm), (len(other),))
     return mu, ps
 
 
