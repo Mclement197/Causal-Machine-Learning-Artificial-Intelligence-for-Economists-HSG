@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import re
 import shutil
+import tomllib
 
 
 SECTIONS = {"simulation": "simulation", "prediction": "prediction", "ate": "ate",
@@ -53,6 +54,7 @@ def prepare(root, work, final):
     selected = generated/"selected.json"
     index, origin = {}, {}
     sources = {}
+    review = None
     if selected.exists():
         binding = read(selected)
         run = binding["run_id"]
@@ -74,13 +76,30 @@ def prepare(root, work, final):
             check(all(origin[k] == binding[k] for k in ("run_id", "kind", "mode", "analysis_identity", "input_sha256"))
                   and origin["config"]["questions"] == questions and origin["format"] == "assessment-v1",
                   "binding differs from source manifest")
-            if final:
+            # Edited interpretations belong exclusively to the reviewed run.
+            # A new or partial selection keeps the generic question drafts.
+            if origin.get("status") == "complete" and set(sources) == set(questions) and (root/"slides"/run).is_dir():
+                review = Path("slides")/run
+            if final or review:
                 check(index.get("cohort_n") == origin.get("audit", {}).get("analysis_n"), "cohort size differs from source")
         label = f"{kind.upper()} · {run}"
     else:
         check(not final, "no selected assessment run")
-        kind, label = "draft", "UNBOUND DRAFT · no results imported"
-        questions = {s: dict(stage=s, required=True) for s in SECTIONS}
+        # Use the active question order even before the first fit. A standalone
+        # copy of the deck can still preview its individual question files.
+        config = root.parents[1]/"configs"/"exam.toml"
+        if config.is_file():
+            draft = tomllib.loads(config.read_text("utf-8-sig"))
+            questions = draft.get("questions", {})
+            kind = draft["assessment"]["kind"]+" draft"
+        else:
+            kind = "draft"
+            questions = {p.stem.removeprefix("question-"): dict(stage="ate", required=True)
+                         for p in sorted((root/"slides").glob("question-*.tex"))}
+        if not questions:
+            kind = "draft"
+            questions = {s: dict(stage=s, required=True) for s in SECTIONS}
+        label = f"{kind.upper()} · no results imported"
     narrative(root, "metadata.tex", final)
     narrative(root, "slides/opening.tex", final)
     inputs = command("ExamOrigin", label) + command("ExamKind", kind.upper())
@@ -93,6 +112,8 @@ def prepare(root, work, final):
         section = f"slides/{SECTIONS[q['stage']]}.tex"
         if (root/f"slides/question-{key}.tex").is_file():
             section = f"slides/question-{key}.tex"
+        if review and (root/review/f"question-{key}.tex").is_file():
+            section = (review/f"question-{key}.tex").as_posix()
         narrative(root, section, final)
         entry = sources.get(key)
         fields = dict(ExamPoint="Pending", ExamMetric="Awaiting verified result", ExamUnits="",
@@ -107,7 +128,7 @@ def prepare(root, work, final):
             r = read(directory/"values.json")
             check(all(r[k] == binding[k] for k in ("run_id", "kind", "mode", "analysis_identity", "input_sha256"))
                   and r["question"] == key and r["selector"] == q, f"inconsistent result selectors/source for {key}")
-            if final:
+            if final or review:
                 state = origin["questions"][key]
                 check(state["status"] == "complete" and state["export"]["directory"] == entry["export"]
                       and r["receipts"] == {t: origin["tasks"][t]["signature"] for t in state["sources"].values()}
@@ -119,7 +140,7 @@ def prepare(root, work, final):
             scale = r["display_multiplier"]
             check(scale in (1, 100) and math.isfinite(r["estimate"]) and r["n"] > 0 and r["units"]
                   and r["display_units"] and r["population"], f"invalid units, estimate or population for {key}")
-            interval = "No interval estimated"
+            interval = "Range across models" if q.get("estimand") == "ate_sensitivity" else "No interval estimated"
             if r["lo"] is not None or r["hi"] is not None:
                 check(math.isfinite(r["lo"]) and math.isfinite(r["hi"]) and r["lo"] <= r["estimate"] <= r["hi"],
                       f"invalid interval for {key}")

@@ -7,12 +7,15 @@ From the repository root, prepare the locked environment once:
 ```sh
 uv sync --locked
 uv run pipeline.py check
-uv run pipeline.py audit --config configs/exam.toml
 ```
 
-The project uses `.python-version` (3.14) and `uv.lock`. XeLaTeX is needed for the slides only. The active [assessment configuration](configs/exam.toml) is a **rehearsal on the supplied ALMP data**, with no invented assessment end time. [almp.toml](configs/almp.toml) remains the five-lecture reference.
+Place the current assignment, codebook and any new data in `exam/inputs/`. Git ignores these local files. Check that your terminal and the editable files are in the same checkout with `git rev-parse --show-toplevel`.
 
-During the assessment, edit the configuration, then launch **one** of:
+[configs/exam.toml](configs/exam.toml) starts with no selected questions or dataset. Fill it using the assignment and the actual session end time. [almp.toml](configs/almp.toml) is the five-lecture reference. Use the original data in `data/` only when the assignment calls for it.
+
+Validate the selected stages and splits without fitting with `uv run pipeline.py audit --config configs/exam.toml`. Edit the [real-exam deck](presentation/real-exam/) and use `slides/question-<id>.tex` when a question needs its own wording. The draft follows the configured questions before estimation. XeLaTeX is needed only for the slides and notes.
+
+Once configured, launch a fresh run or resume a compatible one.
 
 ```sh
 uv run pipeline.py
@@ -35,6 +38,7 @@ The first starts a new full-data run. The second prints the latest compatible ru
 |---|---|
 | `prediction` | `test_performance`: `outcome`, `method` |
 | `ate` | `pooled_binary_ate`: `outcome`, `method`, `population` (`All` or a mapped group) |
+| `ate` | `ate_difference` with two ordered `groups`, or `ate_sensitivity` with a reference `method` and all configured first stages. Both comparisons require `outcome` and `method`. |
 | `cate` | `pooled_binary_ate`, `pooled_binary_gate` (also `feature`, `level`), or `iate_distribution`: `outcome` |
 | `policy` | `paired_policy_gain`: `outcome`, `rule` (`<feature_set>_<depth>` or `supported_…`), fixed-action `benchmark` |
 | `simulation` | `simulation_effect`: `method`, `selection`, `power` from the implemented DGP |

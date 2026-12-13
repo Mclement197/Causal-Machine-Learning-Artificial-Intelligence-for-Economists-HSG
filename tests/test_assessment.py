@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import tomllib
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -21,6 +22,7 @@ from exam import assessment
 from exam.config import EXAM, ROOT, load_config
 from exam.export import export_run
 from exam.files import exclusive, file_hash, read_json, write_json
+from exam.report import publish_bundle
 from exam.supervise import supervised
 from presentation.build.build import main as build
 
@@ -274,9 +276,63 @@ required = true
             self.launch(resume=True)
             self.assertEqual(m["timing"], read_json(root/"manifest.json")["timing"])
 
+    def test_irm_matches_clipped_score(self):
+        from exam.ate import estimate, learners
+        c = load_config(self.config)
+        g, m, *_ = learners(c, c.full, "ridge", ["age"])
+        d = np.tile([0, 1], 12)
+        y = np.arange(len(d), dtype=float)
+        indices = np.arange(len(d))
+        folds = [(indices[indices % 3 != k], indices[indices % 3 == k]) for k in range(3)]
+        raw = dict(ml_g1=y + .2, ml_g0=y + .1, ml_m=np.linspace(.005, .995, len(d)))
+        p = np.clip(raw["ml_m"], .01, .99)
+        score = .1 - d*.2/p + (1-d)*.1/(1-p)
+        inference = estimate(y, d, folds, g, m, raw, .01)
+        self.assertAlmostEqual(inference["estimate"], score.mean())
+        self.assertAlmostEqual(inference["se"], score.std()/len(d)**.5)
+
+    def test_effect_comparisons(self):
+        cfg = CONFIG.replace("END_TIME", self.end.isoformat()).replace(
+            'methods = ["ridge"]', 'methods = ["ridge", "ols"]\ngroup_by = "industry"\ngroups = {S="s", T="t"}')
+        self.config.write_text(cfg + """
+[questions.gap]
+stage = "ate"
+text = "Do the pay effects differ?"
+estimand = "ate_difference"
+groups = ["S", "T"]
+outcome = "pay"
+method = "ridge"
+required = true
+[questions.spread]
+stage = "ate"
+text = "How much do the pay effects vary across models?"
+estimand = "ate_sensitivity"
+outcome = "pay"
+method = "ridge"
+required = true
+""")
+        root = self.launch()
+        manifest = read_json(root/"manifest.json")
+        for key in ("gap", "spread"):
+            state = manifest["questions"][key]
+            self.assertEqual(state["status"], "complete", state)
+            dest = root/state["export"]["directory"]
+            effects = pd.read_csv(dest/"estimate.csv")
+            result = read_json(dest/"values.json")
+            delta = effects.estimate.iloc[0] - effects.estimate.iloc[1]
+            self.assertAlmostEqual(result["estimate"], delta if key == "gap" else abs(delta))
+            if key == "gap":
+                self.assertAlmostEqual(result["diagnostics"]["standard_error"], np.linalg.norm(effects.se))
+
     def test_mapping_and_assignment_validation(self):
-        self.assertGreater(load_config(EXAM).smoke.sample, 0)
-        self.assertEqual(load_config(EXAM).full.sample, 0)
+        template = tomllib.loads(EXAM.read_text("utf-8-sig"))
+        self.assertGreater(template["smoke"]["sample"], 0)
+        self.assertEqual(template["full"]["sample"], 0)
+        if not template.get("questions"):
+            with self.assertRaisesRegex(ValueError, "No assignment configured"):
+                load_config(EXAM)
+        else:
+            load_config(EXAM)
         raw = self.config.read_text()
         for before, after, message in [("sample = 0", "sample = 30", "all eligible"),
                                        ("pooled_binary_ate", "multi_arm_ate", "unsupported estimand"),
@@ -343,6 +399,40 @@ required = true
         write_json(selection, dict(binding, analysis_identity="another run"))
         with self.assertRaisesRegex(ValueError, "another source"):
             build(root=self.deck, final=True)
+
+
+class BundlePublicationTests(unittest.TestCase):
+    def test_retry_preserves_previous_snapshot_until_success(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        staged, bundle = root/"new.tmp", root/"presentation_bundle.zip"
+        bundle.write_bytes(b"progress")
+        staged.write_bytes(b"complete")
+        replace = Path.replace
+        failures = 2
+
+        def locked(path, target):
+            nonlocal failures
+            self.assertEqual(target.read_bytes(), b"progress")
+            if failures:
+                failures -= 1
+                raise PermissionError("sharing violation")
+            return replace(path, target)
+
+        with patch.object(Path, "replace", locked), patch("exam.report.sleep") as pause:
+            publish_bundle(staged, bundle)
+        self.assertEqual(pause.call_count, 2)
+        self.assertEqual(bundle.read_bytes(), b"complete")
+        self.assertFalse(staged.exists())
+
+    def test_permanent_lock_leaves_bundle_intact_and_reports_recovery_command(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        staged, bundle = root/"new.tmp", root/"presentation_bundle.zip"
+        bundle.write_bytes(b"progress")
+        staged.write_bytes(b"complete")
+        with patch.object(Path, "replace", side_effect=PermissionError), patch("exam.report.sleep"):
+            with self.assertRaisesRegex(PermissionError, "pipeline.py export"):
+                publish_bundle(staged, bundle)
+        self.assertEqual(bundle.read_bytes(), b"progress")
 
 
 class SupervisionTests(unittest.TestCase):

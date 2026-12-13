@@ -92,6 +92,15 @@ class Ate:
     propensity_clip: float
     group_by: str = ""
     groups: dict[str, str] = field(default_factory=dict)
+    standardize_target: bool = False
+
+    def specifications(self, question):
+        """Each comparison reuses the same tasks as its component ATEs."""
+        if question.estimand == "ate_difference":
+            return [(group, question.method) for group in question.groups]
+        if question.estimand == "ate_sensitivity":
+            return [("All", method) for method in self.methods]
+        return [(question.population, question.method)]
 
 
 @dataclass
@@ -175,6 +184,7 @@ class Question:
     benchmark: str = ""
     selection: int = 5
     power: int = 2
+    groups: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -301,7 +311,7 @@ def validate(c):
         subset([s.outcome] if stage == "policy" else s.outcomes, c.outcomes, f"{stage} outcomes")
         subset(getattr(s, "extra_categorical", []), set(used) & set(c.features.numeric), f"{stage}.extra_categorical", True)
     if a := c.ate:
-        subset(a.methods, ["ridge", "lasso", "forest"], "ATE methods")
+        subset(a.methods, ["ridge", "ols", "lasso", "elastic_net", "mlp", "mean", "forest"], "ATE methods")
         require(0 < a.propensity_clip < 0.5 and min(a.ridge_alpha, a.lasso_alpha) > 0, "Invalid ATE settings")
         require(bool(a.groups) == bool(a.group_by) and "All" not in a.groups and len(set(a.groups.values())) == len(a.groups)
                 and (not a.groups or a.group_by in controls), "Invalid or overlapping ATE groups")
@@ -348,7 +358,8 @@ def validate_assignment(c):
     require(c.questions and any(q.required for q in c.questions.values()), "Select at least one required question")
     require({q.stage for q in c.questions.values()} == set(c.stages),
             "stages must match the stages selected by questions")
-    supported = {"simulation": ["simulation_effect"], "prediction": ["test_performance"], "ate": ["pooled_binary_ate"],
+    supported = {"simulation": ["simulation_effect"], "prediction": ["test_performance"],
+                 "ate": ["pooled_binary_ate", "ate_difference", "ate_sensitivity"],
                  "cate": ["pooled_binary_ate", "pooled_binary_gate", "iate_distribution"], "policy": ["paired_policy_gain"]}
     for key, q in c.questions.items():
         require(re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", key) and not ntpath.isreserved(key) and q.text.strip(),
@@ -362,9 +373,16 @@ def validate_assignment(c):
         if q.stage == "prediction":
             require(any(q.outcome == t and q.method in models for _, t, models in c.prediction.tasks()),
                     f"{key}: prediction outcome/model not configured")
+        require(not q.groups or q.estimand == "ate_difference", f"{key}: groups only apply to an ATE difference")
         if q.stage == "ate":
             require(q.outcome in c.ate.outcomes and q.method in c.ate.methods and q.population in ["All", *c.ate.groups],
                     f"{key}: invalid IRM outcome, method or population")
+            if q.estimand == "ate_difference":
+                subset(q.groups, c.ate.groups, f"{key} contrast groups")
+                require(len(q.groups) == 2 and q.population == "All", f"{key}: select two disjoint groups")
+            if q.estimand == "ate_sensitivity":
+                require(q.population == "All" and len(c.ate.methods) >= 2,
+                        f"{key}: compare at least two methods for the full population")
         if q.stage == "cate":
             require(q.outcome in c.cate.outcomes, f"{key}: unknown forest outcome")
             require((q.feature in c.cate.groups and bool(q.level)) if q.estimand == "pooled_binary_gate"
@@ -387,6 +405,9 @@ def load_config(path=DEFAULT):
 
 def parse_config(raw, base):
     raw = dict(raw)
+    if "assessment" in raw and not raw.get("stages") and not raw.get("questions"):
+        raise ValueError("No assignment configured. Fill configs/exam.toml from the current assignment "
+                         "and set the session end time before launching.")
     for key, cls in (("data", Data), ("features", Features), ("treatment", Treatment), ("prediction", Prediction),
                      ("ate", Ate), ("cate", Cate), ("policy", Policy), ("smoke", Mode), ("full", Mode),
                      ("assessment", Assessment)):

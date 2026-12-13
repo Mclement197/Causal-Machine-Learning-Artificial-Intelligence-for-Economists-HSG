@@ -4,10 +4,12 @@ from dataclasses import asdict
 import math
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from time import sleep
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from .checkpoints import now
+from . import ate_report
 from .config import require
 from .files import file_hash, fingerprint, read_json, write_json, write_text
 
@@ -55,17 +57,7 @@ def evidence(q, c, paths):
         tables["metrics"] = csv("metrics.csv")
         tables["validation"] = pd.DataFrame(read_json(src/"validation.json"))
     elif q.stage == "ate":
-        row = one([read_json(src/"estimate.json")], outcome=q.outcome, group=q.population, method=q.method)
-        value, lo, hi = (row[k] for k in ("estimate", "lo", "hi"))
-        metric = f"ATE: {row['comparison']}"
-        population, n = f"{q.population}, untrimmed cohort", row["n"]
-        method = f"DoubleML IRM; {row['outcome_learner']} outcome / {row['propensity_learner']} propensity"
-        splits = dict(folds=c.full.folds, treated=row["treated"], control=row["control"])
-        overlap = csv("overlap.csv", paths["propensity"])
-        checks = dict(propensity_clip=c.ate.propensity_clip, outside_clip=int(overlap.outside_clip.sum()),
-                      standard_error=row["se"], p_value=row["p_value"])
-        limitation = "Pointwise 95% CI; causal interpretation needs overlap and no unmeasured confounding."
-        tables.update(estimate=pd.DataFrame([row]), overlap=overlap)
+        return ate_report.evidence(q, c, paths)
     elif q.stage == "cate":
         r = read_json(paths["core"]/"core.json")
         audit = r["audit"]
@@ -130,7 +122,8 @@ def render_question(store, c, key):
     state = m["questions"][key]
     paths = {name: store.verify(task) for name, task in state["sources"].items()}
     receipts = {task: m["tasks"][task]["signature"] for task in state["sources"].values()}
-    version = fingerprint([file_hash(__file__), file_hash(export.__file__), asdict(q), receipts])
+    version = fingerprint([file_hash(__file__), file_hash(export.__file__), file_hash(ate_report.__file__),
+                           asdict(q), receipts])
     old = state.get("export", {})
     if old.get("version") == version and valid_export(root, old):
         return
@@ -144,7 +137,9 @@ def render_question(store, c, key):
         df.to_csv(dest/f"{name}.csv", index=False)
     scale = result["display_multiplier"]
     title = f"{key} · {q.outcome or 'simulation'} · {m['kind']}"
-    if result["lo"] is not None:
+    if q.stage == "ate":
+        export.ate_figure(result, tables, dest)
+    elif result["lo"] is not None:
         if q.estimand == "pooled_binary_gate":
             rows = tables["groups"].loc[lambda d: d.feature == q.feature].copy()
             labels = rows.label
@@ -197,7 +192,27 @@ def milestone_files(key):
         return ["estimates.csv", "gates.csv"]
     if key.startswith("ate/propensity/"):
         return ["overlap.csv"]
+    if key.startswith("ate/effect/"):
+        return ["estimate.json"]
     return []
+
+
+def publish_bundle(staged, destination):
+    """A Windows reader can briefly block replacement of the progress ZIP."""
+    for delay in (0, .05, .1, .2, .4, .8, 1, 1):
+        if delay:
+            sleep(delay)
+        try:
+            staged.replace(destination)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (None, 5, 32, 33):
+                raise
+            if not delay:
+                print(f"Retrying locked bundle: {destination}", flush=True)
+    # Preserve the previous snapshot. Never truncate it or claim a new receipt.
+    raise PermissionError(f'Cannot replace {destination}. Close any open ZIP and run '
+                          f'uv run pipeline.py export --run-dir "{destination.parent}" --partial')
 
 
 def report(root, m, *, bundle=False):
@@ -233,7 +248,9 @@ def report(root, m, *, bundle=False):
                   f"**{'Required' if q['required'] else 'Optional'} · {s['status']}** · `{q['estimand']}`"]
         selected = {k: q[k] for k in ("method", "feature", "level", "rule", "benchmark") if q[k]}
         if q["stage"] == "ate":
-            selected["population"] = q["population"]
+            selected["population"] = " minus ".join(q["groups"]) if q.get("groups") else q["population"]
+            if q["estimand"] == "ate_sensitivity":
+                selected["methods"] = ", ".join(cfg["ate"]["methods"])
         if selected:
             lines.append("Selected specification: "+display(selected)+".")
         if q["outcome"]:
@@ -259,13 +276,19 @@ def report(root, m, *, bundle=False):
                 r["question"] == key and r["selector"] == q and
                 r["receipts"] == {t: m["tasks"][t]["signature"] for t in s["sources"].values()},
                 f"{key}: report source mismatch")
-        amount = f"{display(r['estimate'])} {r['units']}"
+        scale = r["display_multiplier"] if q["stage"] == "ate" else 1
+        amount = f"{display(scale*r['estimate'])} {r['display_units'] if scale == 100 else r['units']}"
         if r["lo"] is not None:
-            amount += f" (95% CI {display(r['lo'])} to {display(r['hi'])})"
+            amount += f" (95% CI {display(scale*r['lo'])} to {display(scale*r['hi'])})"
+        diagnostics = r["diagnostics"].copy()
+        if diagnostics.get("p_value") is not None and diagnostics["p_value"] < .0001:
+            diagnostics["p_value"] = "<0.0001"
         lines += ["", f"**{r['metric']}: {amount}.**", "", f"Method: {r['method']}.",
                   f"Population: {r['population']} (n={r['n']:,}); {display(r['splits'])}.",
-                  f"Diagnostics: {display(r['diagnostics'])}.", r["limitation"], "",
-                  " · ".join(f"[{f}]({directory}/{f})" for f in sorted(entry["files"]))]
+                  f"Diagnostics: {display(diagnostics)}.", r["limitation"], ""]
+        if q["stage"] == "ate":
+            lines += ate_report.details(r, root/directory, cfg)
+        lines += [" · ".join(f"[{f}]({directory}/{f})" for f in sorted(entry["files"]))]
         files += [directory+"/"+f for f in entry["files"]]
     partials = []
     for key, task in m["tasks"].items():
@@ -299,13 +322,13 @@ def report(root, m, *, bundle=False):
                          for key, task in m["tasks"].items()}
         meta["bundle_created_utc"] = now()
         write_json(root/"source.json", meta)
-        with NamedTemporaryFile(dir=root, suffix=".zip", delete=False) as tmp:
+        with NamedTemporaryFile(dir=root, suffix=".tmp", delete=False) as tmp:
             path = Path(tmp.name)
         try:
             with ZipFile(path, "w", compression=ZIP_DEFLATED) as archive:
                 for name in ["RESULTS.md", "source.json", *files]:
                     archive.write(root/name, name)
-            path.replace(root/"presentation_bundle.zip")
+            publish_bundle(path, root/"presentation_bundle.zip")
             published = now()
             m["bundle"] = dict(published_utc=published, attempt=m["attempt"], status=m["status"],
                                required_complete=m["required_complete"])

@@ -5,15 +5,23 @@ from .config import require
 from .files import write_json
 
 
-def source_keys(q):
+def propensity_spec(c, method):
+    # All non-forest specifications use exactly the same L2 logistic learner.
+    return "ridge" if method != "forest" and "ridge" in c.ate.methods else method
+
+
+def source_keys(q, c):
     """Planning is fit-free: a finaliser can recover a commit made just before interruption."""
     if q.stage == "simulation":
         parts = dict(result=[q.selection, q.power, q.method])
     elif q.stage == "prediction":
         parts = dict(result=[q.outcome, q.method])
     elif q.stage == "ate":
-        parts = dict(propensity=["propensity", q.population, q.method],
-                     result=["effect", q.population, q.method, q.outcome])
+        parts = {}
+        for i, (group, method) in enumerate(c.ate.specifications(q)):
+            suffix = str(i) if i else ""
+            parts["propensity"+suffix] = ["propensity", group, propensity_spec(c, method)]
+            parts["result"+suffix] = ["effect", group, method, q.outcome]
     elif q.stage == "cate":
         parts = dict(core=["core"], result=["post" if q.estimand == "iate_distribution" else "core"])
     else:
@@ -29,7 +37,7 @@ class Analysis:
 
     def question(self, q):
         c, frame, audit, store = self.c, self.frame, self.audit, self.store
-        sources = source_keys(q)
+        sources = source_keys(q, c)
 
         def task(role, build, deps=()):
             return store.task(sources[role], build, deps)
@@ -42,11 +50,19 @@ class Analysis:
             task("result", lambda out: run(
                 c, c.full, frame, out, audit, only=(q.outcome, q.method), run_id=store.m["run_id"]))
         elif q.stage == "ate":
-            from .ate import fit_outcome, populations, propensity
-            part = next(part for label, part in populations(frame, c) if label == q.population)
-            cache = task("propensity", lambda out: propensity(c, c.full, q.population, part, q.method, out))
-            task("result", lambda out: fit_outcome(
-                c, c.full, q.population, part, q.method, q.outcome, cache, out), [sources["propensity"]])
+            failures = []
+            for i, (group, method) in enumerate(c.ate.specifications(q)):
+                try:
+                    self.effect(sources, str(i) if i else "", group, method, q.outcome)
+                except TimeoutError:
+                    raise
+                except Exception as exc:
+                    # A failed component must not suppress independent fits or
+                    # turn a partial set of learners into a complete comparison.
+                    exc.add_note(f"{group}, {method}, {q.outcome}")
+                    failures.append(exc)
+            if failures:
+                raise ExceptionGroup("Incomplete ATE components: " + ", ".join(map(str, failures)), failures)
         elif q.stage == "cate":
             from exercises.lecture04.solve import fit_core, postprocess
             def fit(out):
@@ -66,6 +82,15 @@ class Analysis:
         else:
             self.policy(q, sources)
         return sources
+
+    def effect(self, sources, suffix, group, method, target):
+        from .ate import fit_outcome, populations, propensity
+        c, store = self.c, self.store
+        part = next(part for label, part in populations(self.frame, c) if label == group)
+        key = sources["propensity"+suffix]
+        cache = store.task(key, lambda out: propensity(c, c.full, group, part, propensity_spec(c, method), out))
+        store.task(sources["result"+suffix], lambda out: fit_outcome(
+            c, c.full, group, part, method, target, cache, out), [key])
 
     def policy(self, q, sources):
         from exercises.lecture05.solve import compute_results, fit_scores, load_scores
