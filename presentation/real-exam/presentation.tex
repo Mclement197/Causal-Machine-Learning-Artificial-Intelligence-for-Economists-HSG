@@ -50,10 +50,11 @@
   \input{slide-style.tex}
   \newcommand{\ExamEvidence}{%
     \Panel[6]{30}{114}{580}{327}{Wash}
-    \Word[Forest]{53}{139}{11}{\Caps{VERIFIED EVIDENCE · \ExamQuestion}}
     \ifx\ExamFigure\empty
+      \Word[Forest]{53}{139}{11}{\Caps{PENDING EVIDENCE · \ExamQuestion}}
       \Txt[Muted]{53}{252}{525}{18}{23}{Awaiting results from the selected run.}
     \else
+      \Word[Forest]{53}{139}{11}{\Caps{VERIFIED EVIDENCE · \ExamQuestion}}
       \FitImage{48}{166}{542}{254}{\ExamFigure}
     \fi
     \Panel[6]{630}{114}{300}{327}{Deep}

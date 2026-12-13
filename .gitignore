@@ -13,3 +13,8 @@ Thumbs.db
 
 # Local estimation runs (including models, split IDs and exports)
 /runs/
+
+# Local assignment files and run-specific presentation text
+/exam/inputs/*
+!/exam/inputs/.gitkeep
+/presentation/real-exam/slides/????????T??????Z-*-????????/

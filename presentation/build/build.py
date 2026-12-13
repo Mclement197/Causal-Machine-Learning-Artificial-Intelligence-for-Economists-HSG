@@ -3,11 +3,27 @@
 from pathlib import Path
 import importlib.util
 import hashlib
+import os
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def publish_pdf(source, destination):
+    # On Windows a rename preserves the private ACL of TemporaryDirectory.
+    # Stage next to the public file so it inherits the deck directory's access.
+    if os.name != "nt":
+        source.replace(destination)
+        return
+    with NamedTemporaryFile(dir=destination.parent, delete=False) as staged:
+        path = Path(staged.name)
+    try:
+        shutil.copyfile(source, path)
+        path.replace(destination)
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def compile_pdf(engine, options, root, work, jobname, source):
@@ -70,12 +86,12 @@ def main(check_only=False, root=ROOT, final=False):
         previous = work/"previous.pdf"
         if audience.is_file():
             shutil.copyfile(audience, previous)
-        slides.replace(audience)
+        publish_pdf(slides, audience)
         try:
-            notes.replace(build/"speaker-notes.pdf")
+            publish_pdf(notes, build/"speaker-notes.pdf")
         except OSError:
             if previous.is_file():
-                previous.replace(audience)
+                publish_pdf(previous, audience)
             else:
                 audience.unlink()
             raise

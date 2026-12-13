@@ -5,17 +5,20 @@ import json
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
 from sklearn.base import clone
+from sklearn.compose import TransformedTargetRegressor
+from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
-from sklearn.linear_model import Lasso, LogisticRegression, Ridge
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, LogisticRegression, Ridge
 from sklearn.model_selection import StratifiedKFold
+from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from .config import require
 from .data import actions, code_values, group_counts, outcome, preprocessor
 from .files import write_json
+from .ate_report import difference
 
 
 def populations(frame, c):
@@ -31,9 +34,22 @@ def learners(c, mode, method, cols):
         params = dict(n_estimators=mode.trees, min_samples_leaf=10, max_features=.7, random_state=c.seed, n_jobs=c.jobs)
         return (make_pipeline(clone(transform), RandomForestRegressor(**params)),
                 make_pipeline(transform, RandomForestClassifier(**params)), "random forest", "random forest")
-    g = Ridge(alpha=c.ate.ridge_alpha) if method == "ridge" else Lasso(alpha=c.ate.lasso_alpha, max_iter=30000)
+    regressors = {
+        "ridge": (Ridge(alpha=c.ate.ridge_alpha), "Ridge"),
+        "ols": (LinearRegression(tol=1e-8), "OLS"),
+        "lasso": (Lasso(alpha=c.ate.lasso_alpha, max_iter=30000), "LASSO"),
+        "elastic_net": (ElasticNet(alpha=c.ate.lasso_alpha, l1_ratio=.5, max_iter=30000), "Elastic net"),
+        "mlp": (MLPRegressor(hidden_layer_sizes=(32,), early_stopping=True, max_iter=200,
+                             random_state=c.seed), "Neural network"),
+        "mean": (DummyRegressor(strategy="mean"), "Arm mean"),
+    }
+    g, label = regressors[method]
+    if c.ate.standardize_target:
+        # Inverse transform before scoring, so penalties are comparable across
+        # outcomes while the causal score remains in the original units.
+        g = TransformedTargetRegressor(regressor=g, transformer=StandardScaler())
     return (make_pipeline(clone(transform), StandardScaler(), g),
-            make_pipeline(transform, StandardScaler(), LogisticRegression(max_iter=2000)), method, "L2 logistic")
+            make_pipeline(transform, StandardScaler(), LogisticRegression(max_iter=2000)), label, "L2 logistic")
 
 
 def estimate(y, d, folds, g, m, raw, clip):
@@ -78,12 +94,19 @@ def propensity(c, mode, label, part, method, out):
     splits["validation_fold"] = fold_ids
     splits.to_csv(out/"splits.csv", index=False)
     np.save(out/"propensity.npy", ps, allow_pickle=False)
+    bins = np.linspace(0., 1., 41)
+    distribution = pd.DataFrame({"left": bins[:-1], "right": bins[1:]})
     for arm in (0, 1):
         values = ps[d == arm]
+        distribution["treated" if arm else "control"] = np.histogram(values, bins)[0] / len(values)
+        p = np.clip(values, c.ate.propensity_clip, 1-c.ate.propensity_clip)
+        weights = 1 / (p if arm else 1-p)
         overlap.append(dict(group=label, method=method, treated=arm, n=len(values), minimum=values.min(),
                             p01=np.quantile(values,.01), median=np.median(values), p99=np.quantile(values,.99),
-                            maximum=values.max(), outside_clip=int(((values < c.ate.propensity_clip) |
+                            maximum=values.max(), effective_n=weights.sum()**2 / (weights @ weights),
+                            outside_clip=int(((values < c.ate.propensity_clip) |
                                                                    (values > 1-c.ate.propensity_clip)).sum())))
+    distribution.to_csv(out/"distribution.csv", index=False)
     pd.DataFrame(overlap).to_csv(out/"overlap.csv", index=False)
     write_json(out/"features.json", mappings)
 
@@ -110,10 +133,14 @@ def fit_outcome(c, mode, label, part, method, target, cache, out):
                                  features=g.steps[0][1].get_feature_names_out().tolist()))
         raw[f"ml_g{arm}"] = preds
     require(all(v.shape == d.shape and np.isfinite(v).all() for v in raw.values()), "Invalid out-of-fold predictions")
+    factual = np.where(d, raw["ml_g1"], raw["ml_g0"])
+    brier = np.mean((d-raw["ml_m"])**2)
     inference = estimate(y, d, folds, g, m, raw, c.ate.propensity_clip)
     row = dict(estimand="ATE", comparison=c.treatment.comparison, outcome=target, units=c.outcomes[target].units,
                group=label, population="analysis cohort (untrimmed)", method=method, outcome_learner=g_name,
-               propensity_learner=m_name, n=len(d), treated=int(d.sum()), control=int(len(d)-d.sum()), **inference)
+               propensity_learner=m_name, n=len(d), treated=int(d.sum()), control=int(len(d)-d.sum()),
+               outcome_rmse=np.sqrt(np.mean((y-factual)**2)), propensity_brier=brier,
+               **inference)
     write_json(out/"estimate.json", row)
     write_json(out/"features.json", mappings)
     return row
@@ -140,11 +167,7 @@ def run(c, mode, frame, out, audit):
     estimates = pd.DataFrame(rows)
     for (target, method), group in estimates.groupby(["outcome", "method"]):
         for left, right in combinations(group[group.group != "All"].itertuples(), 2):
-            delta = right.estimate - left.estimate
-            se = np.hypot(left.se, right.se)
-            differences.append(dict(outcome=target, method=method, contrast=f"{right.group} minus {left.group}",
-                                    estimate=delta, se=se, lo=delta-norm.ppf(.975)*se, hi=delta+norm.ppf(.975)*se,
-                                    p_value=2*norm.sf(abs(delta/se)) if se > 0 else None))
+            differences.append(dict(outcome=target, method=method, **difference(right, left)))
     estimates.to_csv(out / "estimates.csv", index=False)
     if differences:
         pd.DataFrame(differences).to_csv(out / "subgroup-differences.csv", index=False)

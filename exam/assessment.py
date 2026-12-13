@@ -203,7 +203,7 @@ def recover_reports(store, c, *, refresh):
         state = store.m["questions"][key]
         if not refresh and state["status"] == "complete" and valid_export(store.root, state.get("export")):
             continue
-        sources = source_keys(q)
+        sources = source_keys(q, c)
         if not all(store.m["tasks"].get(k, {}).get("status") == "complete" for k in sources.values()):
             if state["status"] == "complete":
                 state.update(status="failed", error="Missing or rejected checkpoint")
@@ -268,6 +268,16 @@ def run_assessment(config=EXAM, *, resume=False, deck=DECK):
             return execute(root, m, config, c, deck, resume)
 
 
+def record_handoff(root, m, final):
+    snapshot = m.get("bundle", {})
+    handoff = snapshot.get("published_utc") if snapshot.get("attempt") == m["attempt"] else None
+    deadline = m["timing"]["results_deadline"]
+    m.update(handoff_utc=handoff, finalisation=final)
+    m["handoff_on_time"] = (handoff is not None and handoff <= deadline) if deadline else None
+    write_json(root/"manifest.json", m)
+    return handoff
+
+
 def execute(root, m, config, c, deck, resume):
     lock = threading.Lock()
     with (root/"run.log").open("a", encoding="utf-8", buffering=1) as stream:
@@ -330,11 +340,7 @@ def execute(root, m, config, c, deck, resume):
             log(traceback.format_exc())
             final = "failed"
         m = read_json(root/"manifest.json")
-        snapshot = m.get("bundle", {})
-        handoff = snapshot.get("published_utc") if snapshot.get("attempt") == m["attempt"] else None
-        m.update(handoff_utc=handoff, finalisation=final)
-        m["handoff_on_time"] = (handoff is not None and handoff <= deadline) if deadline else None
-        write_json(root/"manifest.json", m)
+        handoff = record_handoff(root, m, final)
         log(f"Finalisation: {final}; handoff: {m['handoff_utc']}; on time: {m['handoff_on_time']}. "
             f"Report: {root/'RESULTS.md'}")
         if handoff:
@@ -351,6 +357,16 @@ def export_assessment(root, *, partial=False, deck=DECK):
         require(partial or complete, "Export requires a completed run; use --partial for saved tasks")
         m = finalise(root, deck, refresh=True)
         require(partial or m["status"] == "complete", "Corrupt/incomplete results; see RESULTS.md")
+        # A failed supervisor may have left an earlier, still-running snapshot.
+        # Keep the original handoff for the audit and never reset the deadline.
+        if m["status"] == "complete" and m.get("finalisation") != "finished":
+            require(m["bundle"]["attempt"] == m["attempt"] and m["bundle"]["status"] == "complete",
+                    "No final bundle for this attempt")
+            m["before_recovery"] = {k: m.get(k) for k in ("finalisation", "handoff_utc", "handoff_on_time")}
+            handoff = record_handoff(root, m, "finished")
+            with (root/"run.log").open("a", encoding="utf-8") as stream:
+                print(f"{handoff} Finalisation recovered by fit-free export. Bundle: "
+                      f"{root/'presentation_bundle.zip'}", file=stream)
         return root/"exports"
 
 

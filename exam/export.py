@@ -43,6 +43,45 @@ def intervals(rows, labels, title, units, out, name, zero=True):
     save(fig, out, name)
 
 
+@matplotlib.rc_context({"font.size": 12, "pdf.fonttype": 42, "axes.labelcolor": "#203934",
+                        "text.color": "#203934", "axes.titleweight": "bold", "axes.titlesize": 13})
+def ate_figure(result, tables, out):
+    """Use the wide evidence panel for overlap or comparative intervals."""
+    from matplotlib import pyplot as plt
+    fig, ax = plt.subplots(figsize=(8.6, 4.0))
+    title = f"{result['kind'].capitalize()} · "
+    if "distribution" in tables:
+        df = tables["distribution"]
+        edges = np.r_[df.left, df.right.iloc[-1]]
+        for arm, label, color in [("control", "Control", "#935420"), ("treated", "Treated", "#146451")]:
+            ax.stairs(100*df[arm], edges, color=color, fill=True, alpha=.14)
+            ax.stairs(100*df[arm], edges, color=color, label=label, linewidth=2.4)
+        ax.set(xlim=(0, 1), xlabel="Out-of-fold participation probability before clipping",
+               ylabel="Share within arm (%)", title=title+"Overlap of estimated participation probabilities")
+        ax.legend(frameon=False)
+    else:
+        df = tables["estimate"]
+        scale = result["display_multiplier"]
+        if "contrast" in tables:
+            labels = [*df.group, result["population"]]
+            df = pd.concat([df, tables["contrast"]], ignore_index=True)
+        else:
+            labels = [f"{r.outcome_learner} / logit" if r.propensity_learner == "L2 logistic"
+                      else "Forest / forest" for r in df.itertuples()]
+        at = np.arange(len(df))
+        if df.lo.min() <= 0 <= df.hi.max() or "contrast" in tables:
+            ax.axvline(0, color="#869d97", linewidth=1)
+        ax.hlines(at, scale*df.lo, scale*df.hi, color="#23786d", linewidth=2.5)
+        ax.scatter(scale*df.estimate, at, color="#103e34", zorder=3, s=55)
+        ax.set_yticks(at, labels=labels)
+        ax.set_ylim(len(at)-.5, -.5)
+        ax.set(xlabel=result["display_units"]+" (pointwise 95% CI)",
+               title=title+result["selector"]["outcome"].capitalize()+" effects")
+        ax.grid(axis="x", alpha=.18)
+    ax.spines[["top", "right"]].set_visible(False)
+    save(fig, out, "evidence")
+
+
 def prediction_tables(src, out, mode):
     from matplotlib import pyplot as plt
     metrics = pd.read_csv(src/"metrics.csv")
