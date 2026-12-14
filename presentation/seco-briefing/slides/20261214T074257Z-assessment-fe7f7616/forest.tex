@@ -1,0 +1,27 @@
+% !TeX root = ../../presentation.tex
+\Slide{The forest agrees on the direction of all four employment effects}{WHO BENEFITS?}
+  {The five-treatment Modified Causal Forest (MCF) uses 120 trees and the same 1\% common support screen as AIPW.}
+  {Group D labour market data · Q4 19X9 employment versus no programme · Differences in pp with pointwise 95\% confidence intervals}{
+  \Word[Forest]{30}{111}{15}{\bfseries AIPW averages 46,720 training cases.}
+  \Word[Amber]{417}{111}{15}{\bfseries MCF learns from this pool and averages 11,776 test profiles.}
+  \input{derived/effect-methods.tex}
+  \Takeaway{Size of the loss}{Both methods suggest E2 reduces employment, by 14.46 points with AIPW and 9.02 with MCF.}
+}
+\Cue{Forest check}{Compare the signs and the sizes}
+  {We used a Modified Causal Forest to check the main employment findings. Each pair shows two estimates against no programme. They agree closely on T1, at about 17 percentage points. For E2, both point towards a loss, but the forest suggests a smaller one.}
+\QA{Is this independent confirmation?}{The methods share training data and causal assumptions. They also average over different profiles, so we cannot attribute every difference to the estimator.}
+\Detail{Of 46,720 cases, 11,680 support local centring and 35,040 remain for forest construction and leaf estimation. Separate observations determine splits and estimate leaf outcomes. The forest sees only baseline characteristics for supported test profiles.}
+\Source{Q04 effects.csv, employment9, common population. MCF ate.csv and RESULTS.md, forest design.}
+
+\Slide{Both methods find larger E1 gains among older jobseekers}{WHO BENEFITS?}
+  {Work experience versus no programme in Q4 19X9. The age gap is the effect for ages 40–50 minus the effect for ages 30–39.}
+  {Group D labour market data · 46,720 AIPW training cases and 11,776 MCF test profiles on common support · Pointwise 95\% confidence intervals}{
+  \Word[Forest]{30}{111}{15}{\bfseries Both methods detect the same seven group differences after Holm correction. MCF detects ten in total.}
+  \input{derived/effect-age.tex}
+  \Takeaway{Age gap}{Both estimates show a substantial age gap. For younger jobseekers, even the sign depends on the method.}
+}
+\Cue{Work experience}{The age gap is clearer than the effect for younger people}
+  {The bottom pair puts the age gap at nearly 26 points with AIPW and 18 with the forest. Both methods suggest sizeable gains for older people. For younger people the estimates fall on opposite sides of zero. How can we use these differences to improve actual referrals?}
+\QA{How can both tests detect a gap?}{The estimated gain for older people far exceeds either estimate for younger people. The direct forest contrast uses differences in forest weights to account for shared training data. These are programme effects within age groups.}
+\Detail{The three additional forest findings concern qualifications for T2 and unemployment history for E1 and E2. Each is about one point. The forest serves as a check and plays no role in policy selection.}
+\Source{Q05 and MCF gates.csv and differences.csv, E1 age rows and the two sets of adjusted p-values.}

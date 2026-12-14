@@ -1,0 +1,113 @@
+% !TeX root = ../../presentation.tex
+\Part{III. Average programme effects}
+\Slide{Average programme effects}{Transition}{}{}{}
+\Cue{Transition}{Average programme effects}{We can now compare each programme with non-participation.}
+\Source{}
+\Slide{What changes when a jobseeker participates?}{AVERAGE PROGRAMME EFFECTS}
+  {We chose Q4 19X9 employment as the main measure of labour market integration because it gives the longest follow-up.}
+  {Group D labour market data · 46,720 training cases on common support · Pointwise 95\% confidence intervals}{
+  \Word[Forest]{30}{115}{19}{\bfseries Average treatment effect}
+  \Word{30}{159}{20}{\(\displaystyle \mathrm{ATE}(d,0)=\mathrm{E}\big[Y(d)-Y(0)\mid X\in S\big]\)}
+  \Txt{30}{206}{404}{16}{21}{Compare programme \(d\) with no programme for the same population. \(S\) includes profiles with support for all five options.}
+  \HRule{30}{289}{402}
+  \Word[Forest]{30}{308}{16}{\bfseries Employment}
+  \Txt{30}{334}{410}{15}{20}{Status 1 means employed. We count people with status 2 or 3 as non-employed.}
+  \Word[Forest]{30}{389}{16}{\bfseries Monthly earnings}
+  \Txt{30}{413}{410}{15}{20}{We average all recorded amounts, including zeros.}
+  \draw[Edge,line width=.8bp] (457,114)--(457,441);
+  \input{derived/effect-timing.tex}
+  \Takeaway{Timing}{The early losses could reflect time spent in training. The data cannot establish the cause.}
+}
+\Cue{Average effects}{The answer depends on when we look}
+  {With the assumptions in place, consider vocational retraining. Compared with no programme, employment is almost 50 percentage points lower in Q4 19X6, then 11 points higher in Q4 19X9. Training could temporarily limit job search, a form of lock-in. We therefore show several dates and assess earnings separately.}
+\QA{Can we isolate the effect of programme length?}{No. T2 versus T1 and E2 versus E1 compare whole programmes whose content and duration differ. The three observations are snapshots. They cannot tell us whether the later gains offset earlier losses.}
+\Source{Q04 effects.csv, common population, T2 versus None, employment3, employment6 and employment9. ALMP codebook, quarterly outcomes.}
+
+\Slide{We combine outcome predictions with referral probabilities}{AVERAGE PROGRAMME EFFECTS}
+  {Augmented inverse probability weighting (AIPW) gives each jobseeker a score for each of the five options.}
+  {Group D labour market data · Three-fold cross-fitting in development · Effects use the 46,720 supported training cases}{
+  \Panel{30}{115}{900}{112}{Pale}
+  \node[type node,text=Deep,font=\Type{24}{28}] at (480,169)
+    {\(\displaystyle \Gamma_i(d)=\widehat{\mu}_d(X_i)
+        +\frac{\mathbf{1}\{D_i=d\}\,\big[Y_i-\widehat{\mu}_d(X_i)\big]}{\widehat{p}_d(X_i)}\)};
+  \Word[Forest]{30}{249}{17}{\bfseries 1\quad Predict}
+  \Txt{212}{248}{714}{16}{21}{Histogram gradient boosting fits five outcome models \(\widehat{\mu}_d\) and one model for all five referral probabilities \(\widehat{p}_d\). All use the same 33 controls, including sex.}
+  \HRule{30}{301}{900}
+  \Word[Forest]{30}{317}{17}{\bfseries 2\quad Correct}
+  \Txt{212}{316}{714}{16}{21}{For people who took option \(d\), add their prediction error divided by the probability of that option. For everyone else, keep the prediction.}
+  \HRule{30}{369}{900}
+  \Word[Forest]{30}{386}{17}{\bfseries 3\quad Compare}
+  \Txt{212}{385}{714}{16}{21}{Subtract the two scores for each person, then average these differences across the supported development and validation cases.}
+  \Takeaway{Cross-fitting}{Each person’s predictions come from models trained on other people, reducing overfitting.}
+}
+\Cue{Estimation}{Correct the predictions using observed outcomes}
+  {Start with the predicted outcome. The fraction corrects it using the errors we can observe. We rotate three folds among 51,200 development cases and use development models to predict the 12,800 validation cases. Pooling these scores lets us compare two options for the same profiles without fitting to anyone’s own outcome.}
+\QA{Why use both models?}{Under the causal assumptions, the estimator can remain consistent if either the outcome or the participation model is correct. Neither model repairs hidden confounding or missing support.}
+\Detail{For Q4 19X9 we fit one five-class referral model, five employment classifiers and five earnings regressions per split. Boosting uses 80 iterations, up to 15 leaves, at least 40 cases per leaf, learning rate 0.08 and L2 penalty 2. Early stopping is off. Outcome regression alone uses the same predictions without the residual correction.}
+\Source{Q02 partition.csv, Q04 effects.csv, exam/seco.py, exam/seco\_effects.py and configs/exam.toml.}
+
+\ifdefined\HSGNotes
+  \input{slides/model-notes.tex}
+\fi
+\Slide{Boosted trees drive the estimates and referral rules}{AVERAGE PROGRAMME EFFECTS}
+  {For Q4 19X9, each split for the effect estimates uses 11 models. A separate Modified Causal Forest (MCF) checks employment effects.}
+  {Group D · Q4 19X9 · Five options including no programme · scikit-learn 1.9.1 and mcf 0.11.0}{
+  \Word[Forest]{38}{111}{14}{\bfseries Task}
+  \Word[Forest]{213}{111}{14}{\bfseries Model}
+  \Word[Forest]{534}{111}{14}{\bfseries Specification}
+  \HRule{30}{136}{900}
+  \Panel{30}{137}{900}{128}{Wash}
+  \Word{38}{151}{15}{\bfseries Referral}
+  \Word{213}{151}{15}{Histogram gradient boosting}
+  \Word{534}{151}{15}{One classifier for all five options}
+  \Word{38}{193}{15}{\bfseries Employment}
+  \Word{213}{193}{15}{Histogram gradient boosting}
+  \Word{534}{193}{15}{Five binary classifiers, one per option}
+  \Word{38}{235}{15}{\bfseries Monthly earnings}
+  \Word{213}{235}{15}{Histogram gradient boosting}
+  \Word{534}{235}{15}{Five regressions, one per option}
+  \HRule{30}{265}{900}
+  \Word[Amber]{38}{280}{15}{\bfseries Effect check}
+  \Word{213}{280}{15}{Five-treatment Modified Causal Forest}
+  \Word{534}{280}{15}{120 trees, at least 60 cases per leaf}
+  \Word[Amber]{38}{322}{15}{\bfseries MCF centring}
+  \Word{213}{322}{15}{One random forest regressor}
+  \Word{534}{322}{15}{120 trees, at least five cases per leaf}
+  \Word[Amber]{38}{364}{15}{\bfseries MCF matching}
+  \Word{213}{364}{15}{Five random forest classifiers}
+  \Word{534}{364}{15}{120 trees each for matching similar profiles}
+  \HRule{30}{396}{900}
+  \Word[Forest]{38}{413}{15}{\bfseries Referral rules}
+  \Word{213}{413}{15}{Unrestricted rule and six policy trees}
+  \Word{534}{413}{15}{Three input sets, maximum depths 2 and 3}
+  \Takeaway{Boosting settings}{80 rounds, learning rate 0.08, up to 15 leaves, at least 40 cases per leaf and an L2 penalty of 2.}
+}
+\Cue{Model specifications}{Which models did we actually fit?}
+  {Read the first three rows together. We predict referrals once per split and fit separate employment and earnings models for each option. The two random forest rows help the causal forest compare similar jobseekers. The referral rules use the boosted employment predictions.}
+\QA{Did we fit Lasso or Ridge?}{No. The L2 penalty shrinks the values in boosted tree leaves. The forest package’s optional Ridge adjustment was switched off. The column labelled “Boosted only” shows outcome regression. It uses the same predictions as AIPW without the residual correction.}
+\Detail{The centring forest predicts employment from baseline information. Five classifiers predict employment by option for nearest-neighbour matching. Both types of random forest consider the square root of the feature count at each split. The causal forest uses separate samples for splits and estimation, with a minimum of 60 cases per leaf and five per option. Fit counts are on the preceding page.}
+\Source{exam/seco.py and seco\_mcf.py. Forest design.json and work/txtFileWithOutput.txt. mcf 0.11.0, mcf\_forest\_data.py and mcf\_estimation\_generic.py. Tree rules.csv.}
+
+\Slide{T1 has the largest estimated gain in final-quarter employment}{AVERAGE PROGRAMME EFFECTS}
+  {Q4 19X9 employment in percentage points. The chart shows AIPW. The last columns use boosted predictions alone and the MCF.}
+  {Group D · Pointwise 95\% intervals for AIPW · AIPW and boosted predictions use 46,720 supported training cases · MCF averages 11,776 supported test profiles}{
+  \input{derived/effect-employment.tex}
+  \Takeaway{Model comparison}{All three estimates favour T1 over T2 and E1 over E2. Each pair differs in content and duration.}
+}
+\Cue{Employment}{Read the direct comparisons separately}
+  {Read across the T1 row. The main estimate, the outcome regression and the forest all suggest an employment gain of about 17 points. The last two rows compare whole programmes. Our main estimate puts T2 almost six points below T1 and E2 almost 25 points below E1.}
+\QA{Does this establish a complete ranking?}{No. Our primary analysis tests two within-family contrasts directly. Separate intervals against no programme cannot test a difference between two programmes.}
+\Detail{The boosted estimate averages the predicted employment differences. AIPW adds a residual correction. The five-treatment forest uses a different set of profiles for averaging. Its own intervals appear on slide 47. All intervals treat support as fixed.}
+\Source{Q04 effects.csv, employment9, common, estimate and plugin. MCF ate.csv, the same six contrasts.}
+
+\Slide{T2 has higher recorded earnings but lower employment than T1}{AVERAGE PROGRAMME EFFECTS}
+  {Q4 19X9 monthly earnings in local currency, including zeros. We compare AIPW with boosted predictions alone and split AIPW by sex.}
+  {Group D · 46,720 supported cases, including 29,143 men and 17,577 women · Pointwise 95\% intervals for overall AIPW · Earnings check on all 64,000 training cases}{
+  \input{derived/effect-earnings.tex}
+  \Takeaway{Policy objective}{Earnings may be recorded differently across groups, so we use employment to guide referrals.}
+}
+\Cue{Earnings}{Check what the earnings measure captures}
+  {T2 adds about 411 a month relative to T1 despite lower employment. Look across E1. Its positive average combines a loss for men and a gain for women. The earnings records below raise a concern about comparability with non-participants, so we use employment to guide referrals.}
+\QA{Why keep these amounts?}{The data do not tell us which entries to change. Restricting the sample to employed people would also select on an outcome participation could change. The direct contrast uses unrounded scores, so subtracting the rounded values above can give a different answer.}
+\Detail{AIPW and outcome regression both cover earnings. The forest covered employment only. The two sex columns average the same AIPW contrasts within each group. See slide 49 for intervals and direct tests.}
+\Source{Q04 effects.csv, earnings9 and employment9. Q01 outcomes.csv. Derived sex\_effects.csv, earnings9.}

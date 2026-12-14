@@ -1,0 +1,47 @@
+% !TeX root = ../presentation.tex
+\clearpage
+\pdfbookmark[0]{Questions and evidence}{references}
+\color{Ink}
+{\small\bfseries\color{Forest}HSG \quad / \quad GROUP D\hfill SPEAKER REFERENCE}\par
+\vspace{12pt}
+{\LARGE\bfseries Questions and evidence}\par
+\vspace{9pt}
+{\small The main talk ends with the Swiss decision on slide 32. The tables below include the appendix and identify the files behind each finding.}\par
+\vspace{15pt}
+{\large\bfseries\color{Forest}The manager’s questions}\par
+\vspace{4pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+{\small\begin{tabularx}{\linewidth}{@{}L{65mm}L{34mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Decision} & \textbf{Slides} & \textbf{Evidence below}\\\midrule
+Do the programmes improve employment or earnings? & 1–16, 33–37, 47 & Q01–Q04, especially effects.csv\\
+Who benefits most? & 18–22, 38–40, 48–49 & Q05 and the forest supplement\\
+Whom should we refer, and what should Switzerland do? & 24–32, 41–46 & Q06–Q08 and the tree supplement\\\bottomrule
+\end{tabularx}}\par
+\vspace{15pt}
+{\large\bfseries\color{Forest}Assignment steps and aggregate files}\par
+\vspace{4pt}
+{\fontsize{9.7}{12.5}\selectfont
+\begin{tabularx}{\linewidth}{@{}L{44mm}L{34mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Step or check} & \textbf{Slides} & \textbf{Files in the corresponding export}\\\midrule
+Q01 · Outcomes & 1–4, 12, 16, 33 & outcomes.csv and the linked duration check below\\
+Q02 · Sample and controls & 1–5, 10, 25, 33 & partition.csv, exam.toml and descriptive.csv\\
+Q03 · Identification & 7–10, 34 & degree\_cells.csv, profiles.csv, overlap.csv, balance.csv\\
+Q04 · Programme effects & 9, 12–16, 34–37, 47 & effects.csv, including stricter support and outcome regression. Derived model-counts.csv\\
+Q05 · Heterogeneity & 18–22, 38–40 & gates.csv, differences.csv, iate.csv\\
+Forest · Q05 check & 14–15, 21–22, 39–40, 47 & ate.csv, gates.csv, differences.csv, iate.csv, RESULTS.md\\
+Sex · Exploratory & 16, 18–20, 48–49 & Derived sex\_effects.csv, sex\_gaps.csv and sex\_forest\_profiles.csv\\
+Q06 · Rule selection & 24–26, 41 & validation.csv, tree\_rules.csv\\
+Q07 · Policy value & 27, 44 & policy\_comparison.csv, weight\_sensitivity.csv, main RESULTS.md\\
+Trees · Follow-up & 14, 28–29, 31, 41–43, 46 & rules.csv, paired.csv, values.csv, shares.csv, by\_sex.csv, frozen.json\\
+Q08 · Swiss decision & 30–32, 45–46 & shares.csv and subgroups.csv\\\bottomrule
+\end{tabularx}}\par
+\vspace{13pt}
+{\small\raggedright\color{Muted}
+\textbf{Source run}\quad \texttt{20261214T074257Z-assessment-fe7f7616}\par
+\vspace{4pt}
+Use each question’s export directory in manifest.json. The forest and tree exports are identified by mcf/export.json and trees/export.json. Slide 50 lists the course references.\par
+\vspace{5pt}
+\textbf{Additional checks}\quad The local build script evidence.py joins ALMP\_data\_D.csv with the seco/split checkpoint’s splits.csv on PERS and checks PTYPE. It calculates the full-sample descriptive.csv, counts cancellation flags and tests the T2 duration pattern on training cases. The sex comparisons use the original propensity and outcome checkpoints in fold order. The forest uses positions in the same split. No model is refitted.\par}

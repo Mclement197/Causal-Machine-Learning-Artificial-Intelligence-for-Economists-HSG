@@ -143,6 +143,9 @@ def load_data(c, stages):
     used = set()
     targets = set()
     for stage in stages:
+        if stage == "seco":
+            used.update(c.features.controls)
+            targets.update(c.outcomes)
         if stage == "prediction":
             used.update(c.prediction.predictors)
             targets.update(target for _, target, _ in c.prediction.tasks())
@@ -161,9 +164,19 @@ def load_data(c, stages):
     for name in sorted(targets):
         outcome(frame, c.outcomes[name])
     counts = {}
-    if set(stages) & {"ate", "cate", "policy"}:
+    if set(stages) & {"ate", "cate", "policy", "seco"}:
         action = actions(frame, c.treatment)
         counts = action.map(dict(enumerate(c.treatment.arms))).value_counts().to_dict()
+    if "seco" in stages:
+        complete(frame, sorted(used))
+        for col in used | {c.treatment.column} | {o.columns[0] for o in c.outcomes.values()}:
+            frame[col] = numeric(frame[col])
+        for col, allowed in dict(voc_deg=range(3), age=range(30,51), sex=(1,2), lmp_cw=range(1,5),
+                                 nation=range(1,6), region=range(1,86), specia_cw=(0,1),
+                                 school=(8,9,10,12), unem_x0=range(121)).items():
+            require(frame[col].isin(allowed).all(), f"Unexpected {col} code")
+        for col in (v for v in used if v.startswith("emplx")):
+            require(frame[col].isin([1,2,3]).all(), f"Unexpected {col} code")
     if "cate" in stages:
         complete(frame, c.controls("cate"))
     if "policy" in stages:

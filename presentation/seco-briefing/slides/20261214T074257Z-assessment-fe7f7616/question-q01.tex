@@ -1,0 +1,49 @@
+% !TeX root = ../../presentation.tex
+\Part{I. Data}
+\Slide{Data}{Transition}{}{}{}
+\Cue{Transition}{Data}{Let’s start with who entered each programme.}
+\Source{}
+\Slide{The five groups already differed before participation}{I · DATASET}
+  {All 80,000 jobseekers · The last column shows whom caseworkers rated as having very bad prospects without a programme.}
+  {Programme records and caseworker assessments · Q1 19X3 participation · Shares may differ from 100\% through rounding.}
+  {
+    \Panel[4]{770}{110}{160}{329}{Wash}
+    \Word[Muted]{40}{128}{14}{\bfseries Recorded option}
+    \Word[Muted]{275}{128}{14}{\bfseries Share of all jobseekers}
+    \RightWord[Muted]{641}{128}{14}{\bfseries People}
+    \RightWord[Muted]{750}{128}{14}{\bfseries Share}
+    \RightWord[Muted]{907}{116}{14}{\bfseries Very bad}
+    \RightWord[Muted]{907}{134}{14}{\bfseries prospects}
+    \HRule{38}{155}{882}
+    \input{derived/cohort.tex}
+    \Takeaway{Selection}{Almost half the E2 group had very bad prospects, compared with one in five non-participants.}
+  }
+\Cue{Participation}{The starting positions were different}
+  {The bars show how common each option was. The right column tells us why a straight comparison could mislead. Caseworkers gave their lowest rating to 45.5 per cent of people entering E2, compared with 19.6 per cent of non-participants. Some later differences may therefore reflect earlier disadvantages.}
+\Detail{The last column is the percentage within each programme with LMP\_CW equal to 1. The bar lengths and percentage shares use all 80,000 jobseekers. The programmes comprise two training options and two employment options.}
+\Source{partition.csv and descriptive.csv. Full file grouped by PTYPE, with LMP\_CW equal to 1.}
+\Slide{How much follow-up did participants really have?}{I · DATASET}
+  {The codebook specifies months. The recorded employment histories raise a question about how to read the duration field.}
+  {Programme descriptions · Planned duration ranges and quarterly status records · T2 diagnostic uses the training sample only.}
+  {
+    \Word[Forest]{33}{123}{18}{\bfseries Planned duration in months}
+    \foreach \n in {0,6,12,18,24,30} {
+      \draw[Edge,line width=.7bp] ({112+11.3*\n},165)--({112+11.3*\n},389);
+      \node[type node,text=Muted,font=\Type{13}{15}] at ({112+11.3*\n},407) {\n};}
+    \foreach \arm/\a/\b/\y/\colour in {T1/3/6/194/Forest,T2/10/27/249/Amber,E1/4/8/304/Forest,E2/9/26/359/Forest} {
+      \Word[\colour]{40}{\y-9}{18}{\bfseries \arm}
+      \draw[\colour,line width=6bp,line cap=round] ({112+11.3*\a},\y)--({112+11.3*\b},\y);
+      \Word[\colour]{123+11.3*\b}{\y-8}{15}{\bfseries \a–\b}}
+    \Panel[6]{493}{116}{437}{322}{Deep}
+    \Word[SoftGreen]{516}{140}{12}{\Caps{T2 · 7,841 TRAINING CASES}}
+    \Word[white]{513}{180}{38}{\bfseries 5,265 of 5,265}
+    \Txt[white]{516}{243}{388}{17}{23}{Everyone with a recorded duration of at least 16 appeared as unemployed in Q4 19X6.}
+    \HRule[Forest]{516}{315}{389}
+    \Txt[SoftGreen]{516}{337}{387}{16}{22}{That was the 16th quarter from Q1 19X3. The pattern cannot establish the unit used or anyone’s completion date.}
+    \Takeaway{Timing}{We keep the recorded duration unchanged, exclude it from adjustment and compare three fixed dates.}
+  }
+\Cue{Duration}{Duration and follow-up need separate checks}
+  {Retraining was planned to last ten to twenty-seven months. Yet every longer record in the highlighted group still showed unemployment in the sixteenth quarter. Participation can count as unemployment. We therefore compare outcomes at several calendar dates and avoid guessing when anyone finished.}
+\QA{Does this prove that the duration unit is wrong?}{No. All \TtwoInitial{} T2 training cases have status 2 throughout the first DURAT quarterly observations, starting in Q1 19X3. That striking pattern warrants checking with the data provider. It does not identify actual attendance or completion.}
+\Detail{We joined the saved partition by person, checked recorded programme codes and counted T2 cases with DURAT at least 16 and EMPLX6\_4 equal to 2. The 5,265 cases are a subset of the 7,841.}
+\Source{ALMP codebook. Training rows of ALMP\_data\_D.csv linked to splits.csv. Calculation in evidence.py.}

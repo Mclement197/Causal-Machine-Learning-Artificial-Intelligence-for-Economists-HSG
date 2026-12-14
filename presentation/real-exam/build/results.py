@@ -10,7 +10,7 @@ import tomllib
 
 
 SECTIONS = {"simulation": "simulation", "prediction": "prediction", "ate": "ate",
-            "cate": "heterogeneity", "policy": "policy"}
+            "cate": "heterogeneity", "policy": "policy", "seco": "policy"}
 
 
 def check(ok, message):
@@ -119,9 +119,14 @@ def prepare(root, work, final):
         fields = dict(ExamPoint="Pending", ExamMetric="Awaiting verified result", ExamUnits="",
                       ExamInterval="No result available", ExamPopulation="", ExamQuestion=key)
         figure = ""
+        extra = {"q04":"earnings", "q05":"iate", "q08":"subgroups"}.get(key) if q["stage"]=="seco" else None
+        expected = {"values.json","evidence.pdf"}
+        if extra:
+            expected.add(extra+".pdf")
+        second = ""
         if entry:
             directory = (base/entry["directory"]).resolve()
-            check(directory.is_relative_to(base.resolve()) and set(entry["hashes"]) == {"values.json", "evidence.pdf"},
+            check(directory.is_relative_to(base.resolve()) and set(entry["hashes"]) == expected,
                   f"invalid import directory/files for {key}")
             for f, h in entry["hashes"].items():
                 check((directory/f).is_file() and digest(directory/f) == h, f"missing or changed {key}/{f}")
@@ -137,24 +142,61 @@ def prepare(root, work, final):
                 for f, h in entry["hashes"].items():
                     check(state["export"]["files"][f] == h and digest(origin_root/entry["export"]/f) == h,
                           f"{key}/{f} differs from source run")
-            scale = r["display_multiplier"]
-            check(scale in (1, 100) and math.isfinite(r["estimate"]) and r["n"] > 0 and r["units"]
-                  and r["display_units"] and r["population"], f"invalid units, estimate or population for {key}")
-            interval = "Range across models" if q.get("estimand") == "ate_sensitivity" else "No interval estimated"
-            if r["lo"] is not None or r["hi"] is not None:
-                check(math.isfinite(r["lo"]) and math.isfinite(r["hi"]) and r["lo"] <= r["estimate"] <= r["hi"],
-                      f"invalid interval for {key}")
-                interval = f"95% CI: {number(scale*r['lo'])} to {number(scale*r['hi'])}"
-            fields.update(ExamPoint=number(scale*r["estimate"]), ExamMetric=r["metric"],
-                          ExamUnits=r["display_units"]+(" (probability × 100)" if scale == 100 else ""),
-                          ExamInterval=interval, ExamPopulation=f"{r['population']} · n={r['n']:,}")
+            if q["stage"] == "seco":
+                check(all(isinstance(r.get(k),str) and r[k].strip() for k in
+                          ("point","units","interval","metric","population")), "Incomplete SECO evidence")
+                fields.update(ExamPoint=r["point"], ExamMetric=r["metric"], ExamUnits=r["units"],
+                              ExamInterval=r["interval"], ExamPopulation=r["population"])
+                if extra:
+                    copy = work/f"figure-{extra}.pdf"
+                    shutil.copyfile(directory/(extra+".pdf"), copy)
+                    second = copy.relative_to(root).as_posix()
+            else:
+                scale = r["display_multiplier"]
+                check(scale in (1, 100) and math.isfinite(r["estimate"]) and r["n"] > 0 and r["units"]
+                      and r["display_units"] and r["population"], f"invalid units, estimate or population for {key}")
+                interval = "Range across models" if q.get("estimand") == "ate_sensitivity" else "No interval estimated"
+                if r["lo"] is not None or r["hi"] is not None:
+                    check(math.isfinite(r["lo"]) and math.isfinite(r["hi"]) and r["lo"] <= r["estimate"] <= r["hi"],
+                          f"invalid interval for {key}")
+                    interval = f"95% CI: {number(scale*r['lo'])} to {number(scale*r['hi'])}"
+                fields.update(ExamPoint=number(scale*r["estimate"]), ExamMetric=r["metric"],
+                              ExamUnits=r["display_units"]+(" (probability × 100)" if scale == 100 else ""),
+                              ExamInterval=interval, ExamPopulation=f"{r['population']} · n={r['n']:,}")
             copied = work/f"figure-{key}.pdf"
             shutil.copyfile(directory/"evidence.pdf", copied)
             figure = copied.relative_to(root).as_posix()
         else:
             check(not final, f"missing required result/figure for {key}")
         slides.extend(command(k, v) for k, v in fields.items())
+        if extra:
+            slides.append(r"\def\Seco"+extra+"{"+second+"}\n")
         slides += [r"\def\ExamFigure{"+figure+"}\n", r"\input{"+section+"}\n"]
+        supplements = {
+            "q05": ("mcf","forest",("comparison","iate"),("differences.csv","gates.csv","ate.csv","iate.csv")),
+            "q07": ("trees","trees",("comparison","depth2"),("values.csv","paired.csv","by_sex.csv","rules.csv","frozen.json"))
+        }
+        if review and key in supplements:
+            topic, prefix, figures, tables = supplements[key]
+            section = (review/(prefix+".tex")).as_posix()
+            if not (root/section).exists():
+                continue
+            extra = read(origin_root/topic/"export.json")
+            directory = (origin_root/extra["directory"]).resolve()
+            check(directory.is_relative_to((origin_root/topic/"exports").resolve())
+                  and all(extra[k] == binding[k] for k in ("run_id","analysis_identity")),
+                  f"{topic} evidence belongs to another run")
+            for name in ("source.json", *tables, *(f+".pdf" for f in figures)):
+                check(digest(directory/name)==extra["files"][name], f"changed {topic} evidence {name}")
+            fit = read(directory/"source.json")["fit"]
+            check(all(fit[k] == binding[k] for k in ("run_id","analysis_identity","input_sha256"))
+                  and fit == read(origin_root/topic/"checkpoint.json"), f"{topic} checkpoint mismatch")
+            for name in figures:
+                copy = work/f"{prefix}-{name}.pdf"
+                shutil.copyfile(directory/(name+".pdf"),copy)
+                macro = "shallow" if name=="depth2" else name
+                slides.append(r"\def\Seco"+prefix+macro+"{"+copy.relative_to(root).as_posix()+"}\n")
+            slides.append(r"\input{"+narrative(root,section,final)+"}\n")
     path = work/"questions.tex"
     path.write_text("".join(slides), "utf-8")
     inputs += r"\def\ExamQuestions{\input{"+path.relative_to(root).as_posix()+"}}\n"

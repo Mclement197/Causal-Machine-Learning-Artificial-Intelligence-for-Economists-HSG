@@ -1,0 +1,13 @@
+% !TeX root = ../presentation.tex
+\Part{Policy selection and evaluation}
+\Slide{Which referral rule performs best in validation?}{POLICY SELECTION}
+  {The unrestricted rule picks the highest predicted employment probability. Two trees allow up to two or three splits per path.}
+  {\ExamOrigin\ · Trees use qualification, prior unemployment and earnings · Minimum leaf size of 2.5\% of the fitting sample}{
+  \ExamEvidence
+  \Takeaway{Referral rule}{\Prompt{Name the selected rule and explain how it assigns a jobseeker.}}
+}
+\Cue{\ExamQuestion}{Learn the rule before evaluating it}
+  {We maximise expected Q4 19X9 employment. The unrestricted rule can use the full set of baseline characteristics. The two trees use only qualification and unemployment and earnings history before 19X1. For each depth we search a grid of candidate splits to find the tree with the highest average out-of-fold employment prediction. Each terminal group receives one recommendation supported across the qualifications in that group.\par
+  Every rule allows no programme. We leave the existing decision in place if the recommendation lacks support for that qualification or its estimated referral probability falls below 1\%. This safeguard reflects gaps in the evidence. Eligibility rules would require separate confirmation.\par
+  We select the largest doubly robust gain on validation cases and freeze that choice before testing. The winning validation gain can be optimistic. \Prompt{Walk through one supported referral and explain a case where the rule defers.}}
+\Source{\ExamOrigin\ · \ExamQuestion\ · Lecture 5, slides 15–16 and 30–33.}

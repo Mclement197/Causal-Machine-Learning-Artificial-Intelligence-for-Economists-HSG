@@ -1,0 +1,23 @@
+% !TeX root = ../presentation.tex
+\Part{Programme effects}
+\Slide{Which programmes improve employment over time?}{AVERAGE EFFECTS}
+  {Each estimate is a difference in employment probability in percentage points. The main horizon is Q4 19X9.}
+  {\ExamOrigin\ · Cross-fitted, doubly robust estimates · Pointwise 95\% confidence intervals}{
+  \ExamEvidence
+  \Takeaway{Employment}{\Prompt{Compare the long-run effects with the initial employment changes.}}
+}
+\Cue{\ExamQuestion}{Estimate a common set of potential outcomes}
+  {For each option, gradient boosting models predict employment and the probability of receiving that option. Each training case receives predictions from models fitted on other people. For someone who received the option, we add the observed prediction error divided by the assignment probability. For others we keep the prediction. Averaging the difference between two such scores estimates the average treatment effect on the comparison population.\par
+  This approach reuses the same five scores for every pair. Under the causal assumptions, the estimator can remain consistent if either the assignment or the outcome model is correct. Confidence intervals also require sufficiently accurate models and adequate support. \Prompt{Name the strongest supported comparisons, report uncertainty and discuss possible early lock-in.}}
+\Source{\ExamOrigin\ · \ExamQuestion\ · Lecture 5, slides 30–31.}
+
+\Slide{Do monthly earnings tell the same story?}{AVERAGE EFFECTS}
+  {We compare earnings across all jobseekers in the target population, including those with no earnings.}
+  {\ExamOrigin\ · Local currency per month · Each horizon refers to the fourth quarter.}{
+  \SecoExtra{earnings}
+  \Takeaway{Earnings}{\Prompt{Give a key earnings contrast and explain how it relates to the employment evidence.}}
+}
+\Cue{\ExamQuestion}{Separate employment from earnings}
+  {Conditioning on employment would select people on an outcome the programme can change. We therefore use the recorded amounts for everyone. A change in average earnings could reflect changes in employment, hours or pay. We cannot separate these channels here.\par
+  T2 versus T1 and E2 versus E1 compare entire programmes that differ in content and duration. We cannot attribute a difference to an extra month of participation. \Prompt{Report the within-family comparisons and their intervals. Relate any earnings discrepancies to interpretation.}}
+\Source{\ExamOrigin\ · \ExamQuestion\ · SECO task, pp. 1–2.}

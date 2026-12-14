@@ -1,0 +1,12 @@
+% !TeX root = ../presentation.tex
+\Slide{Would the rule raise employment over observed referrals?}{POLICY EVALUATION}
+  {We compare expected employment under the selected rule with actual employment for the same people in Q4 19X9.}
+  {\ExamOrigin\ · Training uses predicted employment · Testing uses doubly robust scores and a paired 95\% confidence interval.}{
+  \ExamEvidence
+  \Takeaway{Test evidence}{\Prompt{Report the estimated gain in percentage points and what the confidence interval allows.}}
+}
+\Cue{\ExamQuestion}{Distinguish the two comparisons}
+  {The requested in-sample comparison averages predicted employment for the recommended options across the training sample. We compare that rate with observed employment among those same people. Even with out-of-fold predictions, these data influenced the choice of rule. \Prompt{State both training rates and the difference.}\par
+  On the untouched test sample we use models trained outside that sample. Start with the predicted probability for the recommended option. If the person received it, add the prediction error divided by that option's estimated referral probability. Subtract actual employment for that person. Deferral contributes zero gain. Average these differences, multiply by 100 and use their sampling variation for a paired confidence interval.\par
+  \Prompt{Report test rates, gain and interval.} This interval evaluates the selected procedure on new people under the identification assumptions. It cannot account for hidden confounding or a change of country.}
+\Source{\ExamOrigin\ · \ExamQuestion\ · Lecture 5, slides 15–16 and 30–31.}

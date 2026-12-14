@@ -29,7 +29,7 @@ FORMAT = "assessment-v1"
 def analysis_code():
     # Reporting/TeX/CLI wording and dashboard changes are not estimation changes.
     files = [*("exam/"+p+".py" for p in ("config", "data", "files", "runs", "tasks", "checkpoints", "simulation",
-                                          "prediction", "ate")),
+                                          "prediction", "ate", "seco", "seco_effects", "seco_policy")),
              "exercises/lecture04/solve.py", "exercises/lecture05/solve.py", "exercises/lecture05/scores.py",
              "exercises/almp_fingerprint.py", "uv.lock", ".python-version", "pyproject.toml"]
     hashes = {f: hashlib.sha256((ROOT/f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for f in files}

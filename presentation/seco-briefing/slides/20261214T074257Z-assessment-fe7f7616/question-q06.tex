@@ -1,0 +1,67 @@
+% !TeX root = ../../presentation.tex
+\Part{V. Referral policy}
+\Slide{Referral policy}{Transition}{}{}{}
+\Cue{Transition}{Referral policy}{Let’s turn those estimates into a decision a caseworker can make.}
+\Source{}
+\Slide{Which option gives a jobseeker the best chance of work?}{REFERRAL POLICY}
+  {A rule’s value is the employment rate we would expect in Q4 19X9 if caseworkers followed it.}
+  {HSG Lecture 5 on optimal policy · Programme options include no participation · Group D employment predictions}{
+  \Word[Forest]{36}{122}{16}{\bfseries Five employment forecasts for the same person}
+  \foreach \x/\arm in {36/No programme,218/T1,400/T2,582/E1,764/E2}{
+    \Panel[3]{\x}{158}{160}{54}{Pale}
+    \node[type node,text=Deep,font=\Type{18}{22}\bfseries] at (\x+80,185) {\arm};
+  }
+  \Word[Deep]{36}{254}{21}{\bfseries Unrestricted rule}
+  \Txt{36}{292}{403}{17}{23}{Use all 33 baseline inputs to predict each option’s employment probability. Choose the highest forecast among the supported options.}
+  \node[type node,text=Forest,font=\Type{24}{28}] at (238,401)
+    {$\displaystyle \pi(x)=\mathop{\mathrm{arg\,max}}_{d\in\mathcal{A}(x)}\,\widehat{\mu}_d(x)$};
+  \draw[Edge,line width=1bp] (467,246)--(467,435);
+  \Word[Deep]{502}{254}{21}{\bfseries Policy tree}
+  \Txt{502}{292}{420}{17}{23}{Use a short list of facts a caseworker can check. Each terminal group receives one recommendation.}
+  \Txt[Forest]{502}{379}{418}{17}{22}{\bfseries The tree can use fewer inputs than the models that predict employment.}
+  \Takeaway{Example}{If no programme has the highest supported forecast, the unrestricted rule recommends no programme.}
+}
+\Cue{Decision}{Turn differences in effects into a referral}
+  {We have seen who benefits. Now imagine a caseworker comparing these five forecasts for one person. If no programme comes out ahead, that is a real option. The unrestricted rule compares all supported forecasts. A tree makes the decision easier to explain by asking just a few questions.}
+\QA{Did the forest choose the referrals?}{No. We used the original boosted predictions for the policy. The forest checked the employment effects.}
+\Detail{The choice set contains options observed for the person’s qualification in development. We then check the proposed action’s propensity.}
+\Source{HSG Lecture 5, slides 15–16 and 24–33. Group D, seco\_policy.py, functions \_tree and \_allocate.}
+
+\Slide{We learnt, selected and tested the rule on separate groups}{REFERRAL POLICY}
+  {We split 80,000 people by programme, keeping the proportions in each option similar across samples.}
+  {Group D sample design · Random 80/20 split within programme, seed 42 · Historical referrals provide the benchmark}{
+  \Panel[3]{30}{120}{714}{48}{Pale}
+  \Panel[3]{750}{120}{180}{48}{Deep}
+  \node[type node,text=Deep,font=\Type{18}{21}\bfseries] at (387,144) {Training · 64,000 people};
+  \node[type node,text=white,font=\Type{17}{21}\bfseries] at (840,144) {Test · 16,000};
+  \Panel[3]{30}{175}{570}{42}{Forest}
+  \Panel[3]{606}{175}{138}{42}{Amber}
+  \node[type node,text=white,font=\Type{16}{20}\bfseries] at (315,196) {Development · 51,200};
+  \node[type node,text=white,font=\Type{14}{17}\bfseries] at (675,187) {Validation};
+  \node[type node,text=white,font=\Type{14}{17}\bfseries] at (675,204) {12,800};
+  \Word[Forest]{34}{257}{19}{\bfseries 1\enspace Learn}
+  \Txt{34}{293}{275}{16}{21}{Use out-of-fold forecasts to learn trees of depth 2 or 3. Search a finite grid of cut-offs and require 1,280 people per leaf.}
+  \Word[Amber]{344}{257}{19}{\bfseries 2\enspace Select}
+  \Txt{344}{293}{260}{16}{21}{Compare paired doubly robust gains on the validation group. Freeze the best rule before opening the test sample.}
+  \Word[Deep]{648}{257}{19}{\bfseries 3\enspace Test}
+  \Txt{648}{293}{274}{16}{21}{Refit the prediction models on all 64,000 training cases. Estimate the selected rule’s gain on the 16,000 held out.}
+  \HRule{30}{390}{900}
+  \Txt[Deep]{34}{405}{890}{16}{21}{\bfseries Keep the existing referral if the proposed option has no support for that qualification or its estimated referral probability is below 1\%.}
+  \Takeaway{Support}{The policy checks the proposed action. The five-way effect comparison requires support for every option.}
+}
+\Cue{Sample design}{Protect the test comparison}
+  {The green band on the left shows the development group. Each person’s forecast comes from a model fitted on other people. We then compare rules on the smaller validation group. Only after we freeze our choice do we use the sixteen thousand people on the right to estimate the gain.}
+\Detail{We stratified by programme with seed 42 for testing, 43 for validation and 44 for the three folds. We checked up to ten quantiles per numerical input and all qualification partitions. Each leaf needs an option observed for every qualification it contains. Below the probability threshold we use the forecast under the original referral.}
+\Source{Group D, seco.py and seco\_policy.py. Training and test counts in policy\_comparison.csv. Validation count in validation.csv.}
+
+\Slide{The unrestricted rule led the original validation comparison}{REFERRAL POLICY}
+  {We compared each rule with the same 12,800 observed referrals. Actual Q4 19X9 employment was 71.77\%.}
+  {Group D validation sample · Gains against observed referrals in percentage points · Pointwise 95\% confidence intervals}{
+  \input{derived/policy20.tex}
+  \Takeaway{Selection}{We selected the unrestricted rule. It uses all 33 inputs and allows more flexible decisions than the trees.}
+}
+\Cue{Selection}{Choose on validation, then freeze the rule}
+  {The bottom row shows the largest estimated gain, just over twenty-two percentage points. The shallower tree never splits. It recommends T1 to everyone. The unrestricted rule has both more information and more flexibility, so we cannot separate their contributions here. We took that rule forward to the test.}
+\QA{Why test again?}{Selecting the highest validation estimate can make it optimistic. The test people played no part in that choice.}
+\Detail{Depth is a maximum. At depth three, only 1,404 development cases receive T2 before support checks. The appendix gives the exact conditions.}
+\Source{Original selection, validation.csv and tree\_rules.csv. Counts sum n\_fit by programme within depth.}

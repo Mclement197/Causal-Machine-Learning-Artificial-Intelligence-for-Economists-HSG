@@ -1,0 +1,24 @@
+\node[type node,anchor=west,text=Muted,font=\Type{16}{18}\bfseries ] at (46,144) {Population};
+\node[type node,anchor=east,text=Muted,font=\Type{16}{18}\bfseries ] at (357,144) {Observed};
+\node[type node,anchor=east,text=Muted,font=\Type{16}{18}\bfseries ] at (523,144) {Proposed};
+\node[type node,anchor=east,text=Muted,font=\Type{16}{18}\bfseries ] at (684,144) {Gain (pp)};
+\node[type node,anchor=east,text=Muted,font=\Type{16}{18}\bfseries ] at (912,144) {95\% interval (pp)};
+\draw[Edge,line width=0.8bp] (30,166)--(930,166);
+\Panel[3]{30}{267}{900}{106}{Pale}
+\Panel{30}{267}{4}{106}{Forest}
+\node[type node,anchor=west,text=Slate,font=\Type{21}{23}\bfseries ] at (46,204) {Training};
+\node[type node,anchor=west,text=Muted,font=\Type{15}{17}] at (46,230) {64,000 people};
+\node[type node,anchor=east,text=Slate,font=\Type{23}{25}] at (357,208) {72.03\%};
+\node[type node,anchor=east,text=Slate,font=\Type{23}{25}\bfseries ] at (523,208) {94.03\%};
+\node[type node,anchor=east,text=Slate,font=\Type{25}{27}\bfseries ] at (684,208) {+22.01};
+\node[type node,anchor=east,text=Slate,font=\Type{18}{20}] at (912,208) {Descriptive only};
+\node[type node,anchor=west,text=Forest,font=\Type{21}{23}\bfseries ] at (46,310) {Test};
+\node[type node,anchor=west,text=Muted,font=\Type{15}{17}] at (46,336) {16,000 people};
+\node[type node,anchor=east,text=Forest,font=\Type{23}{25}] at (357,314) {72.36\%};
+\node[type node,anchor=east,text=Forest,font=\Type{23}{25}\bfseries ] at (523,314) {93.06\%};
+\node[type node,anchor=east,text=Forest,font=\Type{25}{27}\bfseries ] at (684,314) {+20.69};
+\node[type node,anchor=east,text=Forest,font=\Type{18}{20}] at (912,314) {[+19.59, +21.79]};
+\node[type node,anchor=west,text=Muted,font=\Type{16}{18}\bfseries ] at (46,401) {Training};
+\node[type node,anchor=west,text=Ink,font=\Type{16}{18}] at (144,401) {In-sample predictions may overstate the gain because we chose the rule using these data.};
+\node[type node,anchor=west,text=Forest,font=\Type{16}{18}\bfseries ] at (46,430) {Test};
+\node[type node,anchor=west,text=Ink,font=\Type{16}{18}] at (144,430) {We used paired doubly robust estimates and calculated gains before rounding the rates.};

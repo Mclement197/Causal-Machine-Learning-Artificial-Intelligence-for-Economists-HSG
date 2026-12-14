@@ -1,0 +1,30 @@
+% !TeX root = ../presentation.tex
+\Part{Identification and common support}
+\Slide{When can we interpret a difference as a programme effect?}{IDENTIFICATION}
+  {Caseworkers may refer people with different job prospects to different programmes. We compare people with similar histories.}
+  {HSG Causal Machine Learning, Lecture 3, slides 7–8 · ALMP data dictionary, pp. 1–2}{
+  \Word[Forest]{30}{135}{16}{\bfseries Pre-referral controls}
+  \Txt{300}{132}{612}{17}{22}{Use employment and earnings through 19X2, age, education, local labour demand and the caseworker's prior assessment. Exclude later outcomes, duration and cancellations.}
+  \HRule{30}{229}{900}
+  \Word[Forest]{30}{260}{16}{\bfseries Conditional independence}
+  \Txt{300}{257}{612}{17}{22}{After adjustment, assume no remaining factor drives both referral and potential outcomes. Motivation or health could still affect both.}
+  \HRule{30}{340}{900}
+  \Word[Forest]{30}{369}{16}{\bfseries Common support}
+  \Txt{300}{366}{612}{17}{22}{Each option in a comparison must be plausible for people with those characteristics. Rare referrals make estimates unstable.}
+  \Takeaway{Causal scope}{We also assume consistent programme definitions and no spillovers between jobseekers.}
+}
+\Cue{Identification}{Which assumptions can we check?}
+  {We treat information recorded before referral as unaffected by the treatment. The caseworker's assessment concerns prospects without a programme, so it can capture information beyond the person's work history. We exclude the identifier, actual assignment, duration, cancellations and the undocumented PROF\_XL field from the controls.\par
+  Conditional independence is a judgement about the referral process. Measured overlap is informative, but cannot rule out omitted factors. We also assume the recorded programme corresponds to the relevant intervention and that one person's referral does not displace another person's job. Large changes in programme scale could violate this assumption.}
+\Source{Lecture 3, slides 7–8. SECO task, p. 2.}
+
+\Slide{Which jobseekers can we compare across all five options?}{COMMON SUPPORT}
+  {We estimate the probability of each referral from pre-programme information and check for gaps by qualification.}
+  {\ExamOrigin\ · Five-way comparisons require an estimated probability of at least 1\% for each option.}{
+  \ExamEvidence
+  \Takeaway{Coverage}{\Prompt{Identify the five-way comparison population and the separate graduate comparison.}}
+}
+\Cue{\ExamQuestion}{State which comparisons the data support}
+  {A model can assign a positive probability to an option that nobody in a group received. We check the actual combinations of vocational degree and programme before interpreting model predictions. For the five-way comparison we also require each out-of-fold probability to reach 1\%. This threshold limits reliance on very large weights and changes the target population.\par
+  \Prompt{Describe the excluded cases and retained count. Explain the available T1 comparison for university graduates, its own support requirement and why it cannot establish other effects for them.}}
+\Source{\ExamOrigin\ · \ExamQuestion\ · Lecture 3, slides 7–8.}

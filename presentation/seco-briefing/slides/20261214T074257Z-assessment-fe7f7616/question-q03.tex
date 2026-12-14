@@ -1,0 +1,113 @@
+% !TeX root = ../../presentation.tex
+\Part{II. Causal assumptions}
+\Slide{Causal assumptions}{Transition}{}{}{}
+\Cue{Transition}{Causal assumptions}{What would make these comparisons credible?}
+\Source{}
+\Slide{Why raw employment rates cannot answer the question}{II · IDENTIFICATION}
+  {A random sample tells us whom the records represent. Caseworkers and jobseekers still influence participation.}
+  {Programme codebook and HSG Lecture 3 · Illustration of the missing outcomes for two otherwise similar jobseekers}
+  {
+    \Word[Forest]{30}{122}{18}{\bfseries Two similar jobseekers}
+    \Word[Muted]{33}{173}{14}{\bfseries Actual choice}
+    \Word[Muted]{244}{173}{14}{\bfseries No programme}
+    \Word[Muted]{425}{173}{14}{\bfseries E2}
+    \HRule{30}{198}{531}
+    \Word{33}{231}{16}{A takes no programme}
+    \Word{33}{300}{16}{B takes E2}
+    \Panel[3]{236}{213}{136}{52}{Forest}
+    \Panel[3]{382}{213}{174}{52}{Wash}
+    \Panel[3]{236}{282}{136}{52}{Wash}
+    \Panel[3]{382}{282}{174}{52}{Forest}
+    \Word[white]{265}{231}{15.5}{\bfseries Observed}
+    \Word[Muted]{435}{231}{15.5}{Unknown}
+    \Word[Muted]{271}{300}{15.5}{Unknown}
+    \Word[white]{430}{300}{15.5}{\bfseries Observed}
+    \Txt[Muted]{33}{368}{525}{16}{22}{We see each person under one option. Their employment under the alternative is missing.}
+    \Panel[5]{591}{115}{339}{319}{Pale}
+    \Word[Forest]{612}{135}{12}{\Caps{THREE ASSUMPTIONS}}
+    \Word[Deep]{612}{179}{17}{\bfseries Conditional independence}
+    \Word{612}{208}{15}{Have we measured the common causes?}
+    \Word[Deep]{612}{261}{17}{\bfseries Common support}
+    \Word{612}{290}{15}{Can similar people receive each option?}
+    \Word[Deep]{612}{343}{17}{\bfseries Exogeneity}
+    \Word{612}{372}{15}{Could the programme change a control?}
+    \Takeaway{Selection}{Caseworkers already saw worse prospects in the E2 group than among non-participants.}
+  }
+\Cue{Identification}{A random sample can still have selective participation}
+  {Take two people with similar work histories. One joins E2 and one enters no programme. We only see the two green cells. If a caseworker knew the first person had worse prospects, the gap could reflect selection. Three assumptions let us argue for a causal interpretation.}
+\Detail{Lecture 3 calls this combination of assumptions unconfoundedness. For a five-way comparison each option needs a positive chance at each profile we include. Random sampling alone cannot ensure this.}
+\Source{SECO brief, p. 1. Programme codebook, sampling description. Lecture 3, slides 7–8.}
+
+\Slide{Conditional independence requires the relevant common causes}{II · IDENTIFICATION}
+  {After conditioning on baseline information, participation must be independent of all five potential outcomes.}
+  {HSG Lecture 3 · Conditional independence for a choice among five options}
+  {
+    \Panel[5]{30}{117}{900}{113}{Pale}
+    \node[type node,text=Deep,font=\Type{30}{34}] at (480,158)
+        {\(\displaystyle (Y(0),\ldots,Y(4))\ \perp\!\!\!\perp\ D\mid X\)};
+    \node[type node,text=Ink,font=\Type{15}{18}] at (480,205)
+        {\(Y(d)\) is the outcome under option \(d\). \quad \(D\) is recorded participation. \quad \(X\) contains the 33 controls.};
+    \Word[Forest]{35}{266}{19}{\bfseries What the records help us capture}
+    \Txt{35}{311}{394}{17}{24}{Work histories reveal prior attachment to the labour market. A caseworker’s rating may also capture barriers to finding a job.}
+    \draw[Edge,line width=.9bp] (462,264)--(462,420);
+    \Word[Amber]{492}{266}{19}{\bfseries What could still bias the estimates}
+    \Txt{492}{311}{419}{17}{24}{Health, motivation or private information held by a caseworker could influence both the choice of programme and later outcomes.}
+    \Takeaway{Evidence limit}{Balance on recorded characteristics cannot establish that we have measured every relevant common cause.}
+  }
+\Cue{Common causes}{What the independence assumption asks of the data}
+  {Read the formula as a claim about similar people. Once we account for their recorded characteristics, the programme they join should tell us nothing more about their potential outcomes. Work histories make that more plausible. Health problems known only to the caseworker could still undermine it.}
+\QA{Can we test this directly?}{No. We can check measured balance after weighting. We never observe all the alternative outcomes needed to verify independence.}
+\Source{Lecture 3, slides 7–8. Control set in exam.toml. Balance diagnostics in balance.csv.}
+
+\Slide{We can compare all five options for 73\% of the training sample}{II · IDENTIFICATION}
+  {Common support requires a realistic chance of each option for comparable people. We require at least 1\% estimated probability per option.}
+  {Training records by vocational qualification · Graduate comparison for Q4 19X9 employment in percentage points (pp) · Pointwise 95\% interval}
+  {
+    \Word[Forest]{33}{121}{17.5}{\bfseries People in each programme before screening}
+    \input{derived/degrees.tex}
+    \Word[Muted]{33}{379}{14}{The three empty cells cannot establish a formal eligibility restriction.}
+    \Panel[5]{626}{114}{304}{326}{Deep}
+    \Word[SoftGreen]{646}{138}{12}{\Caps{FIVE-WAY COMPARISON}}
+    \Word[white]{646}{186}{15}{Training sample}
+    \RightWord[white]{910}{185}{16}{\bfseries 64,000}
+    \Word[white]{646}{237}{15}{University graduates}
+    \RightWord[white]{910}{236}{16}{−9,694}
+    \Word[white]{646}{288}{15}{Further weak support}
+    \RightWord[white]{910}{287}{16}{−7,586}
+    \HRule[Forest]{646}{333}{264}
+    \Word[SoftGreen]{646}{358}{14}{Retained}
+    \RightWord[white]{910}{353}{25}{\bfseries 46,720}
+    \RightWord[SoftGreen]{910}{397}{15}{73\% of training}
+    \Takeaway{Population}{The five-way estimates exclude graduates. Their separate comparison covers only T1 and no programme.}
+  }
+\Cue{Common support}{The comparison changes the population}
+  {Look at the university row. Graduates received only T1 or no programme. We can compare those two options separately, with a gain of about 21 percentage points for T1. For all five options, the probability screen leaves 46,720 people. Our main effects apply to that narrower population.}
+\QA{Does an empty cell mean that a programme is forbidden?}{No. It means these records offer no direct comparison in that cell. The separate graduate estimate uses the two observed options and its own overlap check.}
+\Detail{The three empty graduate cells account for 9,694 exclusions. A further 7,586 non-graduates fail the one per cent minimum. The two-option estimate for graduates is +20.99 points, with a 95\% interval from 19.52 to 22.46.}
+\Source{degree\_cells.csv, profiles.csv and overlap.csv. effects.csv, university, employment9, T1 versus None.}
+
+\Slide{Exogeneity depends on when information is measured}{II · IDENTIFICATION}
+  {Programme participation must leave the measurement of our controls unchanged.}
+  {ALMP data description and HSG Lecture 3 · Cancellation flags checked across all 80,000 jobseekers}
+  {
+    \draw[Edge,line width=2bp] (35,161)--(918,161);
+    \foreach \x in {38,368,667} {\fill[Forest] (\x,161) circle (5bp);}
+    \Word[Forest]{33}{120}{17.5}{\bfseries Through December 19X2}
+    \Word[Forest]{363}{120}{17.5}{\bfseries Q1 19X3}
+    \Word[Forest]{662}{120}{17.5}{\bfseries Follow-up}
+    \Word{33}{187}{16}{Use pre-referral controls.}
+    \Word{363}{187}{16}{PTYPE defines participation.}
+    \Word{662}{187}{16}{Measure later outcomes.}
+    \HRule{30}{231}{900}
+    \Word[Deep]{33}{261}{18}{\bfseries What we leave out of the controls}
+    \Txt{33}{305}{416}{16}{23}{PERS identifies people. PTYPE, planned duration (DURAT) and cancellation flags (C\_T1 to C\_T4) relate to participation. We also exclude all later outcomes and the undocumented PROF\_XL.}
+    \Panel[5]{490}{254}{440}{181}{Pale}
+    \Word[Forest]{511}{275}{23}{\bfseries 3,731 cancellations flagged}
+    \Txt{511}{321}{391}{16}{22}{Every flagged person appears in the no-programme group. An offer, a cancellation and participation can represent different events.}
+    \Takeaway{Interpretation}{We estimate the effect of recorded participation. An offer alone could have a different effect.}
+  }
+\Cue{Exogeneity}{What recorded participation tells us}
+  {The line separates information available before referral from what happens afterwards. All 3,731 people with cancellation flags appear in the no-programme group. That matters for interpretation. We compare recorded participation, and we now ask how employment and earnings differ under each option.}
+\QA{What else makes a treatment effect interpretable?}{Consistency means that the observed outcome equals the potential outcome under the recorded programme. We assume one person’s referral has limited effects on others. Large-scale expansion could displace workers and break that assumption.}
+\Detail{If an offer or cancellation affects subsequent behaviour even without participation, the no-programme group can contain distinct experiences. Prior caseworker information must also genuinely precede the decision.}
+\Source{Lecture 3, slides 7–8. ALMP codebook and ALMP\_data\_D.csv, any C\_T1 to C\_T4 flag by PTYPE.}

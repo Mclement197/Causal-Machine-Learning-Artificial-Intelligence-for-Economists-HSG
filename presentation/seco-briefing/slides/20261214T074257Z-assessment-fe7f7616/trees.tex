@@ -1,0 +1,24 @@
+% !TeX root = ../../presentation.tex
+\Slide{Extra inputs matter more here than an extra level of depth}{REFERRAL POLICY}
+  {Current uses qualification, prior unemployment and prior earnings. We explored the other trees after seeing the test results.}
+  {Group D tree comparison · 16,000 test people · Q4 19X9 gains against observed referrals · Pointwise 95\% confidence intervals}{
+  \input{derived/policy22.tex}
+  \Takeaway{Interpretation}{These follow-up comparisons are exploratory. The original selection still stands.}
+}
+\Cue{Follow-up}{Compare inputs at the same depth}
+  {Compare the green dots at depth two. Adding age and schooling raises the estimated gain by about five percentage points. Allowing that tree another level changes its estimate by just five hundredths of a point. We investigated these alternatives after seeing the original test, so this is exploratory evidence.}
+\QA{Can we declare a new winner?}{No. The Exploratory depth-three tree has the largest tree estimate, but a fresh evaluation is needed. These estimates cannot isolate a causal benefit of using sex.}
+\Detail{The Extended versus Current interval uses paired scores on the same people. The change with depth is descriptive.}
+\Source{Tree supplement, values.csv and paired.csv, Test rows. Depth change is Extended depth 3 minus depth 2 before rounding.}
+
+\Slide{A caseworker can follow this two-question rule}{REFERRAL POLICY}
+  {The Extended depth-2 tree uses age and schooling code. The counts show 51,200 development cases before support checks.}
+  {Group D · Extended depth 2 · Q4 19X9 employment gain on 16,000 test cases · Pointwise 95\% confidence interval}{
+  \input{derived/policy23.tex}
+  \Takeaway{Pilot candidate}{A caseworker can explain both steps and check the proposed referral against local availability.}
+}
+\Cue{Pilot candidate}{Follow one path through the tree}
+  {Take someone aged forty-two with schooling code nine. Go right at the age question, then left at the schooling question. That takes us to work experience, subject to support. We would consider this rule for a pilot because the caseworker and jobseeker can check both steps together.}
+\QA{Why choose this example?}{Extended depth two is easy to explain. Exploratory depth three has the highest tree estimate, while the unrestricted rule won the original validation comparison.}
+\Detail{Schooling code 8 means no degree. Leaf counts describe development cases before checks. The test gain applies to the whole rule, including one deferral.}
+\Source{Tree supplement, rules.csv and values.csv, Extended depth 2. ALMP data codebook, SCHOOL.}

@@ -127,17 +127,36 @@ def render_question(store, c, key):
     old = state.get("export", {})
     if old.get("version") == version and valid_export(root, old):
         return
-    result, tables = evidence(q, c, paths)
     dest = root/"exports"/key/uuid4().hex[:12]
     dest.mkdir(parents=True)
+    if q.stage == "seco":
+        from shutil import copyfile
+        src = paths["result"]
+        if q.estimand == "allocation":
+            src = src/"q08"
+        result = read_json(src/"metric.json")
+        require(all(isinstance(result.get(k), str) and result[k].strip()
+                    for k in ("point","units","metric","population","interval")), "Missing display fields")
+        result["summary"] = (src/"summary.md").read_text("utf-8")
+        for p in src.iterdir():
+            if p.is_file() and p.suffix in (".csv",".png",".pdf"):
+                copyfile(p, dest/p.name)
+        extras = {"q04":"earnings","q05":"iate","q08":"subgroups"}
+        for name in ["evidence"] + ([extras[key]] if key in extras else []):
+            require(all((dest/f"{name}.{ext}").is_file() for ext in ("pdf","png")), "Missing SECO figure")
+        tables = {}
+    else:
+        result, tables = evidence(q, c, paths)
     result.update(question=key, selector=asdict(q), run_id=m["run_id"], kind=m["kind"], mode=m["mode"],
                   input_sha256=m["input_sha256"], analysis_identity=m["analysis_identity"], receipts=receipts)
     write_json(dest/"values.json", result)
     for name, df in tables.items():
         df.to_csv(dest/f"{name}.csv", index=False)
-    scale = result["display_multiplier"]
+    scale = result.get("display_multiplier", 1)
     title = f"{key} · {q.outcome or 'simulation'} · {m['kind']}"
-    if q.stage == "ate":
+    if q.stage == "seco":
+        pass  # Figures already sealed alongside their source tables.
+    elif q.stage == "ate":
         export.ate_figure(result, tables, dest)
     elif result["lo"] is not None:
         if q.estimand == "pooled_binary_gate":
@@ -171,7 +190,8 @@ def valid_export(root, entry):
     directory = (root/entry["directory"]).resolve()
     return (directory.is_relative_to((root/"exports").resolve()) and
             {"values.json", "evidence.pdf", "evidence.png"} <= entry["files"].keys() and
-            all(Path(f).name == f and (f.endswith(".csv") or f in ("values.json", "evidence.pdf", "evidence.png"))
+            all(Path(f).name == f and (f.endswith(".csv") or f == "values.json" or
+                (Path(f).stem in ("evidence","earnings","iate","subgroups") and Path(f).suffix in (".pdf",".png")))
                 and (directory/f).is_file() and file_hash(directory/f) == digest for f, digest in entry["files"].items()))
 
 
@@ -242,6 +262,13 @@ def report(root, m, *, bundle=False):
     if m["timing"]["results_deadline"] and now() > m["timing"]["results_deadline"]:
         lines += ["", "**Late report:** this snapshot was prepared after the original handoff deadline."]
     files = []
+    if cfg["stages"] == ["seco"]:
+        lines += ["", "## SECO decision", "",
+                  "Do active labour market programmes improve employment or earnings, who benefits, "
+                  "and how should caseworkers choose among all five options? Compare expected outcomes "
+                  "with observed training assignments and assess transfer to Switzerland.",
+                  "", "The primary endpoint is employment in Q4 19X9. The six outcome definitions are"]
+        lines += ["- "+spec["units"]+" from "+spec["columns"][0] for spec in cfg["outcomes"].values()]
     for key, q in cfg["questions"].items():
         s = m["questions"][key]
         lines += ["", f"## {key} · {q['text']}", "",
@@ -276,6 +303,11 @@ def report(root, m, *, bundle=False):
                 r["question"] == key and r["selector"] == q and
                 r["receipts"] == {t: m["tasks"][t]["signature"] for t in s["sources"].values()},
                 f"{key}: report source mismatch")
+        if q["stage"] == "seco":
+            lines += ["", r["summary"], "",
+                      " · ".join(f"[{f}]({directory}/{f})" for f in sorted(entry["files"]))]
+            files += [directory+"/"+f for f in entry["files"]]
+            continue
         scale = r["display_multiplier"] if q["stage"] == "ate" else 1
         amount = f"{display(scale*r['estimate'])} {r['display_units'] if scale == 100 else r['units']}"
         if r["lo"] is not None:
@@ -290,6 +322,27 @@ def report(root, m, *, bundle=False):
             lines += ate_report.details(r, root/directory, cfg)
         lines += [" · ".join(f"[{f}]({directory}/{f})" for f in sorted(entry["files"]))]
         files += [directory+"/"+f for f in entry["files"]]
+    supplements = [
+        ("mcf","Additional heterogeneity analysis",{"differences.csv","gates.csv","iate.csv","ate.csv",
+                                                     "gates.pdf","iate.pdf"}),
+        ("trees","Additional policy tree comparisons",{"rules.csv","values.csv","shares.csv","paired.csv","by_sex.csv",
+                                                       "current.pdf","extended.pdf","exploratory.pdf","frozen.json"})]
+    for topic,heading,required in supplements:
+        supplement = root/topic/"export.json"
+        if cfg["stages"] != ["seco"] or not supplement.is_file():
+            continue
+        extra = read_json(supplement)
+        directory = extra["directory"]
+        exported = (root/directory).resolve()
+        require(extra["run_id"] == m["run_id"] and extra["analysis_identity"] == m["analysis_identity"]
+                and exported.is_relative_to((root/topic/"exports").resolve())
+                and required | {"RESULTS.md","source.json","comparison.pdf"} <= extra["files"].keys()
+                and all(Path(name).name == name and (exported/name).is_file() and
+                        file_hash(exported/name) == h for name,h in extra["files"].items()),
+                f"Invalid {topic} supplement source or files")
+        lines += ["", "## "+heading, "", (exported/"RESULTS.md").read_text("utf-8"),
+                  "", " · ".join(f"[{name}]({directory}/{name})" for name in sorted(extra["files"]))]
+        files.extend([directory+"/"+name for name in extra["files"]]+[topic+"/export.json"])
     partials = []
     for key, task in m["tasks"].items():
         if task["status"] != "complete" or task.get("verified_in") != m["attempt"]:
@@ -362,11 +415,12 @@ def publish_deck(root, m, deck):
         # Immutable per-export folder; switch the small index only after copies finish.
         dest = base/key/src.name
         dest.mkdir(parents=True, exist_ok=True)
-        for f in ("values.json", "evidence.pdf"):
+        imports = ["values.json", *(f for f in entry["files"] if f.endswith(".pdf"))]
+        for f in imports:
             if not (dest/f).exists() or file_hash(dest/f) != entry["files"][f]:
                 require(file_hash(src/f) == entry["files"][f], f"Damaged source {src/f}")
                 copyfile(src/f, dest/f)
         items[key] = dict(directory=dest.relative_to(base).as_posix(), export=entry["directory"],
-                          hashes={f: entry["files"][f] for f in ("values.json", "evidence.pdf")})
+                          hashes={f: entry["files"][f] for f in imports})
     write_json(base/"index.json", dict(run_id=m["run_id"], analysis_identity=m["analysis_identity"], items=items,
                                        cohort_n=m.get("audit", {}).get("analysis_n")))

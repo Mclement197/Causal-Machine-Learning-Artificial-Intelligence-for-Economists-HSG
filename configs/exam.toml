@@ -1,43 +1,162 @@
-# Fill from the current assignment before running. No practice questions are active.
-# Paths resolve relative to configs/. See README.md and almp.toml for the schema.
-stages = []
+stages = ["seco"]
 seed = 42
 jobs = 2
 
 [assessment]
-name = ""
+name = "SECO | Five referral options | Group D | 14 December 2026"
 kind = "assessment"
-end_at = ""  # Actual session end, ISO 8601 with UTC offset
+end_at = "2026-12-14T12:50:00+01:00"
 finalisation_minutes = 8
 
-[questions]
-# Add [questions.<id>] entries with wording, stage, estimand and selectors.
-
 [data]
-input = ""
+input = "../exam/inputs/ALMP_data_D.csv"
 output = "../runs"
-id = ""
-adapter = "csv"
+id = "pers"
+adapter = "almp"
+
+[treatment]
+column = "ptype"
+actions = { "0" = "none", "1" = "T1", "2" = "T2", "3" = "E1", "4" = "E2" }
+control = "none"
+treated = ["T1", "T2", "E1", "E2"]
+labels = { none = "Non-participation", T1 = "Skills update", T2 = "Vocational retraining", E1 = "Work experience", E2 = "Work with some training" }
 
 [features]
-numeric = []
-categorical = []
+numeric = ["age", "school", "voc_deg", "reg_al", "reg_prg", "reg_ser", "reg_pro",
+ "sect_al", "prof_al", "specia_cw", "lmp_cw", "unem_x0", "olf_x0", "earn_x0",
+ "earnx1_1", "earnx1_2", "earnx1_3", "earnx1_4", "earnx2_1", "earnx2_2", "earnx2_3", "earnx2_4"]
+categorical = ["sex", "nation", "region", "emplx1_1", "emplx1_2", "emplx1_3", "emplx1_4",
+ "emplx2_1", "emplx2_2", "emplx2_3", "emplx2_4"]
 
-[outcomes]
-# Add [outcomes.<id>], treatment and the stage settings required by the assignment.
+[seco]
+test_share = 0.20
+validation_share = 0.20
+propensity_floor = 0.01
+sensitivity_floor = 0.025
+tree_features = ["voc_deg", "unem_x0", "earn_x0"]
+depths = [2, 3]
+grid = 10
+min_leaf_share = 0.025
+age_cut = 40
+unemployment_cut = 12
+contrasts = [[1,0], [2,0], [3,0], [4,0], [2,1], [4,3]]
+groups = ["voc_deg", "age", "unem_x0"]
 
 [full]
 sample = 0
 simulation_n = 200000
 folds = 3
-trees = 100
+trees = 80  # boosting iterations
 cate_trees = 120
 policy_trees = 300
 
-[smoke]                  # explicit 'run --mode smoke' only
+[smoke]
 sample = 4000
 simulation_n = 6000
 folds = 2
-trees = 20
+trees = 8
 cate_trees = 40
 policy_trees = 30
+
+[outcomes.employment9]
+kind = "indicator"
+columns = ["emplx9_4"]
+codes = ["1", "2", "3"]
+event = "1"
+units = "employment probability in Q4 19X9"
+
+[outcomes.earnings9]
+kind = "numeric"
+columns = ["earnx9_4"]
+units = "local currency per month in Q4 19X9"
+
+[outcomes.employment3]
+kind = "indicator"
+columns = ["emplx3_4"]
+codes = ["1", "2", "3"]
+event = "1"
+units = "employment probability in Q4 19X3"
+
+[outcomes.earnings3]
+kind = "numeric"
+columns = ["earnx3_4"]
+units = "local currency per month in Q4 19X3"
+
+[outcomes.employment6]
+kind = "indicator"
+columns = ["emplx6_4"]
+codes = ["1", "2", "3"]
+event = "1"
+units = "employment probability in Q4 19X6"
+
+[outcomes.earnings6]
+kind = "numeric"
+columns = ["earnx6_4"]
+units = "local currency per month in Q4 19X6"
+
+[questions.q01]
+stage = "seco"
+required = true
+text = "Define the outcomes and time horizons. How often do non-employed people have positive earnings under each option?"
+estimand = "outcome_audit"
+method = "descriptive"
+
+[questions.q02]
+stage = "seco"
+required = true
+text = "Set aside test cases and choose controls. Who is in the sample and how are the five programmes distributed?"
+estimand = "sample"
+method = "stratified_split"
+
+[questions.q03]
+stage = "seco"
+required = true
+text = "Check whether the groups are comparable. Where is common support weak and who remains?"
+estimand = "support"
+method = "multinomial_boosting"
+
+[questions.q04]
+stage = "seco"
+required = true
+text = "Estimate the effects of each programme. Do ALMPs improve employment or earnings relative to non-participation? Compare T2 with T1 and E2 with E1."
+estimand = "effects"
+method = "multi_arm_aipw"
+outcome = "employment9"
+
+[questions.q05]
+stage = "seco"
+required = true
+text = "Identify who benefits. Are there important heterogeneities by vocational qualification, age and prior unemployment? How dispersed are the IATEs?"
+estimand = "heterogeneity"
+method = "gate_and_iate"
+outcome = "employment9"
+
+[questions.q06]
+stage = "seco"
+required = true
+text = "Build rules that caseworkers can use. Whom should they refer to which programme? Compare unrestricted allocation and level-2 and level-3 trees."
+estimand = "selection"
+method = "validation_dr"
+outcome = "employment9"
+rule = "validation_winner"
+benchmark = "observed"
+
+[questions.q07]
+stage = "seco"
+required = true
+text = "Compare the expected outcomes for jobseekers under your allocation rule with those under the observed allocation in the training data. How large is the held-out gain?"
+estimand = "value"
+method = "paired_dr"
+outcome = "employment9"
+rule = "validation_winner"
+benchmark = "observed"
+
+[questions.q08]
+stage = "seco"
+required = true
+text = "Save the evidence for a Swiss recommendation. How do shares change, who may lose and what do you recommend for Switzerland?"
+estimand = "allocation"
+method = "shares_and_subgroups"
+outcome = "employment9"
+rule = "validation_winner"
+benchmark = "observed"

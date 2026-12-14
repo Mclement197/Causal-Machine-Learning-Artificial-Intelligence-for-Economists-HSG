@@ -1,0 +1,843 @@
+HSG / GROUP D                                                                        14 DECEMBER 2026
+
+SECO briefing · Speaker notes
+
+Main talk / slides 1–32 / 10 min 07 sec
+
+Read the short transitions in italics and the first paragraph under each heading. The script contains
+1,264 words at 125 words a minute. Allow extra time for pointing to figures, pauses and discussion. The
+examiner prompts and background are for questions.
+
+Short route / 6 min 47 sec
+
+1, 2, 3, 6, 7, 8, 9, 10, 11, 13, 15, 16, 17, 20, 22, 23, 25, 26, 27, 29, 30, 31, 32.
+
+Before slide 13, name final-quarter employment as the main outcome. At 20, introduce group average
+effects. At 22, explain that the forest is a second estimator. At 29, introduce the simpler trees as
+exploratory comparisons after testing.
+
+Discussion only Slides 33–50 are untimed. Each green slide number links to the audience PDF. The final page
+maps the brief to the tables and slide numbers.
+
+SLIDE 1 / The referral decision                                                      The referral decision
+
+A question for Swiss caseworkers
+
+Imagine a caseworker choosing between training, work experience and no programme. We
+follow 80,000 eligible jobseekers from their earlier work histories through to the final quarter
+of 19X9. We ask which options improve outcomes, who benefits and whether a different
+referral rule could work in Switzerland.
+
+Background The observations come from an unnamed country. The codebook defines unemployment as
+receiving unemployment benefits or participating in an active labour market programme. Q1 and Q4 denote
+the first and fourth quarters.
+
+Source SECO task, p. 1. ALMP data description, p. 1. Full count from partition.csv.
+
+                                  1
+SLIDE 2 / Data
+Let’s start with who entered each programme.
+
+SLIDE 3 / Participation                                                                                   I. Data
+
+The starting positions were different
+
+The bars show how common each option was. The right column tells us why a straight
+comparison could mislead. Caseworkers gave their lowest rating to 45.5 per cent of people
+entering E2, compared with 19.6 per cent of non-participants. Some later differences may
+therefore reflect earlier disadvantages.
+
+Background The last column is the percentage within each programme with LMP_CW equal to 1. The bar
+lengths and percentage shares use all 80,000 jobseekers. The programmes comprise two training options and
+two employment options.
+
+Source partition.csv and descriptive.csv. Full file grouped by PTYPE, with LMP_CW equal to 1.
+
+SLIDE 4 / Duration                                                                                        I. Data
+
+Duration and follow-up need separate checks
+
+Retraining was planned to last ten to twenty-seven months. Yet every longer record in the
+highlighted group still showed unemployment in the sixteenth quarter. Participation can
+count as unemployment. We therefore compare outcomes at several calendar dates and
+avoid guessing when anyone finished.
+
+Examiner Does this prove that the duration unit is wrong?
+
+No. All 7,841 T2 training cases have status 2 throughout the first DURAT quarterly observations, starting in
+Q1 19X3. That striking pattern warrants checking with the data provider. It does not identify actual
+attendance or completion.
+
+Background We joined the saved partition by person, checked recorded programme codes and counted T2
+cases with DURAT at least 16 and EMPLX6_4 equal to 2. The 5,265 cases are a subset of the 7,841.
+
+Source ALMP codebook. Training rows of ALMP_data_D.csv linked to splits.csv. Calculation in evidence.py.
+
+                                              2
+SLIDE 5 / Before referral                                         I. Data
+
+Why these controls matter
+
+A weak local labour market could make a referral more likely and a job harder to find. Our 33
+controls cover several such influences. We also reserve 16,000 people for testing. Before we
+use any of this information for a decision, we need to explain what makes a comparison
+credible.
+
+Background The history block includes eight quarterly employment records, eight earnings records and
+three summaries before 19X1. SPECIA_CW indicates contact with a caseworker with additional programme
+resources. We assume these assessments precede treatment. The permitted tree inputs form a separate,
+shorter list.
+
+Source Programme codebook, exam.toml features and partition.csv.
+
+SLIDE 6 / Causal assumptions
+What would make these comparisons credible?
+
+SLIDE 7 / Identification                                          II. Causal assumptions
+
+A random sample can still have selective participation
+
+Take two people with similar work histories. One joins E2 and one enters no programme. We
+only see the two green cells. If a caseworker knew the first person had worse prospects, the
+gap could reflect selection. Three assumptions let us argue for a causal interpretation.
+
+Background Lecture 3 calls this combination of assumptions unconfoundedness. For a five-way comparison
+each option needs a positive chance at each profile we include. Random sampling alone cannot ensure this.
+
+Source SECO brief, p. 1. Programme codebook, sampling description. Lecture 3, slides 7–8.
+
+                                             3
+SLIDE 8 / Common causes                                                                      II. Causal assumptions
+
+What the independence assumption asks of the data
+
+Read the formula as a claim about similar people. Once we account for their recorded
+characteristics, the programme they join should tell us nothing more about their potential
+outcomes. Work histories make that more plausible. Health problems known only to the
+caseworker could still undermine it.
+
+Examiner Can we test this directly?
+No. We can check measured balance after weighting. We never observe all the alternative outcomes
+needed to verify independence.
+
+Source Lecture 3, slides 7–8. Control set in exam.toml. Balance diagnostics in balance.csv.
+
+SLIDE 9 / Common support                                                                     II. Causal assumptions
+
+The comparison changes the population
+
+Look at the university row. Graduates received only T1 or no programme. We can compare
+those two options separately, with a gain of about 21 percentage points for T1. For all five
+options, the probability screen leaves 46,720 people. Our main effects apply to that narrower
+population.
+
+Examiner Does an empty cell mean that a programme is forbidden?
+No. It means these records offer no direct comparison in that cell. The separate graduate estimate uses the
+two observed options and its own overlap check.
+
+Background The three empty graduate cells account for 9,694 exclusions. A further 7,586 non-graduates fail
+the one per cent minimum. The two-option estimate for graduates is +20.99 points, with a 95% interval from
+19.52 to 22.46.
+
+Source degree_cells.csv, profiles.csv and overlap.csv. effects.csv, university, employment9, T1 versus None.
+
+                          4
+SLIDE 10 / Exogeneity                                      II. Causal assumptions
+
+What recorded participation tells us
+
+The line separates information available before referral from what happens afterwards. All
+3,731 people with cancellation flags appear in the no-programme group. That matters for
+interpretation. We compare recorded participation, and we now ask how employment and
+earnings differ under each option.
+
+Examiner What else makes a treatment effect interpretable?
+
+Consistency means that the observed outcome equals the potential outcome under the recorded
+programme. We assume one person’s referral has limited effects on others. Large-scale expansion could
+displace workers and break that assumption.
+
+Background If an offer or cancellation affects subsequent behaviour even without participation, the
+no-programme group can contain distinct experiences. Prior caseworker information must also genuinely
+precede the decision.
+
+Source Lecture 3, slides 7–8. ALMP codebook and ALMP_data_D.csv, any C_T1 to C_T4 flag by PTYPE.
+
+SLIDE 11 / Average programme effects
+We can now compare each programme with non-participation.
+
+SLIDE 12 / Average effects                                 III. Average programme effects
+
+The answer depends on when we look
+
+With the assumptions in place, consider vocational retraining. Compared with no programme,
+employment is almost 50 percentage points lower in Q4 19X6, then 11 points higher in Q4
+19X9. Training could temporarily limit job search, a form of lock-in. We therefore show several
+dates and assess earnings separately.
+
+Examiner Can we isolate the effect of programme length?
+No. T2 versus T1 and E2 versus E1 compare whole programmes whose content and duration differ. The
+three observations are snapshots. They cannot tell us whether the later gains offset earlier losses.
+
+Source Q04 effects.csv, common population, T2 versus None, employment3, employment6 and employment9. ALMP
+codebook, quarterly outcomes.
+
+                            5
+SLIDE 13 / Estimation                            III. Average programme effects
+
+Correct the predictions using observed outcomes
+
+Start with the predicted outcome. The fraction corrects it using the errors we can observe. We
+rotate three folds among 51,200 development cases and use development models to predict
+the 12,800 validation cases. Pooling these scores lets us compare two options for the same
+profiles without fitting to anyone’s own outcome.
+
+Examiner Why use both models?
+Under the causal assumptions, the estimator can remain consistent if either the outcome or the
+participation model is correct. Neither model repairs hidden confounding or missing support.
+
+Background For Q4 19X9 we fit one five-class referral model, five employment classifiers and five earnings
+regressions per split. Boosting uses 80 iterations, up to 15 leaves, at least 40 cases per leaf, learning rate 0.08
+and L2 penalty 2. Early stopping is off. Outcome regression alone uses the same predictions without the
+residual correction.
+
+Source Q02 partition.csv, Q04 effects.csv, exam/seco.py, exam/seco_effects.py and configs/exam.toml.
+
+TECHNICAL REFERENCE                                         SLIDES 13 AND 14
+
+How many boosted models did we fit?
+
+The first three columns count fits for the effect estimates. We rotated three development folds and used all
+development cases for a fourth fit to predict validation outcomes. The test column counts models trained on all
+64,000 training cases for policy evaluation.
+
+Target                               Q4 19X3 Q4 19X6 Q4 19X9 Test Total
+
+Referral probabilities               4 shared across dates                                            1              5
+Employment
+Earnings                             8           20         20 5 53
+
+                                     8           20         20 0 48
+
+Why fewer models in 19X3? Employment and earnings were constant for T2, E1 and E2 within each
+learning sample. We used those constants directly. Only T1 and no programme required a fit for each
+outcome. That gives eight fits per outcome across four splits.
+
+What gets counted? The 100 fits for effects and six for testing use scikit-learn’s
+HistGradientBoostingClassifier and HistGradientBoostingRegressor. We count each fitted
+estimator once. Subgroup averages, outcome regression and AIPW reuse the predictions. The forest check
+and policy trees are separate.
+
+Source Derived model-counts.csv. The build checks the 30 prediction checkpoints and counts outcomes with variation in
+the original learning samples using the rule in exam/seco.py.
+
+                        6
+SLIDE 14 / Model specifications         III. Average programme effects
+
+Which models did we actually fit?
+
+Read the first three rows together. We predict referrals once per split and fit separate
+employment and earnings models for each option. The two random forest rows help the
+causal forest compare similar jobseekers. The referral rules use the boosted employment
+predictions.
+
+Examiner Did we fit Lasso or Ridge?
+
+No. The L2 penalty shrinks the values in boosted tree leaves. The forest package’s optional Ridge
+adjustment was switched off. The column labelled “Boosted only” shows outcome regression. It uses the
+same predictions as AIPW without the residual correction.
+
+Background The centring forest predicts employment from baseline information. Five classifiers predict
+employment by option for nearest-neighbour matching. Both types of random forest consider the square root
+of the feature count at each split. The causal forest uses separate samples for splits and estimation, with a
+minimum of 60 cases per leaf and five per option. Fit counts are on the preceding page.
+
+Source exam/seco.py and seco_mcf.py. Forest design.json and work/txtFileWithOutput.txt. mcf 0.11.0,
+mcf_forest_data.py and mcf_estimation_generic.py. Tree rules.csv.
+
+SLIDE 15 / Employment                   III. Average programme effects
+
+Read the direct comparisons separately
+
+Read across the T1 row. The main estimate, the outcome regression and the forest all suggest
+an employment gain of about 17 points. The last two rows compare whole programmes. Our
+main estimate puts T2 almost six points below T1 and E2 almost 25 points below E1.
+
+Examiner Does this establish a complete ranking?
+No. Our primary analysis tests two within-family contrasts directly. Separate intervals against no
+programme cannot test a difference between two programmes.
+
+Background The boosted estimate averages the predicted employment differences. AIPW adds a residual
+correction. The five-treatment forest uses a different set of profiles for averaging. Its own intervals appear on
+slide 47. All intervals treat support as fixed.
+
+Source Q04 effects.csv, employment9, common, estimate and plugin. MCF ate.csv, the same six contrasts.
+
+                                   7
+SLIDE 16 / Earnings                                     III. Average programme effects
+
+Check what the earnings measure captures
+
+T2 adds about 411 a month relative to T1 despite lower employment. Look across E1. Its
+positive average combines a loss for men and a gain for women. The earnings records below
+raise a concern about comparability with non-participants, so we use employment to guide
+referrals.
+
+Examiner Why keep these amounts?
+
+The data do not tell us which entries to change. Restricting the sample to employed people would also
+select on an outcome participation could change. The direct contrast uses unrounded scores, so
+subtracting the rounded values above can give a different answer.
+
+Background AIPW and outcome regression both cover earnings. The forest covered employment only. The
+two sex columns average the same AIPW contrasts within each group. See slide 49 for intervals and direct
+tests.
+
+Source Q04 effects.csv, earnings9 and employment9. Q01 outcomes.csv. Derived sex_effects.csv, earnings9.
+
+SLIDE 17 / Who benefits?
+Do these averages tell the same story for everyone?
+
+SLIDE 18 / Who benefits?                                IV. Who benefits?
+
+Look inside the averages
+
+Work experience might matter more later in a career if a jobseeker needs to renew contacts
+with employers. We first compared groups by qualification, age and past unemployment. We
+then added an exploratory comparison by sex. Within each group the benchmark is still no
+programme.
+
+Examiner Is this a test of why effects vary?
+These are economic hypotheses. An age difference in programme effects could reflect other characteristics
+that vary with age. We cannot isolate a mechanism or a causal effect of age.
+
+Background The codebook describes the average months of registered unemployment in the ten years
+before 19X1. We use the recorded value without annualising it.
+
+Source Q05 gates.csv and derived sex_effects.csv. ALMP codebook, SEX and UNEM_X0. HSG Lecture 4.
+
+                                                     8
+SLIDE 19 / Direct tests                                                        IV. Who benefits?
+
+Test the gap itself
+
+Each test compares two programme effects directly. The three original splits give twelve
+employment tests per method. We keep the later sex comparisons separate and adjust across
+both employment and earnings. The figure on the right concerns predicted effects for
+individual profiles, which are much harder to verify.
+
+Examiner Could identical effects have different significance labels?
+Yes. Even the same point estimate can have a wider interval in a smaller group. Testing the difference
+directly accounts for uncertainty in both estimates.
+
+Background Holm adjusts the p-values separately for each method. The displayed confidence intervals
+remain pointwise. Individualised estimates use differences between predicted conditional means.
+
+Source Q05 differences.csv, iate.csv and derived sex_gaps.csv. HSG Lecture 4.
+
+SLIDE 20 / Group estimates                                                     IV. Who benefits?
+
+Read the age and sex rows separately
+
+The age rows show much larger work experience gains for older jobseekers. Now look at the
+bottom two rows. T1 raises estimated employment by 27 points for men and less than one
+point for women. For E1 the larger gain is among women. These are exploratory comparisons.
+
+Examiner Do these results justify assigning programmes by sex?
+No. These are group averages. Other characteristics vary with sex, and any use in a decision needs separate
+scrutiny.
+
+Background All four age gaps and three qualification gaps pass the original Holm test. None of the
+unemployment gaps does. For T1 the women-minus-men gap is −26.62 points with a pointwise 95% interval
+from −29.05 to −24.19. The sex split was added after the original analysis.
+
+Source Q05 gates.csv and differences.csv. Derived sex_effects.csv and sex_gaps.csv from the same supported AIPW
+scores.
+
+                            9
+SLIDE 21 / Forest check                                    IV. Who benefits?
+
+Compare the signs and the sizes
+
+We used a Modified Causal Forest to check the main employment findings. Each pair shows
+two estimates against no programme. They agree closely on T1, at about 17 percentage
+points. For E2, both point towards a loss, but the forest suggests a smaller one.
+
+Examiner Is this independent confirmation?
+The methods share training data and causal assumptions. They also average over different profiles, so we
+cannot attribute every difference to the estimator.
+
+Background Of 46,720 cases, 11,680 support local centring and 35,040 remain for forest construction and
+leaf estimation. Separate observations determine splits and estimate leaf outcomes. The forest sees only
+baseline characteristics for supported test profiles.
+
+Source Q04 effects.csv, employment9, common population. MCF ate.csv and RESULTS.md, forest design.
+
+SLIDE 22 / Work experience                                 IV. Who benefits?
+
+The age gap is clearer than the effect for younger people
+
+The bottom pair puts the age gap at nearly 26 points with AIPW and 18 with the forest. Both
+methods suggest sizeable gains for older people. For younger people the estimates fall on
+opposite sides of zero. How can we use these differences to improve actual referrals?
+
+Examiner How can both tests detect a gap?
+
+The estimated gain for older people far exceeds either estimate for younger people. The direct forest
+contrast uses differences in forest weights to account for shared training data. These are programme
+effects within age groups.
+
+Background The three additional forest findings concern qualifications for T2 and unemployment history
+for E1 and E2. Each is about one point. The forest serves as a check and plays no role in policy selection.
+
+Source Q05 and MCF gates.csv and differences.csv, E1 age rows and the two sets of adjusted p-values.
+
+                                 10
+SLIDE 23 / Referral policy
+Let’s turn those estimates into a decision a caseworker can make.
+
+SLIDE 24 / Decision                                                V. Referral policy
+
+Turn differences in effects into a referral
+
+We have seen who benefits. Now imagine a caseworker comparing these five forecasts for
+one person. If no programme comes out ahead, that is a real option. The unrestricted rule
+compares all supported forecasts. A tree makes the decision easier to explain by asking just a
+few questions.
+
+Examiner Did the forest choose the referrals?
+No. We used the original boosted predictions for the policy. The forest checked the employment effects.
+
+Background The choice set contains options observed for the person’s qualification in development. We
+then check the proposed action’s propensity.
+
+Source HSG Lecture 5, slides 15–16 and 24–33. Group D, seco_policy.py, functions _tree and _allocate.
+
+SLIDE 25 / Sample design                                           V. Referral policy
+
+Protect the test comparison
+
+The green band on the left shows the development group. Each person’s forecast comes from
+a model fitted on other people. We then compare rules on the smaller validation group. Only
+after we freeze our choice do we use the sixteen thousand people on the right to estimate the
+gain.
+
+Background We stratified by programme with seed 42 for testing, 43 for validation and 44 for the three
+folds. We checked up to ten quantiles per numerical input and all qualification partitions. Each leaf needs an
+option observed for every qualification it contains. Below the probability threshold we use the forecast under
+the original referral.
+
+Source Group D, seco.py and seco_policy.py. Training and test counts in policy_comparison.csv. Validation count in
+validation.csv.
+
+                             11
+SLIDE 26 / Selection                                                                               V. Referral policy
+
+Choose on validation, then freeze the rule
+
+The bottom row shows the largest estimated gain, just over twenty-two percentage points.
+The shallower tree never splits. It recommends T1 to everyone. The unrestricted rule has both
+more information and more flexibility, so we cannot separate their contributions here. We
+took that rule forward to the test.
+
+Examiner Why test again?
+Selecting the highest validation estimate can make it optimistic. The test people played no part in that
+choice.
+
+Background Depth is a maximum. At depth three, only 1,404 development cases receive T2 before support
+checks. The appendix gives the exact conditions.
+
+Source Original selection, validation.csv and tree_rules.csv. Counts sum n_fit by programme within depth.
+
+SLIDE 27 / Test result                                                                             V. Referral policy
+
+Compare the chosen rule with actual referrals
+
+Look at the green test row. About seventy-two per cent were employed under the original
+referrals. Under our chosen rule we estimate around ninety-three per cent. That gives a gain
+of 20.69 percentage points. The upper row is the requested training comparison, which can be
+optimistic.
+
+Examiner How certain is the gain?
+The 95% interval runs from 19.59 to 21.79 points, conditional on the fitted rule and causal assumptions.
+Hidden confounding could still matter.
+
+Background For each test person subtract observed employment from the doubly robust score of the
+proposed option. Three deferrals contribute zero gain. Use the standard deviation of these paired differences
+divided by the square root of 16,000.
+
+Source Group D, policy_comparison.csv, Training and Test rows. Paired gains use unrounded scores.
+
+                        12
+SLIDE 28 / Follow-up                                                                             V. Referral policy
+
+Compare inputs at the same depth
+
+Compare the green dots at depth two. Adding age and schooling raises the estimated gain by
+about five percentage points. Allowing that tree another level changes its estimate by just five
+hundredths of a point. We investigated these alternatives after seeing the original test, so this
+is exploratory evidence.
+
+Examiner Can we declare a new winner?
+No. The Exploratory depth-three tree has the largest tree estimate, but a fresh evaluation is needed. These
+estimates cannot isolate a causal benefit of using sex.
+
+Background The Extended versus Current interval uses paired scores on the same people. The change with
+depth is descriptive.
+
+Source Tree supplement, values.csv and paired.csv, Test rows. Depth change is Extended depth 3 minus depth 2 before
+rounding.
+
+SLIDE 29 / Pilot candidate                                                                       V. Referral policy
+
+Follow one path through the tree
+
+Take someone aged forty-two with schooling code nine. Go right at the age question, then
+left at the schooling question. That takes us to work experience, subject to support. We would
+consider this rule for a pilot because the caseworker and jobseeker can check both steps
+together.
+
+Examiner Why choose this example?
+Extended depth two is easy to explain. Exploratory depth three has the highest tree estimate, while the
+unrestricted rule won the original validation comparison.
+
+Background Schooling code 8 means no degree. Leaf counts describe development cases before checks.
+The test gain applies to the whole rule, including one deferral.
+
+Source Tree supplement, rules.csv and values.csv, Extended depth 2. ALMP data codebook, SCHOOL.
+
+                                  13
+SLIDE 30 / Capacity                               V. Referral policy
+
+Translate shares into places
+
+Follow the T1 line from the brown square to the green circle. We would need over ten
+thousand places for this sample, up from roughly three thousand. These are hypothetical
+referrals. The simpler tree would also expand demand, so we need to know what Swiss
+providers can actually deliver.
+
+Examiner Would employment gains survive that expansion?
+The estimates assume programmes remain comparable as participation changes. Congestion, displacement
+and changes in quality could reduce gains.
+
+Background The chart shows only the unrestricted rule. The Extended depth-two tree would send 62.58% of
+test cases to T1.
+
+Source Group D, shares.csv and policy_comparison.csv, Test rows. Tree supplement, shares.csv, Extended depth 2.
+
+SLIDE 31 / Access                                 V. Referral policy
+
+Separate employment gains from allocation shares
+
+The unrestricted rule has positive estimated gains for both men and women. Now look at the
+separate tree on the right. It sends every man to T1 and about four in five women to E1.
+
+Examiner Does this establish discrimination?
+No. These are different policies and different measures. The allocation pattern warrants a review of inputs
+and access. Even the Extended tree uses predictions that depend on sex.
+
+Source Group D, subgroups.csv, Sex rows and all nine point estimates. Tree supplement, by_sex.csv, Exploratory depth 3,
+T1 and E1 shares.
+
+                              14
+SLIDE 32 / Conclusion
+
+We recommend a Swiss pilot of the two-question rule against usual referrals, with checks on access and
+caseworker overrides.
+
+TECHNICAL APPENDIX                                          DISCUSSION ONLY
+
+Where to turn for questions
+
+Stop the talk at slide 32. Use the appendix if asked. The numbers below open the relevant audience slides.
+
+Who entered each programme and why check earnings?                   33
+How much does the overlap threshold matter?                          34
+What happened at earlier dates?                                 35, 36
+Why combine predictions and inverse weighting?                       37
+Which groups differ and how uncertain are the predictions?  38, 39, 40
+What exactly would the other trees recommend?               41, 42, 43
+How sensitive is the policy gain to large weights?                   44
+Who gains and where would we need more places?                  45, 46
+How do the three employment estimates compare?                       47
+How do programme effects differ by sex?                         48, 49
+What sources and software did we use?                                50
+
+                    15
+SLIDE 33 / A1 · Programme entry       Technical appendix
+
+How do the two populations differ?
+
+The first table describes everyone at entry. E2 participants had the lowest prior earnings and
+the worst assessed prospects. The second uses training outcomes only. All 8,715 people out
+of work in the no-programme group had positive earnings. They made up 31.27% of the
+27,871 controls. In the other groups the count was zero. Recoding earnings would impose an
+unverified assumption about timing or coverage.
+
+Source ALMP data dictionary, pp. 1–2. Group D descriptive.csv uses SEX = 1, VOC_DEG = 0, EARN_X0 and LMP_CW = 1.
+Q01 outcomes.csv, rows for 19X9.
+
+SLIDE 34 / A2 · Common support        Technical appendix
+
+What do these checks establish?
+
+We compare each programme group with the common population on every baseline control.
+Weighting makes those means much closer. It cannot tell us whether unobserved motivation
+matches too. T2 changes the most under the stricter screen. The separate policy check on
+slide 44 keeps everyone and changes only the residual weights.
+
+Source Q03 profiles.csv, degree_cells.csv and balance.csv. Q04 effects.csv, employment9 on common support. Changes
+use strict_estimate minus estimate before rounding.
+
+SLIDE 35 / A3 · Employment            Technical appendix
+
+Could this be temporary lock-in?
+
+It could. The codebook includes programme attendance in unemployment. All 5,265 training
+cases with T2 duration at least 16 had status 2 in the sixteenth quarter. All 7,841 T2 cases kept
+that status through the first DURAT quarters, although the codebook specifies months. We
+cannot infer actual completion dates. In 19X3 nobody in T2, E1 or E2 recorded employment,
+so the E2 versus E1 score has no sample variation.
+
+Source Q04 effects.csv, employment3, employment6 and employment9. Q01 outcomes.csv. Group D split, T2 training
+rows and quarterly employment statuses. Codebook p. 1.
+
+                                  16
+SLIDE 36 / A3 · Earnings                                Technical appendix
+
+Do higher final earnings imply a net financial return?
+
+No. We would need earnings between these dates and programme costs to make that
+calculation. T2 and the two work programmes recorded zero earnings throughout their
+groups in Q4 19X3. That explains their identical early contrasts. The unusual earnings among
+non-employed controls also make comparisons with no programme harder to interpret.
+
+Source Q04 effects.csv, earnings3, earnings6 and earnings9, common population. Q01 outcomes.csv, monthly means.
+Values rounded to whole local currency units.
+
+SLIDE 37 / A4 · Estimation                              Technical appendix
+
+Where does the protection come from?
+
+If the outcome model is correct, the weighted residual averages to zero. If the probability
+model is correct, the residual can correct systematic prediction error. This argument assumes
+a fixed target, conditional independence, overlap and baseline controls unaffected by
+participation. Cross-fitting limits overfitting. The normal interval also needs sufficiently
+accurate nuisance estimates and independent observations. It omits uncertainty from
+choosing the support screen.
+
+Source Q04 effects.csv, employment9, plugin and estimate. exam/seco_effects.py, scores and estimate. HSG Lecture 3,
+slides 7–8.
+
+SLIDE 38 / A5 · Group effects                           Technical appendix
+
+How should we read these intervals?
+
+Read down the E1 column to compare age groups. The younger estimate is slightly negative
+and the older one is strongly positive. Both are comparisons with no programme. They do not
+estimate what would happen if the same person became older. Each person appears once in
+each of the three pairs of groups.
+
+Source Q05 gates.csv, six groups by four programmes. Below university means a vocational degree below university
+level.
+
+                               17
+SLIDE 39 / A5 · Direct comparisons                    Technical appendix
+
+Are the extra forest findings important in practice?
+
+The forest detects three more differences, each close to one percentage point. Compare that
+with the much larger age gradient for E1. Precision and economic importance answer different
+questions. For AIPW we subtract disjoint group means and add their variances. The forest has
+its own uncertainty estimates. Each method has a separate family of twelve Holm tests.
+
+Source Q05 and MCF differences.csv matched by feature, option and direction. Tests use unrounded p-values. A
+displayed endpoint of zero may reflect rounding.
+
+SLIDE 40 / A6 · Predicted effects                     Technical appendix
+
+How widely do the predictions vary?
+
+For work experience, the primary model predicts a loss of 34.38 points at the tenth percentile
+and a gain of 36.69 at the ninetieth. The median gain is 19.43 points. Prediction error can
+widen that range and smoothing can narrow it. The forest also averages over different
+profiles. We never observe the same person under both options.
+
+Source Q05 iate.csv, out-of-fold and validation outcome predictions. MCF iate.csv, supported test profiles. Both provide
+p10, median, p90 and negative_pct.
+
+SLIDE 41 / A7 · Current rules                         Technical appendix
+
+Where does the original tree recommend T2?
+
+Depth is a maximum. At depth two the tree makes no split. At depth three, T2 requires all
+three conditions. The person holds a vocational degree below university level, prior monthly
+earnings are at most 4,019 and prior unemployment exceeds 22 months. The other 49,796
+development cases go to T1 before safeguards. The comparison below uses paired
+differences for the same 16,000 test cases.
+
+Source Tree supplement rules.csv, Current, and paired.csv, Test, Extended minus Current. Original Q06 tree_rules.csv.
+
+                                    18
+SLIDE 42 / A7 · Extended rules                       Technical appendix
+
+What changes with an extra split?
+
+The deeper rule first looks at prior monthly earnings. Up to and including 4,913, the shallower
+age and schooling paths still apply. Above that threshold, graduates receive T1. Among the
+others, schooling codes at most ten lead to E1. The paired comparison below changes the
+allowed variables at a fixed depth. It does not test whether adding a level improves
+performance.
+
+Source Tree supplement rules.csv, Extended, and paired.csv, Test, Exploratory minus Extended. Both depth limits use the
+same minimum leaf size of 1,280.
+
+SLIDE 43 / A7 · Exploratory rules                    Technical appendix
+
+Why bring this rule to a policy discussion?
+
+At depth two all women without a university degree go to E1. Depth three adds an earnings
+threshold of 5,710. The rule sends all men to T1 before safeguards. The pattern raises an
+access question. Because we examined these alternatives after the original test, the intervals
+cannot establish a new winner or isolate a causal contribution from sex.
+
+Source Tree supplement rules.csv, Exploratory, and paired.csv, Test, Exploratory minus Current. The interval uses each
+person’s difference in policy scores.
+
+SLIDE 44 / A8 · Evaluation weights                   Technical appendix
+
+Why do only some observations receive a correction?
+
+We can observe the residual for a proposed option only when that option matches what
+happened. We weight those matches by the inverse referral probability. The Kish effective size
+divides the squared sum of weights by the sum of squared weights. The estimated gain moves
+little under clipping, but that cannot rule out hidden confounding. The test interval treats the
+fitted rule as fixed.
+
+Source Q07 RESULTS.md discussion of matches and weights, policy_comparison.csv and weight_sensitivity.csv. The score
+uses the predicted outcome plus the weighted residual.
+
+                                    19
+SLIDE 45 / A9 · Employment gains                                                                   Technical appendix
+
+Are these subgroup differences statistically established?
+
+Each row estimates the gain of the entire unrestricted rule over historical referrals within that
+group. For instance, young people gain about 23 points on average. These intervals concern
+individual rows. We have no direct test here of whether gains differ by age. The screens
+overlap and we have made no multiplicity adjustment for them.
+
+Source Q08 subgroups.csv. Each of the four separate classifications covers all 16,000 test cases.
+
+SLIDE 46 / A9 · Referral shares                                                                    Technical appendix
+
+Why is there one E2 referral under the simple tree?
+
+That case is the single deferral. The tree itself recommends only T1, T2 or E1. At test time the
+safeguard keeps the observed E2 allocation. Likewise, three deferrals already appear in the
+unrestricted totals. These are referral shares, distinct from estimated changes in employment.
+We need local costs and capacity before expanding either rule.
+
+Source Q08 shares.csv and policy_comparison.csv from Q07. Tree supplement shares.csv and values.csv, Test, Extended
+depth 2. Counts equal unrounded shares times 16,000 divided by 100.
+
+SLIDE 47 / A10 · Employment models                                                                 Technical appendix
+
+What did each estimator use?
+
+We average the difference between two boosted employment forecasts for each person. AIPW
+corrects those forecasts using the five-way referral probabilities. The forest estimates effects
+using 120 trees. It averages over different profiles, so differences between columns also reflect
+population composition. All three place the T1 employment gain close to 17 points.
+
+Source Q04 effects.csv, employment9, common, estimate and plugin. MCF ate.csv, matched by comparison. Slide 34
+changes the support threshold.
+
+                                    20
+SLIDE 48 / A11 · Employment              Technical appendix
+
+How was the sex gap calculated?
+
+Within each sex we average the programme score minus the no-programme score. We
+subtract the men’s mean from the women’s and add the two sampling variances because the
+groups are disjoint. For E1 the gap is 24.85 points. The forest rows summarise predictions on
+test profiles. The forest supplied no sex-specific standard errors.
+
+Source Derived sex_effects.csv, sex_gaps.csv and sex_forest_profiles.csv. Forest predictions.csv matched to supported
+test positions.
+
+SLIDE 49 / A11 · Earnings                Technical appendix
+
+Why treat these results as exploratory?
+
+The E1 difference between women and men is about 1,985 per month. The estimates reuse
+the original predictions. We added this comparison after looking at the results. Adjusting for
+eight tests addresses multiple comparisons within this set, but cannot remove concerns about
+measurement, hidden confounding or the timing of our choice.
+
+Source Derived sex_effects.csv and sex_gaps.csv, earnings9. Q01 outcomes.csv provides the measurement check.
+
+SLIDE 50 / A12 · Sources                 Technical appendix
+
+How can we trace the evidence?
+
+The task defines the decision, and the codebook gives the timing and coding. Lecture 3
+guides the causal assumptions. Lecture 4 separates group effects from individual predictions.
+Lecture 5 frames the referral problem. We used the boosted models for policy learning and
+evaluation. The forest provides a separate check on employment effects.
+
+Source SECO_Task_and_Recommended_Steps.pdf, ALMP_data_info (1).pdf, ALMP_data_D.csv, HSG lecture slides 3–5,
+assessment manifest software versions and forest supplement.
+
+                                 21
+HSG / GROUP D                                               SPEAKER REFERENCE
+
+Questions and evidence
+
+The main talk ends with the Swiss decision on slide 32. The tables below include the appendix and identify the
+files behind each finding.
+
+The manager’s questions                Slides               Evidence below
+                                       1–16, 33–37, 47      Q01–Q04, especially effects.csv
+Decision
+                                       18–22, 38–40, 48–49  Q05 and the forest supplement
+Do the programmes improve              24–32, 41–46         Q06–Q08 and the tree supplement
+employment or earnings?
+Who benefits most?
+Whom should we refer, and what should
+Switzerland do?
+
+Assignment steps and aggregate files
+
+Step or check              Slides                 Files in the corresponding export
+
+Q01 · Outcomes             1–4, 12, 16, 33        outcomes.csv and the linked duration check below
+Q02 · Sample and controls  1–5, 10, 25, 33        partition.csv, exam.toml and descriptive.csv
+Q03 · Identification       7–10, 34               degree_cells.csv, profiles.csv, overlap.csv, balance.csv
+Q04 · Programme effects    9, 12–16, 34–37, 47    effects.csv, including stricter support and outcome
+                                                  regression. Derived model-counts.csv
+Q05 · Heterogeneity        18–22, 38–40           gates.csv, differences.csv, iate.csv
+Forest · Q05 check         14–15, 21–22, 39–40,   ate.csv, gates.csv, differences.csv, iate.csv, RESULTS.md
+                           47
+Sex · Exploratory          16, 18–20, 48–49       Derived sex_effects.csv, sex_gaps.csv and
+                                                  sex_forest_profiles.csv
+Q06 · Rule selection       24–26, 41              validation.csv, tree_rules.csv
+Q07 · Policy value         27, 44                 policy_comparison.csv, weight_sensitivity.csv, main
+                                                  RESULTS.md
+Trees · Follow-up          14, 28–29, 31, 41–43,  rules.csv, paired.csv, values.csv, shares.csv, by_sex.csv,
+Q08 · Swiss decision       46                     frozen.json
+                                                  shares.csv and subgroups.csv
+                           30–32, 45–46
+
+Source run 20261214T074257Z-assessment-fe7f7616
+
+Use each question’s export directory in manifest.json. The forest and tree exports are identified by
+mcf/export.json and trees/export.json. Slide 50 lists the course references.
+
+Additional checks The local build script evidence.py joins ALMP_data_D.csv with the seco/split checkpoint’s
+splits.csv on PERS and checks PTYPE. It calculates the full-sample descriptive.csv, counts cancellation flags and
+tests the T2 duration pattern on training cases. The sex comparisons use the original propensity and outcome
+checkpoints in fold order. The forest uses positions in the same split. No model is refitted.
+
+                                                  22
+

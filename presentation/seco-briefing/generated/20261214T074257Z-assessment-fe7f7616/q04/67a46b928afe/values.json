@@ -1,0 +1,33 @@
+{
+  "metric": "Largest estimate vs none",
+  "point": "+16.99",
+  "units": "T1 − None · pp in Q4 19X9",
+  "interval": "95% CI [+15.86, +18.11]",
+  "population": "Five-way n = 46,720",
+  "summary": "Use all five PTYPE options separately on the same overlap population (n = 46,720).\nThe separate graduate T1 contrast requires support for both T1 and no programme (n = 9,694).\nThe lecture exercise pools programmes. Instead use the multi-action version of Lecture 3's\ndoubly robust score from Lecture 5, which reuses the assignment model and supplies paired inference\nfor every contrast and subgroup. Fit arm-specific histogram boosting with 80 iterations,\nup to 15 leaves and minimum leaf size 40. Predict status 1 probabilities and mean recorded pay.\n\nFor option a the out-of-fold score is μₐ(X) + 1(D=a)(Y − μₐ(X))/pₐ(X).\nAverage the within-person score difference for each comparison. This identifies the mean potential\noutcome difference under Q03's assumptions if either nuisance component is consistently estimated.\nThe 95% pointwise intervals use the standard deviation of the paired scores divided by √n.\nThey assume independent people, adequate overlap and sufficiently fast joint nuisance convergence.\nThey treat the estimated support set as given. Trimming uncertainty and dependence within offices\nmay widen uncertainty. The many contrasts are exploratory. Positive values favour the first option.\nT2 versus T1 and E2 versus E1 compare packages including duration and content.\n\n**Employment (pp) · estimate [95% CI]**\n\n| Contrast | Q4 19X3 | Q4 19X6 | Q4 19X9 |\n|---|---:|---:|---:|\n| T1 − None | -39.35 [-40.26, -38.43] | +13.93 [+12.76, +15.09] | +16.99 [+15.86, +18.11] |\n| T2 − None | -42.88 [-43.68, -42.09] | -49.82 [-51.36, -48.27] | +11.30 [+9.61, +13.00] |\n| E1 − None | -42.88 [-43.68, -42.09] | +4.46 [+3.18, +5.74] | +10.47 [+9.25, +11.69] |\n| E2 − None | -42.88 [-43.68, -42.09] | -50.91 [-52.53, -49.29] | -14.46 [-16.49, -12.44] |\n| T2 − T1 | -3.54 [-3.99, -3.08] | -63.74 [-65.35, -62.14] | -5.68 [-7.41, -3.96] |\n| E2 − E1 | +0.00 [+0.00, +0.00] | -55.37 [-57.14, -53.60] | -24.93 [-27.02, -22.84] |\n| T1 − None (univ.) | -46.82 [-48.16, -45.47] | +19.57 [+18.03, +21.11] | +20.99 [+19.52, +22.46] |\n\nQ4 19X9 intervals above zero versus non-participation — T1, T2, E1.\n\nQ4 19X9 intervals below zero versus non-participation — E2.\n\nQ4 19X9 intervals including zero versus non-participation — none.\n\n**Earnings (local currency per month) · estimate [95% CI]**\n\n| Contrast | Q4 19X3 | Q4 19X6 | Q4 19X9 |\n|---|---:|---:|---:|\n| T1 − None | -3044.42 [-3062.12, -3026.71] | -2.06 [-37.31, +33.19] | +628.48 [+590.42, +666.55] |\n| T2 − None | -3165.66 [-3174.56, -3156.76] | -2656.26 [-2715.63, -2596.90] | +1039.60 [+951.07, +1128.13] |\n| E1 − None | -3165.66 [-3174.56, -3156.76] | -445.91 [-489.97, -401.86] | +509.62 [+461.87, +557.37] |\n| E2 − None | -3165.66 [-3174.56, -3156.76] | -2863.96 [-2923.90, -2804.01] | -1346.75 [-1438.56, -1254.93] |\n| T2 − T1 | -121.24 [-136.70, -105.78] | -2654.21 [-2722.98, -2585.43] | +411.11 [+315.25, +506.97] |\n| E2 − E1 | +0.00 [+0.00, +0.00] | -2418.04 [-2491.97, -2344.12] | -1856.36 [-1958.92, -1753.81] |\n| T1 − None (univ.) | -5103.15 [-5156.33, -5049.98] | +737.13 [+660.88, +813.38] | +1713.20 [+1630.03, +1796.37] |\n\nQ4 19X9 intervals above zero versus non-participation — T1, T2, E1.\n\nQ4 19X9 intervals below zero versus non-participation — E2.\n\nQ4 19X9 intervals including zero versus non-participation — none.\n\nEarly employment intervals below zero versus none — T1, T2, E1, E2. An early decline is consistent\nwith time spent in programmes, but does not prove lock-in. The largest long-run employment point estimate\ndoes not establish that one programme dominates. Earnings can change through employment, hours or pay.\nFor long-run employment against none, the largest absolute gap from outcome regression alone is 1.76 pp.\nRequiring 2.5% support in each arm retains 37,125 and changes these estimates\nby at most 0.67 pp. Stricter support changes the population. See effects.csv for both checks,\npotential_outcomes.csv for adjusted levels and prediction_errors.csv for observed-arm error in original units.\n",
+  "question": "q04",
+  "selector": {
+    "stage": "seco",
+    "text": "Estimate the effects of each programme. Do ALMPs improve employment or earnings relative to non-participation? Compare T2 with T1 and E2 with E1.",
+    "estimand": "effects",
+    "required": true,
+    "outcome": "employment9",
+    "method": "multi_arm_aipw",
+    "population": "All",
+    "feature": "",
+    "level": "",
+    "rule": "",
+    "benchmark": "",
+    "selection": 5,
+    "power": 2,
+    "groups": []
+  },
+  "run_id": "20261214T074257Z-assessment-fe7f7616",
+  "kind": "assessment",
+  "mode": "full",
+  "input_sha256": "a4c2fea894335023fc157c731230bc23087e217cb71e212ac436e37031344910",
+  "analysis_identity": "e939b5019248adad87b99238a064fbce79f29e09049ac9a35167b715c2ea4f65",
+  "receipts": {
+    "seco/effects": "558de4adfeaafb67e579cc684c1542edf245fa2756ce32ff6ea8ddf1aed19518"
+  }
+}

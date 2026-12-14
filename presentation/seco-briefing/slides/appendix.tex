@@ -1,0 +1,236 @@
+% !TeX root = ../presentation.tex
+% Untimed backup. Each input is an aggregate table from build/backupgraphics.py.
+\Part{Technical appendix}
+\Slide{Who entered each programme?}{A1 · Programme entry}
+  {All 80,000 people. Prior earnings are monthly averages in local currency over the ten years before 19X1.}
+  {Group D labour market data · Programme entry in Q1 19X3 · Prospects refer to the caseworker’s assessment without participation.}{
+  \input{derived/backup01.tex}
+  \HRule{30}{258}{900}
+  \Word[Deep]{40}{273}{17}{\bfseries Earnings check in Q4 19X9}
+  \RightWord[Muted]{917}{275}{14}{64,000 training cases only · Out of work includes statuses 2 and 3.}
+  \Takeaway{Measurement}{We kept recorded earnings because the data do not explain why they differ from employment status.}
+}
+\Cue{A1 · Programme entry}{How do the two populations differ?}
+  {The first table describes everyone at entry. E2 participants had the lowest prior earnings and the worst assessed prospects. The second uses training outcomes only. All 8,715 people out of work in the no-programme group had positive earnings. They made up 31.27\% of the 27,871 controls. In the other groups the count was zero. Recoding earnings would impose an unverified assumption about timing or coverage.}
+\Source{ALMP data dictionary, pp. 1–2. Group D descriptive.csv uses SEX = 1, VOC\_DEG = 0, EARN\_X0 and LMP\_CW = 1. Q01 outcomes.csv, rows for 19X9.}
+
+\Slide{How sensitive are the effects to the overlap screen?}{A2 · Common support}
+  {We require every option to reach the stated referral probability. The stricter screen changes who enters the comparison.}
+  {Group D training data · The balance check uses the 1\% sample. Each deviation uses the standard deviation in that population.}{
+  \Panel{30}{111}{900}{50}{Pale}
+  \Word[Deep]{43}{127}{16}{\bfseries 64,000 in training \(\ \longrightarrow\ \) Exclude 9,694 graduates and 7,586 others with weak support \(\ \longrightarrow\ \) 46,720}
+  \Word[Forest]{40}{183}{17}{\bfseries Largest absolute deviation by option}
+  \Word[Muted]{40}{207}{13}{Group mean versus common mean, in standard deviations}
+  \Word[Forest]{481}{183}{17}{\bfseries Employment effects in Q4 19X9}
+  \Word[Muted]{481}{207}{13}{Estimate by screen and change from the 1\% screen, pp}
+  \input{derived/backup02.tex}
+  \Takeaway{Sensitivity}{Weighting cuts the largest gap from 0.640 to 0.097. The tighter screen shifts effects by at most 0.67 pp.}
+}
+\Cue{A2 · Common support}{What do these checks establish?}
+  {We compare each programme group with the common population on every baseline control. Weighting makes those means much closer. It cannot tell us whether unobserved motivation matches too. T2 changes the most under the stricter screen. The separate policy check on slide 44 keeps everyone and changes only the residual weights.}
+\Source{Q03 profiles.csv, degree\_cells.csv and balance.csv. Q04 effects.csv, employment9 on common support. Changes use strict\_estimate minus estimate before rounding.}
+
+\Slide{What happens to employment earlier?}{A3 · Employment over time}
+  {Q4 employment effects in percentage points, with pointwise 95\% confidence intervals. Each date is a separate snapshot.}
+  {Group D labour market data · 46,720 training cases on common support · Augmented inverse probability weighting}{
+  \input{derived/backup03.tex}
+  \Takeaway{Timing}{In 19X6 the T2 estimate is still negative. By 19X9 it is positive. The cause of that reversal is uncertain.}
+}
+\Cue{A3 · Employment}{Could this be temporary lock-in?}
+  {It could. The codebook includes programme attendance in unemployment. All 5,265 training cases with T2 duration at least 16 had status 2 in the sixteenth quarter. All 7,841 T2 cases kept that status through the first DURAT quarters, although the codebook specifies months. We cannot infer actual completion dates. In 19X3 nobody in T2, E1 or E2 recorded employment, so the E2 versus E1 score has no sample variation.}
+\Source{Q04 effects.csv, employment3, employment6 and employment9. Q01 outcomes.csv. Group D split, T2 training rows and quarterly employment statuses. Codebook p. 1.}
+
+\Slide{What happens to recorded earnings earlier?}{A3 · Earnings over time}
+  {Q4 mean monthly earnings effects in local currency, with pointwise 95\% confidence intervals. Means include zeros.}
+  {Group D labour market data · 46,720 training cases on common support · Augmented inverse probability weighting}{
+  \input{derived/backup04.tex}
+  \Takeaway{Interpretation}{T2 overtakes T1 by Q4 19X9. Three snapshots cannot tell us whether later gains offset earlier losses.}
+}
+\Cue{A3 · Earnings}{Do higher final earnings imply a net financial return?}
+  {No. We would need earnings between these dates and programme costs to make that calculation. T2 and the two work programmes recorded zero earnings throughout their groups in Q4 19X3. That explains their identical early contrasts. The unusual earnings among non-employed controls also make comparisons with no programme harder to interpret.}
+\Source{Q04 effects.csv, earnings3, earnings6 and earnings9, common population. Q01 outcomes.csv, monthly means. Values rounded to whole local currency units.}
+
+\Slide{What does doubly robust estimation buy us?}{A4 · Estimation}
+  {We use predictions made without the person’s own outcome. The correction uses the residual for the programme they received.}
+  {Group D labour market data · AIPW and outcome regression on the same 46,720 supported training cases · HSG Lecture 3}{
+  \Word[Forest]{31}{120}{17}{\bfseries Out-of-sample score for option \(d\)}
+  \Word{31}{162}{20}{\(\displaystyle \Gamma_i(d)=\widehat\mu_d(X_i)+\frac{\mathbf{1}\{D_i=d\}\,[Y_i-\widehat\mu_d(X_i)]}{\widehat p_d(X_i)}\)}
+  \Txt{31}{222}{508}{15}{20}{The predicted outcome \(\widehat\mu_d\) enters for everyone. The referral probability \(\widehat p_d\) determines how much weight a matching observation receives.}
+  \HRule{30}{298}{507}
+  \Word[Forest]{31}{316}{17}{\bfseries Paired contrast and pointwise 95\% interval}
+  \Word{31}{353}{18}{\(\displaystyle Z_i=\Gamma_i(d)-\Gamma_i(0),\qquad \overline Z\ \pm\ 1.96\,\frac{s_Z}{\sqrt{n}}\)}
+  \Txt{31}{403}{506}{15}{19}{Pairing retains the covariance of the two scores. We use the sample standard deviation of their difference.}
+  \draw[Edge,line width=.8bp] (552,116)--(552,442);
+  \Word[Forest]{581}{120}{17}{\bfseries Q4 19X9 employment, pp}
+  \Word[Muted]{581}{149}{14}{Outcome regression uses boosted forecasts alone.}
+  \input{derived/backup05.tex}
+  \Txt[Muted]{581}{402}{339}{14}{18}{Both methods require measured common causes, overlap and unaffected controls.}
+  \Takeaway{Robustness}{Either model can suffice for consistency on fixed support. Neither removes hidden confounding.}
+}
+\Cue{A4 · Estimation}{Where does the protection come from?}
+  {If the outcome model is correct, the weighted residual averages to zero. If the probability model is correct, the residual can correct systematic prediction error. This argument assumes a fixed target, conditional independence, overlap and baseline controls unaffected by participation. Cross-fitting limits overfitting. The normal interval also needs sufficiently accurate nuisance estimates and independent observations. It omits uncertainty from choosing the support screen.}
+\Source{Q04 effects.csv, employment9, plugin and estimate. exam/seco\_effects.py, scores and estimate. HSG Lecture 3, slides 7–8.}
+
+\Slide{How precise are the effects within each group?}{A5 · Group effects}
+  {Q4 19X9 employment versus no programme, pp with pointwise 95\% confidence intervals. Rows within each pair partition the sample.}
+  {Group D labour market data · 46,720 training cases on common support · AIPW · Unemployment refers to the ten years before 19X1.}{
+  \input{derived/backup06.tex}
+  \Takeaway{Reading the rows}{Each interval concerns one group. The next table tests differences between groups directly.}
+}
+\Cue{A5 · Group effects}{How should we read these intervals?}
+  {Read down the E1 column to compare age groups. The younger estimate is slightly negative and the older one is strongly positive. Both are comparisons with no programme. They do not estimate what would happen if the same person became older. Each person appears once in each of the three pairs of groups.}
+\Source{Q05 gates.csv, six groups by four programmes. Below university means a vocational degree below university level.}
+
+\Slide{Which groups differ after correcting for multiple tests?}{A5 · Direct comparisons}
+  {Q4 19X9 employment effects, pp. Intervals are pointwise. Bold p-values pass the 5\% Holm test within each method.}
+  {Group D labour market data · AIPW uses 46,720 supported training cases. MCF averages over 11,776 supported test profiles.}{
+  \input{derived/backup07.tex}
+  \Takeaway{Forest only}{The three additional findings in brown concern T2 by qualification and E1 and E2 by prior unemployment.}
+}
+\Cue{A5 · Direct comparisons}{Are the extra forest findings important in practice?}
+  {The forest detects three more differences, each close to one percentage point. Compare that with the much larger age gradient for E1. Precision and economic importance answer different questions. For AIPW we subtract disjoint group means and add their variances. The forest has its own uncertainty estimates. Each method has a separate family of twelve Holm tests.}
+\Source{Q05 and MCF differences.csv matched by feature, option and direction. Tests use unrounded p-values. A displayed endpoint of zero may reflect rounding.}
+
+\Slide{What does individual variation mean?}{A6 · Predicted effects}
+  {Predicted Q4 19X9 employment effects versus no programme, pp. The line spans the middle 80\% of profiles. The dot marks the median.}
+  {Group D labour market data · Both samples meet the 1\% support screen. Negative is the share of profiles with a prediction below zero.}{
+  \input{derived/backup08.tex}
+  \Takeaway{Interpretation}{These ranges describe predictions. They give neither confidence intervals nor the fraction actually harmed.}
+}
+\Cue{A6 · Predicted effects}{How widely do the predictions vary?}
+  {For work experience, the primary model predicts a loss of 34.38 points at the tenth percentile and a gain of 36.69 at the ninetieth. The median gain is 19.43 points. Prediction error can widen that range and smoothing can narrow it. The forest also averages over different profiles. We never observe the same person under both options.}
+\Source{Q05 iate.csv, out-of-fold and validation outcome predictions. MCF iate.csv, supported test profiles. Both provide p10, median, p90 and negative\_pct.}
+
+\Slide{What would the two Current trees do?}{A7 · Current rules}
+  {Allowed inputs are qualification, prior unemployment and prior monthly earnings. Each row gives one path, read from left to right.}
+  {Group D · Each depth covers 51,200 development cases before safeguards. Earnings in local currency and unemployment months refer to the ten years before 19X1.}{
+  \input{derived/backup09.tex}
+  \Takeaway{Safeguard}{Keep the observed referral if the option lacks qualification support or its probability falls below 1\%.}
+}
+\Cue{A7 · Current rules}{Where does the original tree recommend T2?}
+  {Depth is a maximum. At depth two the tree makes no split. At depth three, T2 requires all three conditions. The person holds a vocational degree below university level, prior monthly earnings are at most 4,019 and prior unemployment exceeds 22 months. The other 49,796 development cases go to T1 before safeguards. The comparison below uses paired differences for the same 16,000 test cases.}
+\Source{Tree supplement rules.csv, Current, and paired.csv, Test, Extended minus Current. Original Q06 tree\_rules.csv.}
+
+\Slide{How does the Extended rule change at depth three?}{A7 · Extended rules}
+  {Allowed inputs are qualification, prior unemployment, prior monthly earnings, age and schooling code. Code 8 means no degree.}
+  {Group D · Counts are development cases before safeguards. Each tree covers 51,200 people. Earnings are monthly amounts in local currency before 19X1.}{
+  \input{derived/backup10.tex}
+  \Takeaway{Safeguard}{Keep the observed referral if the option lacks qualification support or its probability falls below 1\%.}
+}
+\Cue{A7 · Extended rules}{What changes with an extra split?}
+  {The deeper rule first looks at prior monthly earnings. Up to and including 4,913, the shallower age and schooling paths still apply. Above that threshold, graduates receive T1. Among the others, schooling codes at most ten lead to E1. The paired comparison below changes the allowed variables at a fixed depth. It does not test whether adding a level improves performance.}
+\Source{Tree supplement rules.csv, Extended, and paired.csv, Test, Exploratory minus Extended. Both depth limits use the same minimum leaf size of 1,280.}
+
+\Slide{Where do the Exploratory trees use sex?}{A7 · Exploratory rules}
+  {Allowed inputs are qualification, prior unemployment, prior monthly earnings, age and sex. Neither tree uses age.}
+  {Group D · Counts are development cases before safeguards. Each tree covers 51,200 people. Earnings are monthly amounts in local currency before 19X1.}{
+  \input{derived/backup11.tex}
+  \Takeaway{Safeguard}{Keep the observed referral if the option lacks qualification support or its probability falls below 1\%.}
+}
+\Cue{A7 · Exploratory rules}{Why bring this rule to a policy discussion?}
+  {At depth two all women without a university degree go to E1. Depth three adds an earnings threshold of 5,710. The rule sends all men to T1 before safeguards. The pattern raises an access question. Because we examined these alternatives after the original test, the intervals cannot establish a new winner or isolate a causal contribution from sex.}
+\Source{Tree supplement rules.csv, Exploratory, and paired.csv, Test, Exploratory minus Current. The interval uses each person’s difference in policy scores.}
+
+\Slide{How reliable is the unrestricted rule’s test gain?}{A8 · Evaluation weights}
+  {We hold all 16,000 test decisions fixed and change the minimum probability in the residual correction only.}
+  {Group D test sample · Q4 19X9 employment versus observed referrals · Paired gains in pp with pointwise 95\% intervals}{
+  \Word[Forest]{37}{119}{18}{\bfseries One difference per person}
+  \Word{37}{159}{20}{\(\displaystyle G_i=\Gamma_i(\pi(X_i))-Y_i\)}
+  \Txt{37}{208}{378}{15}{20}{For each of the three deferrals we set \(G_i=0\). The test gain in pp is \(100\,\overline G\) with employment coded zero or one.}
+  \HRule{37}{288}{378}
+  \Word{37}{314}{15}{Non-deferred matches}
+  \RightWord[Forest]{412}{313}{17}{\bfseries 3,034}
+  \Word{37}{353}{15}{Largest inverse probability weight}
+  \RightWord[Forest]{412}{352}{17}{\bfseries 49.5}
+  \Word{37}{392}{15}{Kish effective sample size}
+  \RightWord[Forest]{412}{391}{17}{\bfseries 2,512}
+  \draw[Edge,line width=.8bp] (438,116)--(438,441);
+  \Word[Forest]{472}{119}{18}{\bfseries Sensitivity to large weights}
+  \Txt[Muted]{472}{155}{443}{14}{18}{Clipped matches are those for which the new probability floor reduces the residual weight.}
+  \input{derived/backup12.tex}
+  \Txt[Muted]{472}{392}{438}{14}{19}{The effective sample size describes the matching weights. The outcome predictions still use all non-deferred profiles.}
+  \Takeaway{Trade-off}{Clipping can introduce bias. Here, raising the floor to 5\% changes the estimated gain by only 0.05 pp.}
+}
+\Cue{A8 · Evaluation weights}{Why do only some observations receive a correction?}
+  {We can observe the residual for a proposed option only when that option matches what happened. We weight those matches by the inverse referral probability. The Kish effective size divides the squared sum of weights by the sum of squared weights. The estimated gain moves little under clipping, but that cannot rule out hidden confounding. The test interval treats the fitted rule as fixed.}
+\Source{Q07 RESULTS.md discussion of matches and weights, policy\_comparison.csv and weight\_sensitivity.csv. The score uses the predicted outcome plus the weighted residual.}
+
+\Slide{Which groups gain under the unrestricted rule?}{A9 · Employment gains}
+  {Q4 19X9 employment among 16,000 test cases. Levels are percentages. Gains versus historical referrals and pointwise 95\% intervals are in pp.}
+  {Group D test sample · Doubly robust policy values · Qualification refers to vocational degrees. Unemployment refers to the ten years before 19X1.}{
+  \input{derived/backup13.tex}
+  \Takeaway{Overlap}{Each person appears in four rows. Positive group averages can still mask individual losses.}
+}
+\Cue{A9 · Employment gains}{Are these subgroup differences statistically established?}
+  {Each row estimates the gain of the entire unrestricted rule over historical referrals within that group. For instance, young people gain about 23 points on average. These intervals concern individual rows. We have no direct test here of whether gains differ by age. The screens overlap and we have made no multiplicity adjustment for them.}
+\Source{Q08 subgroups.csv. Each of the four separate classifications covers all 16,000 test cases.}
+
+\Slide{How would the two rules change demand for places?}{A9 · Referral shares}
+  {People and percentage of all 16,000 test cases. The proposed allocations include deferred referrals under the observed option.}
+  {Group D test sample · Hypothetical referrals after safeguards · Extended depth two is a candidate for a pilot. The unrestricted rule won validation.}{
+  \Word[Forest]{171}{117}{17}{\bfseries Observed referrals}
+  \Word[Forest]{445}{117}{17}{\bfseries Unrestricted rule}
+  \Word[Forest]{698}{117}{17}{\bfseries Extended depth two}
+  \input{derived/backup14.tex}
+  \draw[Edge,line width=.8bp] (380,113)--(380,438);
+  \draw[Edge,line width=.8bp] (656,113)--(656,438);
+  \HRule{30}{385}{900}
+  \Takeaway{Capacity}{Both rules would more than triple demand for T1. Historical referrals tell us little about spare capacity.}
+}
+\Cue{A9 · Referral shares}{Why is there one E2 referral under the simple tree?}
+  {That case is the single deferral. The tree itself recommends only T1, T2 or E1. At test time the safeguard keeps the observed E2 allocation. Likewise, three deferrals already appear in the unrestricted totals. These are referral shares, distinct from estimated changes in employment. We need local costs and capacity before expanding either rule.}
+\Source{Q08 shares.csv and policy\_comparison.csv from Q07. Tree supplement shares.csv and values.csv, Test, Extended depth 2. Counts equal unrounded shares times 16,000 divided by 100.}
+
+\Slide{How sensitive are the average effects to the estimator?}{A10 · Employment models}
+  {Q4 19X9 employment differences in percentage points. Each interval belongs to the estimate immediately to its left.}
+  {Group D · Pointwise 95\% confidence intervals for AIPW and the Modified Causal Forest · Boosted predictions alone give a point estimate}{
+  \input{derived/ate-methods.tex}
+  \Takeaway{Comparison}{The signs agree across all six contrasts. The estimated loss for E2 versus no programme varies most.}
+}
+\Cue{A10 · Employment models}{What did each estimator use?}
+  {We average the difference between two boosted employment forecasts for each person. AIPW corrects those forecasts using the five-way referral probabilities. The forest estimates effects using 120 trees. It averages over different profiles, so differences between columns also reflect population composition. All three place the T1 employment gain close to 17 points.}
+\Source{Q04 effects.csv, employment9, common, estimate and plugin. MCF ate.csv, matched by comparison. Slide 34 changes the support threshold.}
+
+\Slide{How do employment effects differ by sex?}{A11 · Exploratory comparisons}
+  {Q4 19X9 versus no programme, in percentage points. The upper table shows AIPW estimates with pointwise 95\% intervals.}
+  {Group D · 29,143 men and 17,577 women on training support · Holm correction across eight sex comparisons · Forest rows average predicted effects only}{
+  \input{derived/sex-employment9.tex}
+  \Takeaway{Interpretation}{The T1 gain is larger for men. The E1 gain is larger for women. Neither comparison establishes why.}
+}
+\Cue{A11 · Employment}{How was the sex gap calculated?}
+  {Within each sex we average the programme score minus the no-programme score. We subtract the men’s mean from the women’s and add the two sampling variances because the groups are disjoint. For E1 the gap is 24.85 points. The forest rows summarise predictions on test profiles. The forest supplied no sex-specific standard errors.}
+\Source{Derived sex\_effects.csv, sex\_gaps.csv and sex\_forest\_profiles.csv. Forest predictions.csv matched to supported test positions.}
+
+\Slide{How do recorded earnings effects differ by sex?}{A11 · Exploratory comparisons}
+  {Q4 19X9 versus no programme, in local currency per month. The upper table shows AIPW estimates with pointwise 95\% intervals.}
+  {Group D · 29,143 men and 17,577 women on training support · Holm adjustment across four programmes and two outcomes}{
+  \input{derived/sex-earnings9.tex}
+  \Takeaway{Measurement}{E1 earnings rise for women and fall for men. The unusual earnings records still limit interpretation.}
+}
+\Cue{A11 · Earnings}{Why treat these results as exploratory?}
+  {The E1 difference between women and men is about 1,985 per month. The estimates reuse the original predictions. We added this comparison after looking at the results. Adjusting for eight tests addresses multiple comparisons within this set, but cannot remove concerns about measurement, hidden confounding or the timing of our choice.}
+\Source{Derived sex\_effects.csv and sex\_gaps.csv, earnings9. Q01 outcomes.csv provides the measurement check.}
+
+\Slide{Which sources and methods underpin the briefing?}{A12 · Sources}
+  {University of St.Gallen · Causal Machine Learning \& Artificial Intelligence for Economists · Group D}
+  {The empirical estimates use the supplied Group D administrative data. The country of origin is confidential.}{
+  \Word[Forest]{35}{121}{17}{\bfseries Assignment and data}
+  \Word{283}{121}{16}{Group exam, \emph{Your task at SECO}, p. 1 and recommended steps, pp. 2–3.}
+  \Word{283}{154}{16}{Michael Lechner, \emph{Description of Data}, pp. 1–2. Group D administrative records.}
+  \HRule{30}{192}{900}
+  \Word[Forest]{35}{211}{17}{\bfseries HSG lectures}
+  \Word[Muted]{35}{240}{15}{Michael Lechner}
+  \Word{283}{211}{15}{3\quad Causal Machine Learning (Average Treatment Effects), slides 7–8.}
+  \Word{283}{245}{15}{4\quad Causal Machine Learning (Conditional Average Treatment Effects), slides 8–10.}
+  \Word{283}{279}{15}{5\quad Causal Machine Learning (Decision Making – Optimal Policy), slides 15–16, 30–33.}
+  \HRule{30}{320}{900}
+  \Word[Forest]{35}{341}{17}{\bfseries Estimation software}
+  \Word[Muted]{35}{370}{15}{Python 3.14.4}
+  \Word{283}{341}{15}{Histogram gradient boosting in scikit-learn 1.9.1 and cross-fitted AIPW scores.}
+  \Word{283}{375}{15}{Modified Causal Forest in mcf 0.11.0. Holm tests in statsmodels 0.15.0.}
+  \Word{283}{409}{15}{Policy trees use a grid of split points. We evaluate fixed rules with paired scores.}
+  \Takeaway{Scope}{The data support a comparison in the study population. A Swiss pilot would test whether the gains transfer.}
+}
+\Cue{A12 · Sources}{How can we trace the evidence?}
+  {The task defines the decision, and the codebook gives the timing and coding. Lecture 3 guides the causal assumptions. Lecture 4 separates group effects from individual predictions. Lecture 5 frames the referral problem. We used the boosted models for policy learning and evaluation. The forest provides a separate check on employment effects.}
+\Source{SECO\_Task\_and\_Recommended\_Steps.pdf, ALMP\_data\_info (1).pdf, ALMP\_data\_D.csv, HSG lecture slides 3–5, assessment manifest software versions and forest supplement.}

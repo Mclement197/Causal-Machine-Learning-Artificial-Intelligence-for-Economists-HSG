@@ -1,0 +1,22 @@
+% !TeX root = ../presentation.tex
+\Part{Differences between jobseekers}
+\Slide{Who gains more from each programme?}{GROUP EFFECTS}
+  {We compare Q4 19X9 employment effects against no programme by qualification, age and prior unemployment.}
+  {\ExamOrigin\ · Group average treatment effects on common support · Pointwise 95\% confidence intervals}{
+  \ExamEvidence
+  \Takeaway{Group differences}{\Prompt{Identify the clearest group difference after correcting for multiple tests.}}
+}
+\Cue{\ExamQuestion}{Test the difference directly}
+  {We average the programme score minus the no-programme score in each group. We split age at 40 years and earlier unemployment at 12 months, using the history before 19X1. The qualification comparison covers the groups with five-way support. The groups may differ in several characteristics, so any effect difference cannot be attributed to changing one characteristic alone.\par
+  A significant estimate for one group and an imprecise estimate for another can coexist with a small difference. We test the difference directly and use Holm's correction across the comparisons. \Prompt{Give group sizes, a contrast, its interval and adjusted evidence.}}
+\Source{\ExamOrigin\ · \ExamQuestion\ · Lecture 4, slides 8–10.}
+
+\Slide{How much do predicted gains vary across jobseekers?}{INDIVIDUALISED EFFECTS}
+  {For each profile we subtract predicted Q4 19X9 employment without a programme from the prediction under each offer.}
+  {\ExamOrigin\ · Out-of-fold differences in employment probability · Exploratory estimates}{
+  \SecoExtra{iate}
+  \Takeaway{Interpretation}{Prediction errors can widen the distributions. We cannot observe both outcomes for one person.}
+}
+\Cue{\ExamQuestion}{Interpret the distribution cautiously}
+  {An individualised average treatment effect is the expected gain for people who share a set of observed characteristics. Each prediction comes from models fitted on other people. Holding out a person reduces overfitting but leaves estimation noise. A wide spread alone cannot establish real differences or identify which individuals would be harmed. \Prompt{Compare the spreads with the evidence from direct group tests.}}
+\Source{\ExamOrigin\ · \ExamQuestion\ · Lecture 4, slides 8–10.}

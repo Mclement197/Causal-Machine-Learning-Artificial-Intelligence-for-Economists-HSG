@@ -1,0 +1,31 @@
+checkpoint,target,training_n,boosted_fits,constant_options
+fold0,propensity,34133,1,
+fold0,employment9,34133,5,
+fold0,earnings9,34133,5,
+fold0,employment3,34133,2,"T2, E1, E2"
+fold0,earnings3,34133,2,"T2, E1, E2"
+fold0,employment6,34133,5,
+fold0,earnings6,34133,5,
+fold1,propensity,34133,1,
+fold1,employment9,34133,5,
+fold1,earnings9,34133,5,
+fold1,employment3,34133,2,"T2, E1, E2"
+fold1,earnings3,34133,2,"T2, E1, E2"
+fold1,employment6,34133,5,
+fold1,earnings6,34133,5,
+fold2,propensity,34134,1,
+fold2,employment9,34134,5,
+fold2,earnings9,34134,5,
+fold2,employment3,34134,2,"T2, E1, E2"
+fold2,earnings3,34134,2,"T2, E1, E2"
+fold2,employment6,34134,5,
+fold2,earnings6,34134,5,
+fold3,propensity,51200,1,
+fold3,employment9,51200,5,
+fold3,earnings9,51200,5,
+fold3,employment3,51200,2,"T2, E1, E2"
+fold3,earnings3,51200,2,"T2, E1, E2"
+fold3,employment6,51200,5,
+fold3,earnings6,51200,5,
+test,propensity,64000,1,
+test,employment9,64000,5,

@@ -1,0 +1,12 @@
+% !TeX root = ../../presentation.tex
+\Slide{Estimated employment rises by 20.69 percentage points}{REFERRAL POLICY}
+  {The headline gain comes from the test sample. The proposed rates estimate employment under the unrestricted rule.}
+  {Group D · Q4 19X9 employment under the original selected rule · Pointwise 95\% confidence interval for the paired test gain}{
+  \input{derived/policy21.tex}
+  \Takeaway{Benchmark}{We compare with historical assignments here. Programme effects use no programme as the reference.}
+}
+\Cue{Test result}{Compare the chosen rule with actual referrals}
+  {Look at the green test row. About seventy-two per cent were employed under the original referrals. Under our chosen rule we estimate around ninety-three per cent. That gives a gain of 20.69 percentage points. The upper row is the requested training comparison, which can be optimistic.}
+\QA{How certain is the gain?}{The 95\% interval runs from 19.59 to 21.79 points, conditional on the fitted rule and causal assumptions. Hidden confounding could still matter.}
+\Detail{For each test person subtract observed employment from the doubly robust score of the proposed option. Three deferrals contribute zero gain. Use the standard deviation of these paired differences divided by the square root of 16,000.}
+\Source{Group D, policy\_comparison.csv, Training and Test rows. Paired gains use unrounded scores.}

@@ -1,0 +1,34 @@
+% !TeX root = ../presentation.tex
+\Part{The referral decision}
+\Slide{Which programme, if any, should a caseworker recommend?}{SECO BRIEFING}
+  {Swiss State Secretariat for Economic Affairs (SECO) \quad / \quad Active labour market programmes (ALMPs)}
+  {Causal Machine Learning \& Artificial Intelligence for Economists \enspace · \enspace Group exam brief and programme codebook}
+  {
+    \Panel[5]{30}{115}{900}{121}{Deep}
+    \Word[white]{51}{135}{45}{\bfseries 80,000}
+    \Word[SoftGreen]{54}{197}{15}{eligible jobseekers}
+    \draw[Forest,line width=1bp] (254,135)--(254,215);
+    \Word[white]{279}{138}{21}{\bfseries Aged 30–50 and unemployed on 2 January 19X3}
+    \Txt[white]{280}{175}{611}{16}{22}{Nobody had joined a programme during the current spell. The records come from an unnamed country. Switzerland is the intended setting.}
+    \Word[Forest]{32}{259}{12}{\Caps{INFORMATION}}
+    \Word[Forest]{224}{259}{12}{\Caps{PARTICIPATION}}
+    \Word[Amber]{428}{259}{12}{\Caps{EMPLOYMENT AND MONTHLY EARNINGS}}
+    \draw[Edge,line width=2bp] (36,293)--(909,293);
+    \foreach \x in {38,230} {\fill[Forest] (\x,293) circle (5bp);}
+    \foreach \x in {434,636,842} {\fill[Amber] (\x,293) circle (5bp);}
+    \Word{32}{311}{15.5}{Through Dec 19X2}
+    \Word{224}{311}{15.5}{Q1 19X3}
+    \Word{428}{311}{15.5}{Q4 19X3}
+    \Word{630}{311}{15.5}{Q4 19X6}
+    \Word{836}{311}{15.5}{Q4 19X9}
+    \HRule{30}{359}{900}
+    \Word[Deep]{32}{385}{21}{\bfseries What works?}
+    \Word[Deep]{292}{385}{21}{\bfseries Who benefits?}
+    \Word[Deep]{548}{385}{21}{\bfseries Can we improve referrals?}
+    \Word[Muted]{32}{467}{15}{\DeckAuthors}
+    \FitImage{761}{440}{166}{60}{assets/hsg-logo.png}
+  }
+\Cue{The referral decision}{A question for Swiss caseworkers}
+  {Imagine a caseworker choosing between training, work experience and no programme. We follow 80,000 eligible jobseekers from their earlier work histories through to the final quarter of 19X9. We ask which options improve outcomes, who benefits and whether a different referral rule could work in Switzerland.}
+\Detail{The observations come from an unnamed country. The codebook defines unemployment as receiving unemployment benefits or participating in an active labour market programme. Q1 and Q4 denote the first and fourth quarters.}
+\Source{SECO task, p. 1. ALMP data description, p. 1. Full count from partition.csv.}
