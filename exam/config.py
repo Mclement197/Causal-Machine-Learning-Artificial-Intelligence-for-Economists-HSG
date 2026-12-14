@@ -15,6 +15,17 @@ DEFAULT = ROOT / "configs" / "almp.toml"
 EXAM = ROOT / "configs" / "exam.toml"
 STAGES = ("simulation", "prediction", "ate", "cate", "policy")
 
+SECO = {
+    "q01": ("outcome_audit", "descriptive"),
+    "q02": ("sample", "stratified_split"),
+    "q03": ("support", "multinomial_boosting"),
+    "q04": ("effects", "multi_arm_aipw"),
+    "q05": ("heterogeneity", "gate_and_iate"),
+    "q06": ("selection", "validation_dr"),
+    "q07": ("value", "paired_dr"),
+    "q08": ("allocation", "shares_and_subgroups"),
+}
+
 
 @dataclass
 class Data:
@@ -202,6 +213,7 @@ class Config:
     ate: Ate | None = None
     cate: Cate | None = None
     policy: Policy | None = None
+    seco: dict | None = None
     assessment: Assessment | None = None
     questions: dict[str, Question] = field(default_factory=dict)
 
@@ -242,7 +254,7 @@ def subset(values, allowed, label, empty=False):
 
 
 def validate(c):
-    subset(c.stages, STAGES, "stages")
+    subset(c.stages, (*STAGES, "seco"), "stages")
     require(c.jobs >= 1 and 0 <= c.seed < 2**32 - 10, "jobs must be positive; seed must be a valid random seed")
     require(c.data.adapter in ("almp", "csv"), "Supported adapters: almp, csv")
     require(bool(c.data.input.strip() and c.data.output.strip()), "Empty input/output path")
@@ -345,6 +357,31 @@ def validate(c):
         require(p.grid >= 5 and 0 < p.min_leaf_share <= 1 / 2**max(p.depths)
                 and all(0 < v < 1 for v in [p.propensity_floor, *p.sensitivity_floors])
                 and 0 <= p.seed < 2**32 - len(c.treatment.arms) - 1, "Invalid policy settings (MCF grid must be at least 5)")
+    if "seco" in c.stages:
+        s = c.seco
+        require(c.stages == ["seco"] and c.assessment and c.data.adapter == "almp" and
+                c.data.id == "pers" and c.treatment and c.treatment.column == "ptype" and
+                c.treatment.arms == ["none", "T1", "T2", "E1", "E2"] and
+                c.treatment.actions == dict(zip(map(str, range(5)), c.treatment.arms)),
+                "Expected the five separate SECO actions in PTYPE order")
+        require(isinstance(s, dict) and list(c.questions) == list(SECO) and
+                all(q.required for q in c.questions.values()), "Expected SECO steps q01 through q08")
+        require(0 < s["test_share"] < 1 and 0 < s["validation_share"] < 1
+                and 0 < s["propensity_floor"] < s["sensitivity_floor"] < .2
+                and s["tree_features"] == ["voc_deg", "unem_x0", "earn_x0"]
+                and s["groups"] == ["voc_deg", "age", "unem_x0"]
+                and set(s["groups"] + s["tree_features"]) <= set(controls)
+                and s["depths"] == [2, 3] and 0 < s["min_leaf_share"] <= .125 and s["grid"] >= 5
+                and s["age_cut"] == 40 and s["unemployment_cut"] == 12
+                and s["contrasts"] == [[1,0], [2,0], [3,0], [4,0], [2,1], [4,3]],
+                "Invalid SECO settings")
+        require(set(c.outcomes) == {f"{v}{y}" for v in ("employment","earnings") for y in (3,6,9)},
+                "Expected all six SECO outcomes")
+        for y in (3, 6, 9):
+            emp, earn = c.outcomes[f"employment{y}"], c.outcomes[f"earnings{y}"]
+            require(emp.kind == "indicator" and emp.event == "1" and emp.codes == ["1","2","3"]
+                    and emp.columns == [f"emplx{y}_4"] and earn.kind == "numeric"
+                    and earn.columns == [f"earnx{y}_4"], "Incorrect ALMP outcome mapping")
     if c.assessment is not None:
         validate_assignment(c)
     else:
@@ -364,6 +401,13 @@ def validate_assignment(c):
     for key, q in c.questions.items():
         require(re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", key) and not ntpath.isreserved(key) and q.text.strip(),
                 f"Invalid question ID or text: {key}")
+        if q.stage == "seco":
+            require((q.estimand, q.method) == SECO[key] and q.population == "All" and
+                    not (q.groups or q.feature or q.level) and
+                    q.outcome == ("employment9" if key >= "q04" else "") and
+                    (q.rule, q.benchmark) == (("validation_winner", "observed") if key >= "q06" else ("", "")),
+                    f"{key}: unsupported SECO selectors")
+            continue
         require(q.estimand in supported[q.stage], f"{key}: unsupported estimand for {q.stage}; choose {supported[q.stage]}")
         if q.stage == "simulation":
             require(not q.outcome and q.selection in (0, 5) and q.power in (1, 2) and q.method in ("linear", "quadratic"),

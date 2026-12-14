@@ -1,0 +1,33 @@
+{
+  "metric": "Five-way support",
+  "point": "73.0%",
+  "units": "of training cases retained",
+  "interval": "Retained n = 46,720",
+  "population": "Training n = 64,000",
+  "summary": "Causal interpretation requires conditional independence of the potential\noutcomes and PTYPE given X, common support, unaffected baseline measurements, consistent programme versions\nand negligible interference. Small programmes make major spillovers less likely. Motivation, health,\nprivate caseworker knowledge and later programme entry remain concerns. Balance cannot establish independence.\n\nFit multinomial histogram gradient boosting out of fold. Set probabilities of empty qualification cells to\nzero and renormalize. University graduates have 7,670 non-participants and 2,024\nT1 cases but no T2, E1 or E2. This empirical gap need not be a legal restriction. Five-way effects require\nall probabilities ≥ 1.0%. Exclude 9,694 graduates and\n7,586 other low-support cases. Retain 46,720 of 64,000,\nwith 11,543 lacking a vocational degree and 35,177 below university.\nMean age is 39.6, prior unemployment 12.0 months.\nPolicy evaluation retains everyone, subject to action-specific safeguards.\n\n| Option | Minimum p | 1st percentile | Median | Below floor | Retained in arm | Max weight | ESS |\n|---|---:|---:|---:|---:|---:|---:|---:|\n| None | 0.0517 | 0.1628 | 0.394 | 0 | 17,307 | 9.1 | 15,915 |\n| T1 | 0.0299 | 0.0692 | 0.184 | 0 | 8,383 | 29.3 | 7,346 |\n| T2 | 0.0000 | 0.0000 | 0.082 | 9,934 | 5,989 | 83.3 | 3,168 |\n| E1 | 0.0000 | 0.0000 | 0.144 | 9,694 | 7,994 | 46.8 | 7,015 |\n| E2 | 0.0000 | 0.0000 | 0.055 | 17,051 | 7,047 | 99.1 | 2,662 |\n\nProbability diagnostics cover all training cases. Weights and Kish effective sample sizes use retained cases.\nThe largest absolute standardized deviation of any arm mean from the common population across controls\n(including nominal indicators) is 0.640 before and\n0.097 after inverse weighting. Large remaining gaps warn of residual imbalance.\nSee profiles.csv for excluded groups and balance.csv for arm-level diagnostics.\n",
+  "question": "q03",
+  "selector": {
+    "stage": "seco",
+    "text": "Check whether the groups are comparable. Where is common support weak and who remains?",
+    "estimand": "support",
+    "required": true,
+    "outcome": "",
+    "method": "multinomial_boosting",
+    "population": "All",
+    "feature": "",
+    "level": "",
+    "rule": "",
+    "benchmark": "",
+    "selection": 5,
+    "power": 2,
+    "groups": []
+  },
+  "run_id": "20261214T074257Z-assessment-fe7f7616",
+  "kind": "assessment",
+  "mode": "full",
+  "input_sha256": "a4c2fea894335023fc157c731230bc23087e217cb71e212ac436e37031344910",
+  "analysis_identity": "e939b5019248adad87b99238a064fbce79f29e09049ac9a35167b715c2ea4f65",
+  "receipts": {
+    "seco/support": "a05198853f01cde13b133a35066644efa9881a39ee88a656f17f6a08f7a9c902"
+  }
+}

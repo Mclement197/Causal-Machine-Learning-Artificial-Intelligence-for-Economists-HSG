@@ -1,0 +1,26 @@
+% !TeX root = ../presentation.tex
+\noindent\begin{minipage}[t][.492\textheight][t]{\linewidth}
+\color{Ink}\raggedright
+{\small\bfseries\color{Forest}TECHNICAL REFERENCE\hfill SLIDES 13 AND 14}\par
+\vspace{5pt}{\color{Edge}\hrule height 1pt}\vspace{7pt}
+{\fontsize{15}{18}\selectfont\bfseries How many boosted models did we fit?}\par
+\vspace{7pt}
+{\small The first three columns count fits for the effect estimates. We rotated three development folds and used all development cases for a fourth fit to predict validation outcomes. The test column counts models trained on all 64,000 training cases for policy evaluation.\par}
+\vspace{8pt}
+{\small\renewcommand{\arraystretch}{1.18}
+\input{derived/model-totals.tex}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+\textbf{Target} & \textbf{Q4 19X3} & \textbf{Q4 19X6} & \textbf{Q4 19X9} & \textbf{Test} & \textbf{Total}\\
+\midrule
+\ModelTotals
+\bottomrule
+\end{tabularx}}\par
+\vspace{9pt}
+{\fontsize{10.5}{14}\selectfont
+\textbf{Why fewer models in 19X3?}\enspace Employment and earnings were constant for T2, E1 and E2 within each learning sample. We used those constants directly. Only T1 and no programme required a fit for each outcome. That gives eight fits per outcome across four splits.\par
+\vspace{7pt}
+\textbf{What gets counted?}\enspace The 100 fits for effects and six for testing use scikit-learn’s \texttt{HistGradientBoostingClassifier} and \texttt{HistGradientBoostingRegressor}. We count each fitted estimator once. Subgroup averages, outcome regression and AIPW reuse the predictions. The forest check and policy trees are separate.\par}
+\vspace{8pt}
+{\fontsize{9.3}{12.25}\selectfont\color{Muted}\textbf{Source}\enspace Derived model-counts.csv. The build checks the 30 prediction checkpoints and counts outcomes with variation in the original learning samples using the rule in exam/seco.py.\par}
+\end{minipage}\par

@@ -81,6 +81,9 @@ def preflight(c, mode, frame, stages):
     """Validate the actual analysis cohort and split feasibility before fitting any stage."""
     import numpy as np
     from .data import actions, code_values, group_counts, mcf_features, outcome
+    if "seco" in stages:
+        from .seco import partition
+        partition(c, frame)
     if "prediction" in stages:
         from .prediction import split
         for task, target, _ in c.prediction.tasks():

@@ -12,6 +12,8 @@ def propensity_spec(c, method):
 
 def source_keys(q, c):
     """Planning is fit-free: a finaliser can recover a commit made just before interruption."""
+    if q.stage == "seco":
+        return {"result": task_key("seco", "value" if q.estimand == "allocation" else q.estimand)}
     if q.stage == "simulation":
         parts = dict(result=[q.selection, q.power, q.method])
     elif q.stage == "prediction":
@@ -38,6 +40,10 @@ class Analysis:
     def question(self, q):
         c, frame, audit, store = self.c, self.frame, self.audit, self.store
         sources = source_keys(q, c)
+        if q.stage == "seco":
+            from .seco import execute
+            execute(c, frame, store, q.estimand)
+            return sources
 
         def task(role, build, deps=()):
             return store.task(sources[role], build, deps)

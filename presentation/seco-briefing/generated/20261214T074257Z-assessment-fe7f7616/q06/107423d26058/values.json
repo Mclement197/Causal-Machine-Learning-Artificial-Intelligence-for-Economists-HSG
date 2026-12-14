@@ -1,0 +1,33 @@
+{
+  "metric": "Selected referral rule",
+  "point": "Max prob.",
+  "units": "Validation gain +22.26 pp",
+  "interval": "Selection only",
+  "population": "Validation n = 12,800",
+  "summary": "**Unrestricted** had the largest doubly robust (DR) validation gain. Freeze this choice before testing. Exact ties favour the first rule below.\n\n| Rule | Validation n | Employment (%) | Gain (pp) | Pointwise 95% CI (pp) | Deferred |\n|---|---:|---:|---:|---:|---:|\n| Depth 2 | 12,800 | 85.04 | +13.27 | [+11.89, +14.65] | 0 |\n| Depth 3 | 12,800 | 84.24 | +12.47 | [+10.99, +13.95] | 0 |\n| Unrestricted | 12,800 | 94.04 | +22.26 | [+21.00, +23.52] | 3 |\n\nObserved validation employment was 71.77%. The selection step makes the winning validation gain optimistic. Use the independent test for inference.\n\nWithin 51,200 inner training cases, maximize out-of-fold predicted Q4 19X9 employment. Compare complete subtrees on a grid of up to 10 training quantiles per numeric variable (rounded down) and all degree partitions, with at least 1,280 cases per leaf. Each leaf chooses a single option observed for every degree in that leaf. The unrestricted rule uses all baseline predictors and picks the highest predicted probability among degree-supported actions. Non-participation is available throughout. At recommended propensity below 1.0%, or an unsupported degree/action pair, defer to the existing referral. For scoring trees in training, use the predicted outcome under the observed option on deferred rows. This support screen is empirical and implies no legal eligibility condition.\n\nUse UNEM_X0 and EARN_X0 measured before 19X1. Apply the support screen after the leaf decision.\n\n| Rule | Leaf conditions | Option | Fit n |\n|---|---|---|---:|\n| Depth 2 | Everyone | T1 | 51,200 |\n| Depth 3 | Degree is below university and Prior monthly earnings ≤ 4,019 and Unemployment months ≤ 22 | T1 | 20,529 |\n| Depth 3 | Degree is below university and Prior monthly earnings ≤ 4,019 and Unemployment months > 22 | T2 | 1,404 |\n| Depth 3 | Degree is below university and Prior monthly earnings > 4,019 | T1 | 11,361 |\n| Depth 3 | Degree is not below university | T1 | 17,906 |\n",
+  "question": "q06",
+  "selector": {
+    "stage": "seco",
+    "text": "Build rules that caseworkers can use. Whom should they refer to which programme? Compare unrestricted allocation and level-2 and level-3 trees.",
+    "estimand": "selection",
+    "required": true,
+    "outcome": "employment9",
+    "method": "validation_dr",
+    "population": "All",
+    "feature": "",
+    "level": "",
+    "rule": "validation_winner",
+    "benchmark": "observed",
+    "selection": 5,
+    "power": 2,
+    "groups": []
+  },
+  "run_id": "20261214T074257Z-assessment-fe7f7616",
+  "kind": "assessment",
+  "mode": "full",
+  "input_sha256": "a4c2fea894335023fc157c731230bc23087e217cb71e212ac436e37031344910",
+  "analysis_identity": "e939b5019248adad87b99238a064fbce79f29e09049ac9a35167b715c2ea4f65",
+  "receipts": {
+    "seco/selection": "8ebf813f7d19aa80d645617b083069c3aa4b4d338c5dd68782298575c718a012"
+  }
+}

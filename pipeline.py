@@ -19,6 +19,8 @@ def main(argv=None):
     parser.add_argument("--resume", action="store_true", help="reuse the latest compatible configured assessment run")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("check", help="check project Python, packages, lock and optional XeLaTeX")
+    sub.add_parser("mcf", help="Add or re-export the five-arm SECO forest for the bound full assessment")
+    sub.add_parser("trees", help="Compare Current, Extended and Exploratory SECO policy trees")
     audit = sub.add_parser("audit", help="validate all enabled data tasks without fitting")
     audit.add_argument("--config", type=Path, default=DEFAULT)
     run = sub.add_parser("run", help="fit a stage in a new run directory")
@@ -47,6 +49,12 @@ def main(argv=None):
             m = read_json(root/"manifest.json")
             if not m["required_complete"] or m["finalisation"] != "finished" or m["handoff_on_time"] is False:
                 parser.exit(1, f"Incomplete or late handoff. See {root/'RESULTS.md'}\n")
+        elif args.command == "trees":
+            from exam.seco_trees import supplement
+            supplement()
+        elif args.command == "mcf":
+            from exam.seco_mcf import supplement
+            supplement()
         elif args.command == "check":
             from exam.runs import check
             print(json.dumps(check(), indent=2))

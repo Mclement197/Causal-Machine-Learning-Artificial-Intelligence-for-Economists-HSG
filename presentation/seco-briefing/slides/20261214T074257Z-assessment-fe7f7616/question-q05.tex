@@ -1,0 +1,71 @@
+% !TeX root = ../../presentation.tex
+\Part{IV. Who benefits?}
+\Slide{Who benefits?}{Transition}{}{}{}
+\Cue{Transition}{Who benefits?}{Do these averages tell the same story for everyone?}
+\Source{}
+\Slide{Averages can hide differences between jobseekers}{WHO BENEFITS?}
+  {A group average treatment effect (GATE) compares one programme with no programme within a defined group.}
+  {Group D · Q4 19X9 employment · 46,720 supported training cases · Three original splits and one exploratory split by sex}{
+  \Word[Forest]{30}{120}{15}{\bfseries Baseline characteristic}
+  \Word[Forest]{243}{120}{15}{\bfseries Groups we compare}
+  \Word[Forest]{575}{120}{15}{\bfseries Why might the programme work differently?}
+  \HRule{30}{148}{900}
+  \Word{30}{176}{17}{\bfseries Qualification}
+  \Txt{243}{166}{305}{16}{21}{No vocational degree or a vocational degree below university level}
+  \Txt{575}{166}{350}{16}{21}{Training might fill a skills gap or build on an existing qualification.}
+  \HRule{30}{224}{900}
+  \Word{30}{250}{17}{\bfseries Age}
+  \Word{243}{250}{16}{Ages 30–39 or 40–50}
+  \Txt{575}{240}{350}{16}{21}{Work experience may help people reconnect with employers later in a career.}
+  \HRule{30}{299}{900}
+  \Word{30}{315}{17}{\bfseries Unemployment}
+  \Word[Muted]{30}{340}{14}{Ten years before 19X1}
+  \Txt{243}{317}{305}{16}{21}{Under 12 months or at least 12 months on the historical measure}
+  \Txt{575}{317}{350}{16}{21}{Longer spells out of work could make recent job experience more valuable.}
+  \HRule{30}{369}{900}
+  \Word[Amber]{30}{395}{17}{\bfseries Sex}
+  \Word{243}{395}{16}{Men or women · exploratory}
+  \Txt{575}{383}{350}{16}{21}{Access to jobs and previous occupations may differ across groups.}
+  \Takeaway{Individual profiles}{An individualised average treatment effect (IATE) predicts the gain for similar jobseekers.}
+}
+\Cue{Who benefits?}{Look inside the averages}
+  {Work experience might matter more later in a career if a jobseeker needs to renew contacts with employers. We first compared groups by qualification, age and past unemployment. We then added an exploratory comparison by sex. Within each group the benchmark is still no programme.}
+\QA{Is this a test of why effects vary?}{These are economic hypotheses. An age difference in programme effects could reflect other characteristics that vary with age. We cannot isolate a mechanism or a causal effect of age.}
+\Detail{The codebook describes the average months of registered unemployment in the ten years before 19X1. We use the recorded value without annualising it.}
+\Source{Q05 gates.csv and derived sex\_effects.csv. ALMP codebook, SEX and UNEM\_X0. HSG Lecture 4.}
+
+\Slide{Which differences survive a direct statistical test?}{WHO BENEFITS?}
+  {We test whether a programme changes Q4 19X9 employment by the same amount in two groups.}
+  {Group D labour market data · 46,720 supported training cases · Profile predictions from out-of-fold outcome models}{
+  \Word[Forest]{30}{124}{19}{\bfseries Compare the effects directly}
+  \Word{30}{169}{19}{\(\displaystyle \mathrm{Gap}_{d}=\mathrm{GATE}_{d,\,40\text{–}50}-\mathrm{GATE}_{d,\,30\text{–}39}\)}
+  \Txt{30}{220}{546}{16}{22}{If one group’s effect is statistically significant and the other’s is not, the difference between them may still be small.}
+  \HRule{30}{284}{550}
+  \Word[Forest]{30}{305}{18}{\bfseries Original tests · 3 splits \(\times\) 4 programmes}
+  \Txt{30}{336}{559}{15}{20}{We apply Holm’s correction at 5\% to the 12 tests for each method.}
+  \Word[Amber]{30}{379}{18}{\bfseries Differences by sex · 2 outcomes \(\times\) 4 programmes}
+  \Txt{30}{410}{568}{15}{20}{We apply Holm separately to these eight exploratory AIPW comparisons.}
+  \Panel{635}{117}{295}{324}{Wash}
+  \Word[Amber]{661}{140}{16}{\bfseries A prediction for T1}
+  \input{derived/effect-variation.tex}
+  \Txt{661}{258}{243}{17}{23}{of supported profiles have a negative predicted effect despite T1’s positive average.}
+  \Txt[Muted]{661}{361}{240}{15}{20}{Prediction error and smoothing affect how widely these estimates vary.}
+  \Takeaway{Interpretation}{Direct tests assess group differences. A negative prediction cannot establish individual harm.}
+}
+\Cue{Direct tests}{Test the gap itself}
+  {Each test compares two programme effects directly. The three original splits give twelve employment tests per method. We keep the later sex comparisons separate and adjust across both employment and earnings. The figure on the right concerns predicted effects for individual profiles, which are much harder to verify.}
+\QA{Could identical effects have different significance labels?}{Yes. Even the same point estimate can have a wider interval in a smaller group. Testing the difference directly accounts for uncertainty in both estimates.}
+\Detail{Holm adjusts the p-values separately for each method. The displayed confidence intervals remain pointwise. Individualised estimates use differences between predicted conditional means.}
+\Source{Q05 differences.csv, iate.csv and derived sex\_gaps.csv. HSG Lecture 4.}
+
+\Slide{Employment gains differ sharply by age and sex}{WHO BENEFITS?}
+  {AIPW estimates for Q4 19X9 employment versus no programme, in percentage points. Green shows gains and brown shows losses.}
+  {Group D · 46,720 supported training cases · Original comparisons on slides 38–39 · Exploratory estimates by sex on slide 48}{
+  \input{derived/effect-groups.tex}
+  \Takeaway{Direct tests}{Seven of the 12 original gaps pass Holm. All four employment gaps by sex pass the separate correction.}
+}
+\Cue{Group estimates}{Read the age and sex rows separately}
+  {The age rows show much larger work experience gains for older jobseekers. Now look at the bottom two rows. T1 raises estimated employment by 27 points for men and less than one point for women. For E1 the larger gain is among women. These are exploratory comparisons.}
+\QA{Do these results justify assigning programmes by sex?}{No. These are group averages. Other characteristics vary with sex, and any use in a decision needs separate scrutiny.}
+\Detail{All four age gaps and three qualification gaps pass the original Holm test. None of the unemployment gaps does. For T1 the women-minus-men gap is −26.62 points with a pointwise 95\% interval from −29.05 to −24.19. The sex split was added after the original analysis.}
+\Source{Q05 gates.csv and differences.csv. Derived sex\_effects.csv and sex\_gaps.csv from the same supported AIPW scores.}

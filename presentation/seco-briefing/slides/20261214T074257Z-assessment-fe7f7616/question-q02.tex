@@ -1,0 +1,31 @@
+% !TeX root = ../../presentation.tex
+\Slide{What could caseworkers know before a referral?}{I · DATASET}
+  {The 33 baseline controls capture factors that could influence both programme entry and later employment.}
+  {ALMP data description · Baseline records through December 19X2 · Each person appears in only one partition.}
+  {
+    \Word[Muted]{35}{123}{13}{\bfseries Baseline information}
+    \Word[Muted]{308}{123}{13}{\bfseries Examples}
+    \RightWord[Muted]{597}{123}{13}{\bfseries Inputs}
+    \foreach \name/\exampletext/\count/\y in {
+      Demographics/{Age and sex}/3/170,
+      Education/{Schooling and qualification}/2/225,
+      Work and earnings history/{Quarterly status and pay}/19/280,
+      Local labour demand/{Region and unemployment}/7/335,
+      Caseworker information/{Prospects and resources}/2/390} {
+      \HRule{35}{\y-17}{563}
+      \Word[Deep]{35}{\y}{15.5}{\bfseries \name}
+      \Word{308}{\y}{15}{\exampletext}
+      \RightWord[Forest]{593}{\y}{17}{\bfseries \count}}
+    \Panel[5]{628}{115}{302}{319}{Pale}
+    \Word[Forest]{651}{139}{12}{\Caps{CASEWORKER RATING}}
+    \Txt[Deep]{651}{172}{255}{17}{23}{LMP\_CW rates employment prospects without a programme from 1 (very bad) to 4 (very good).}
+    \HRule{651}{286}{255}
+    \Word[Forest]{651}{311}{12}{\Caps{PERSON-LEVEL SPLIT}}
+    \Word{651}{347}{18}{\bfseries 64,000 training}
+    \Word{651}{382}{18}{\bfseries 16,000 test}
+    \Takeaway{Two uses}{A variable can help adjust for differences without being permitted as a referral criterion.}
+  }
+\Cue{Before referral}{Why these controls matter}
+  {A weak local labour market could make a referral more likely and a job harder to find. Our 33 controls cover several such influences. We also reserve 16,000 people for testing. Before we use any of this information for a decision, we need to explain what makes a comparison credible.}
+\Detail{The history block includes eight quarterly employment records, eight earnings records and three summaries before 19X1. SPECIA\_CW indicates contact with a caseworker with additional programme resources. We assume these assessments precede treatment. The permitted tree inputs form a separate, shorter list.}
+\Source{Programme codebook, exam.toml features and partition.csv.}

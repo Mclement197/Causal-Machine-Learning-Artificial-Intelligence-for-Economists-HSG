@@ -11,7 +11,7 @@ uv run pipeline.py check
 
 Place the current assignment, codebook and any new data in `exam/inputs/`. Git ignores these local files. Check that your terminal and the editable files are in the same checkout with `git rev-parse --show-toplevel`.
 
-[configs/exam.toml](configs/exam.toml) starts with no selected questions or dataset. Fill it using the assignment and the actual session end time. [almp.toml](configs/almp.toml) is the five-lecture reference. Use the original data in `data/` only when the assignment calls for it.
+[configs/exam.toml](configs/exam.toml) selects the SECO assessment and the supplied Group D data. [almp.toml](configs/almp.toml) is the five-lecture reference.
 
 Validate the selected stages and splits without fitting with `uv run pipeline.py audit --config configs/exam.toml`. Edit the [real-exam deck](presentation/real-exam/) and use `slides/question-<id>.tex` when a question needs its own wording. The draft follows the configured questions before estimation. XeLaTeX is needed only for the slides and notes.
 
@@ -22,7 +22,19 @@ uv run pipeline.py
 uv run pipeline.py --resume
 ```
 
-The first starts a new full-data run. The second prints the latest compatible run and the checkpoints reused; it declines a different dataset, analysis configuration, estimator code or environment. Keep the terminal open; the analysis needs no AI session. `Ctrl+C` stops the worker tree and preserves sealed artifacts. A fit interrupted before its checkpoint must start again. Forest post-analysis needs the original live forest: on resume its core estimates remain usable and an unfinished post-analysis is reported rather than refitting the forest.
+### SECO forest supplement
+
+After the eight questions finish, use `uv run pipeline.py mcf` to add a five-treatment Modified Causal Forest for Q4 19X9 employment. It reads the completed run selected by the real-exam deck, verifies the input, split and saved assignment probabilities, and respects the original compute cutoff. It keeps the primary AIPW estimates and referral rule fixed. It uses the same 1% support threshold for training and prediction. Only baseline profiles and a positional identifier are passed to the forest for prediction.
+
+The command saves a fit checkpoint under `runs/<run-id>/mcf/`. Repeating the command reuses a compatible completed fit to regenerate aggregate tables, figures, the results report and presentation bundle. A fit interrupted before prediction finishes must restart. Individual predictions stay out of the bundle. Reviewed slide text belongs in `presentation/real-exam/slides/<run-id>/forest.tex`. Rebuild the reviewed deck with `uv run pipeline.py presentation --deck real-exam --final`.
+
+### SECO policy tree comparison
+
+After the primary assessment, run `uv run pipeline.py trees` to fit and compare the Current, Extended and Exploratory policy trees at depth limits two and three. It verifies the original training partitions, reuses the saved out-of-fold scores, reproduces the Current rules and checks their validation gains. No original model is reselected. Repeating the command reuses verified tree checkpoints. This follow-up was specified after the first test results were known, so use the comparison as exploratory evidence. See the selected run's trees/exports folder for diagrams, all leaf conditions, test shares by sex and paired contrasts.
+
+### Primary assessment commands
+
+`uv run pipeline.py` starts a new full-data run. Adding `--resume` selects the latest compatible run and prints the checkpoints reused. It declines a different dataset, analysis configuration, estimator code or environment. Keep the terminal open. `Ctrl+C` stops the worker tree and preserves sealed artifacts. A fit interrupted before its checkpoint must start again. The separate lecture exercise's forest post-analysis needs its original live forest. On resume its core estimates remain usable and an unfinished post-analysis is reported.
 
 ### What to change for the assignment
 

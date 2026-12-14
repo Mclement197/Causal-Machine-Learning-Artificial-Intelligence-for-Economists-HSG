@@ -48,6 +48,13 @@
   \newcommand{\Source}[1]{{\raggedright\footnotesize\color{Muted}Source: #1\par}}
 \else
   \input{slide-style.tex}
+  \newcommand{\SecoExtra}[1]{%
+    \Panel[6]{30}{114}{900}{327}{Wash}
+    \expandafter\ifx\csname Seco#1\endcsname\empty
+      \Txt[Muted]{53}{252}{800}{18}{23}{Awaiting results from the selected run.}
+    \else
+      \FitImage{40}{118}{880}{319}{\csname Seco#1\endcsname}
+    \fi}
   \newcommand{\ExamEvidence}{%
     \Panel[6]{30}{114}{580}{327}{Wash}
     \ifx\ExamFigure\empty
@@ -70,8 +77,7 @@
 \fi
 
 \begin{document}
-\Part{Assessment briefing}
+\Part{Decision and data}
 \input{slides/opening.tex}
-\Part{Evidence and interpretation}
 \ExamQuestions
 \end{document}

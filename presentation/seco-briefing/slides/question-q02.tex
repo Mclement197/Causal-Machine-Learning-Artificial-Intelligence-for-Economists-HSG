@@ -1,0 +1,11 @@
+% !TeX root = ../presentation.tex
+\Slide{Who enters the referral decision?}{DATA AND SAMPLE}
+  {Eligible jobseekers aged 30–50 were unemployed on 2 January 19X3 and had attended no programme in that spell.}
+  {\ExamOrigin\ · ALMP data dictionary, p. 1 · One record per person}{
+  \ExamEvidence
+  \Takeaway{Sample split}{We reserve 20\% for testing and use one fifth of the remaining sample to select the referral rule.}
+}
+\Cue{\ExamQuestion}{Keep the evaluation sample separate}
+  {The administrative data cover a random sample of eligible jobseekers in an unnamed country. The agency informed them in January. We use the programme recorded in the first quarter of 19X3, including non-participation. A random sample of people does not make the referrals random.\par
+  We split by person and preserve the five programme shares using seed 42. Within the 80\% training sample, we learn candidate rules on four fifths and rank them on the remaining fifth. Test outcomes play no role in selecting the rule. \Prompt{Give the current cohort size, group sizes and final split counts.}}
+\Source{\ExamOrigin\ · \ExamQuestion\ · SECO task, p. 2.}

@@ -1,0 +1,1065 @@
+HSG · GROUP D / SECO BRIEFING                                                                                                                   01 / 32
+
+Which programme, if any, should a caseworker recommend?
+
+Swiss State Secretariat for Economic Affairs (SECO) / Active labour market programmes (ALMPs)
+
+80,000                         Aged 30–50 and unemployed on 2 January 19X3
+
+eligible jobseekers            Nobody had joined a programme during the current spell. The records come from an
+                               unnamed country. Switzerland is the intended setting.
+
+INFORMATION                    PARTICIPATION  EMPLOYMENT AND MONTHLY EARNINGS
+
+Through Dec 19X2               Q1 19X3        Q4 19X3                                                       Q4 19X6                    Q4 19X9
+
+What works?                    Who benefits?                                                                Can we improve referrals?
+
+Group D · University of St.Gallen · 14 December 2026
+
+Causal Machine Learning & Artificial Intelligence for Economists · Group exam brief and programme codebook
+Data
+HSG · GROUP D / I · DATASET                                                                                                                                03 / 32
+
+The five groups already differed before participation                                                                                     Very bad
+                                                                                                                                         prospects
+All 80,000 jobseekers · The last column shows whom caseworkers rated as having very bad prospects without a programme.
+                                                                                                                                           19.6%
+Recorded option             Share of all jobseekers                                                                    People     Share    20.6%
+                                                                                                                                           35.5%
+No programme                                                                                                          34,839   43.55%      22.6%
+                                                                                                                                           45.5%
+T1 Skills update                                                                                                      15,531   19.41%
+
+T2 Vocational retraining                                                                                              9,801    12.25%
+
+E1 Work experience                                                                                                    10,890   13.61%
+
+E2 Work with some training                                                                                            8,939    11.17%
+
+Selection                   Almost half the E2 group had very bad prospects, compared with one in five non-participants.
+
+Programme records and caseworker assessments · Q1 19X3 participation · Shares may differ from 100% through rounding.
+HSG · GROUP D / I · DATASET                                                                                                           04 / 32
+
+How much follow-up did participants really have?
+
+The codebook specifies months. The recorded employment histories raise a question about how to read the duration field.
+
+Planned duration in months                           T2 · 7,841 TRAINING CASES
+
+T1                           3–6                     5,265 of 5,265
+T2
+E1                                            10–27  Everyone with a recorded duration of at least 16
+E2                                                   appeared as unemployed in Q4 19X6.
+
+               0             4–8
+
+                                              9–26   That was the 16th quarter from Q1 19X3. The pattern
+                                                     cannot establish the unit used or anyone’s completion
+                                                     date.
+
+                  6               12  18  24  30
+
+Timing                            We keep the recorded duration unchanged, exclude it from adjustment and compare three fixed dates.
+
+Programme descriptions · Planned duration ranges and quarterly status records · T2 diagnostic uses the training sample only.
+HSG · GROUP D / I · DATASET                                                                                                                         05 / 32
+
+What could caseworkers know before a referral?
+
+The 33 baseline controls capture factors that could influence both programme entry and later employment.
+
+Baseline information         Examples                                                                        Inputs  CASEWORKER RATING
+
+Demographics                 Age and sex                                                                         3   LMP_CW rates employment
+Education                    Schooling and qualification                                                         2   prospects without a programme
+                                                                                                                     from 1 (very bad) to 4 (very good).
+
+Work and earnings history    Quarterly status and pay                                                        19
+Local labour demand          Region and unemployment
+Caseworker information       Prospects and resources                                                                            PERSON-LEVEL SPLIT
+
+                                                                                                              7
+                                                                                                                          64,000 training
+
+                                                                                                             2       16,000 test
+
+Two uses                     A variable can help adjust for differences without being permitted as a referral criterion.
+
+ALMP data description · Baseline records through December 19X2 · Each person appears in only one partition.
+Causal assumptions
+HSG · GROUP D / II · IDENTIFICATION                                                                                                                        07 / 32
+
+Why raw employment rates cannot answer the question
+
+A random sample tells us whom the records represent. Caseworkers and jobseekers still influence participation.
+
+Two similar jobseekers                                                                                            THREE ASSUMPTIONS
+
+Actual choice                        No programme  E2                                                             Conditional independence
+
+A takes no programme                 Observed       Unknown                                                       Have we measured the common causes?
+
+B takes E2                           Unknown       Observed                                                       Common support
+
+We see each person under one option. Their employment under the                                                   Can similar people receive each option?
+alternative is missing.
+                                                                                                                  Exogeneity
+
+                                                                                                                  Could the programme change a control?
+
+Selection                            Caseworkers already saw worse prospects in the E2 group than among non-participants.
+
+Programme codebook and HSG Lecture 3 · Illustration of the missing outcomes for two otherwise similar jobseekers
+HSG · GROUP D / II · IDENTIFICATION                                                                                                           08 / 32
+
+Conditional independence requires the relevant common causes
+
+After conditioning on baseline information, participation must be independent of all five potential outcomes.
+
+                              (Y (0), . . . , Y (4)) ⊥⊥ D | X
+
+                Y (d) is the outcome under option d. D is recorded participation. X contains the 33 controls.
+
+What the records help us capture                                          What could still bias the estimates
+
+Work histories reveal prior attachment to the labour                      Health, motivation or private information held by a
+market. A caseworker’s rating may also capture                            caseworker could influence both the choice of
+barriers to finding a job.                                                programme and later outcomes.
+
+Evidence limit                       Balance on recorded characteristics cannot establish that we have measured every relevant common cause.
+
+HSG Lecture 3 · Conditional independence for a choice among five options
+HSG · GROUP D / II · IDENTIFICATION                                                                                                                                 09 / 32
+
+We can compare all five options for 73% of the training sample
+
+Common support requires a realistic chance of each option for comparable people. We require at least 1% estimated probability per option.
+
+People in each programme before screening
+
+No degree                            None     T1     T2                     E1     E2                                                         FIVE-WAY COMPARISON   64,000
+                                     4,695  2,380  1,386                  1,988  2,168                                                                              −9,694
+                                                                                                                                              Training sample       −7,586
+Below university  15,506 8,021                     6,455                  6,724  4,983                                                        University graduates
+                                                                                                                                              Further weak support
+
+University                           7,670  2,024  0                      0      0
+
+                                                                                                                                              Retained                46,720
+
+The three empty cells cannot establish a formal eligibility restriction.                                                                                            73% of training
+
+Graduates · T1 versus none +20.99 pp [19.52, 22.46]
+
+Population                           The five-way estimates exclude graduates. Their separate comparison covers only T1 and no programme.
+
+Training records by vocational qualification · Graduate comparison for Q4 19X9 employment in percentage points (pp) · Pointwise 95% interval
+HSG · GROUP D / II · IDENTIFICATION                                                                                                                       10 / 32
+
+Exogeneity depends on when information is measured
+
+Programme participation must leave the measurement of our controls unchanged.
+
+Through December 19X2                Q1 19X3                                                       Follow-up
+
+Use pre-referral controls.           PTYPE defines participation.                                  Measure later outcomes.
+
+What we leave out of the controls                                                                  3,731 cancellations flagged
+
+PERS identifies people. PTYPE, planned duration (DURAT)                                            Every flagged person appears in the no-programme
+and cancellation flags (C_T1 to C_T4) relate to participation.                                     group. An offer, a cancellation and participation can
+We also exclude all later outcomes and the undocumented                                            represent different events.
+PROF_XL.
+
+Interpretation                       We estimate the effect of recorded participation. An offer alone could have a different effect.
+
+ALMP data description and HSG Lecture 3 · Cancellation flags checked across all 80,000 jobseekers
+Average programme effects
+HSG · GROUP D / III · AVERAGE PROGRAMME EFFECTS                                                                                                                  12 / 32
+
+What changes when a jobseeker participates?                                                                                                                    +20
+
+We chose Q4 19X9 employment as the main measure of labour market integration because it gives the longest follow-up.
+
+Average treatment effect                                                                                   T2 versus no programme
+
+ATE(d, 0) = E Y (d) − Y (0) | X ∈ S                                                                        Employment difference in percentage points (pp)
+
+Compare programme d with no programme for the same                                                         Q4 19X3            −42.88
+population. S includes profiles with support for all five
+options.                                                                                                                      [−43.68, −42.09]
+
+Employment                                                                                                 Q4 19X6       −49.82
+Status 1 means employed. We count people with status 2 or 3
+as non-employed.                                                                                                         [−51.36, −48.27]
+Monthly earnings
+We average all recorded amounts, including zeros.                                                          Q4 19X9                            +11.30
+
+                                                                                                                                           [9.61, 13.00]
+
+                                                                                                                    −60  −40  −20                           0
+
+Timing  The early losses could reflect time spent in training. The data cannot establish the cause.
+
+Group D labour market data · 46,720 training cases on common support · Pointwise 95% confidence intervals
+HSG · GROUP D / III · AVERAGE PROGRAMME EFFECTS                                                                                          13 / 32
+
+We combine outcome predictions with referral probabilities
+
+Augmented inverse probability weighting (AIPW) gives each jobseeker a score for each of the five options.
+
+               Γi(d)                             =  µd(Xi)  +  1{Di  =                                                  d} Yi −  µd(Xi)
+                                                                                                                        pd(Xi)
+
+1 Predict      Histogram gradient boosting fits five outcome models µd and one model for all five referral
+2 Correct      probabilities pd. All use the same 33 controls, including sex.
+3 Compare
+               For people who took option d, add their prediction error divided by the probability of that option. For
+               everyone else, keep the prediction.
+
+               Subtract the two scores for each person, then average these differences across the supported
+               development and validation cases.
+
+Cross-fitting  Each person’s predictions come from models trained on other people, reducing overfitting.
+
+Group D labour market data · Three-fold cross-fitting in development · Effects use the 46,720 supported training cases
+HSG · GROUP D / III · AVERAGE PROGRAMME EFFECTS                                                                                            14 / 32
+
+Boosted trees drive the estimates and referral rules
+
+For Q4 19X9, each split for the effect estimates uses 11 models. A separate Modified Causal Forest (MCF) checks employment effects.
+
+Task               Model                                                                     Specification
+
+Referral           Histogram gradient boosting                                               One classifier for all five options
+
+Employment         Histogram gradient boosting                                               Five binary classifiers, one per option
+
+Monthly earnings   Histogram gradient boosting                                               Five regressions, one per option
+
+Effect check       Five-treatment Modified Causal Forest                                     120 trees, at least 60 cases per leaf
+MCF centring       One random forest regressor                                               120 trees, at least five cases per leaf
+MCF matching       Five random forest classifiers                                            120 trees each for matching similar profiles
+
+Referral rules     Unrestricted rule and six policy trees                                    Three input sets, maximum depths 2 and 3
+
+Boosting settings         80 rounds, learning rate 0.08, up to 15 leaves, at least 40 cases per leaf and an L2 penalty of 2.
+
+Group D · Q4 19X9 · Five options including no programme · scikit-learn 1.9.1 and mcf 0.11.0
+HSG · GROUP D / III · AVERAGE PROGRAMME EFFECTS                                                                                                                            15 / 32
+
+T1 has the largest estimated gain in final-quarter employment                                                                                                           MCF
+                                                                                                                                                                     +17.24
+Q4 19X9 employment in percentage points. The chart shows AIPW. The last columns use boosted predictions alone and the MCF.                                           +11.06
+                                                                                                                                                                     +11.78
+Versus no programme         AIPW effect (pp)                AIPW  95% interval Boosted only
+                                                          +16.99                                                                                                      −9.02
+T1 Skills update                                          +11.30      [15.86, 18.11]                                                                         +17.14
+T2 Vocational retraining                                  +10.47       [9.61, 13.00]                                                                         +11.88   −6.18
+E1 Work experience                                        −14.46       [9.25, 11.69]                                                                         +10.39  −20.80
+E2 Work with some training                                                                                                                                   −16.22
+                                                                  [−16.49, −12.44]
+
+Direct comparisons                                        −5.68      [−7.41, −3.96]                                                                           −5.25
+T2 minus T1                                                       [−27.02, −22.84]                                                                           −26.61
+E2 minus E1                                               −24.93
+
+                            −30 −20 −10       0  +10 +20
+
+Model comparison            All three estimates favour T1 over T2 and E1 over E2. Each pair differs in content and duration.
+
+Group D · Pointwise 95% intervals for AIPW · AIPW and boosted predictions use 46,720 supported training cases · MCF averages 11,776 supported test profiles
+HSG · GROUP D / III · AVERAGE PROGRAMME EFFECTS                                                                                                                           16 / 32
+
+T2 has higher recorded earnings but lower employment than T1
+
+Q4 19X9 monthly earnings in local currency, including zeros. We compare AIPW with boosted predictions alone and split AIPW by sex.
+
+Versus no programme         AIPW per month                      AIPW               95% interval Boosted only                                                      Men     Women
+                                                                +628
+T1 Skills update                                             +1,040                [590, 667]    +649                                                             +1,289  −467
+                                                                +510
+T2 Vocational retraining                                     −1,347                [951, 1,128]  +1,083                                                           +1,456  +349
+
+E1 Work experience                                  +1,500                         [462, 557]    +529                                                             −237    +1,748
+
+E2 Work with some training                                            [−1,439, −1,255]           −1,407                                                           −1,936  −369
+
+                          −1,500                 0                                                                                                                The comparison by sex is exploratory.
+
+T2 minus T1                 +411 [315, 507] per month                                            −5.68 pp in employment
+
+Positive earnings among people recorded as non-employed
+
+No programme 8,715 of 8,715 (100%)                     Four programmes combined 0 of 9,187
+
+Those 8,715 people account for 31.27% of all 27,871 non-participants in training.
+
+Policy objective                  Earnings may be recorded differently across groups, so we use employment to guide referrals.
+
+Group D · 46,720 supported cases, including 29,143 men and 17,577 women · Pointwise 95% intervals for overall AIPW · Earnings check on all 64,000 training cases
+Who benefits?
+HSG · GROUP D / IV · WHO BENEFITS?                                                                                                                                        18 / 32
+
+Averages can hide differences between jobseekers
+
+A group average treatment effect (GATE) compares one programme with no programme within a defined group.
+
+Baseline characteristic             Groups we compare                                                                    Why might the programme work differently?
+
+Qualification                       No vocational degree or a vocational                                                 Training might fill a skills gap or build on an
+                                    degree below university level                                                        existing qualification.
+
+Age                                 Ages 30–39 or 40–50                                                                  Work experience may help people reconnect with
+                                                                                                                         employers later in a career.
+
+Unemployment                        Under 12 months or at least 12 months on                                             Longer spells out of work could make recent job
+                                    the historical measure                                                               experience more valuable.
+Ten years before 19X1
+                                    Men or women · exploratory                                                           Access to jobs and previous occupations may
+Sex                                                                                                                      differ across groups.
+
+Individual profiles                 An individualised average treatment effect (IATE) predicts the gain for similar jobseekers.
+
+Group D · Q4 19X9 employment · 46,720 supported training cases · Three original splits and one exploratory split by sex
+HSG · GROUP D / IV · WHO BENEFITS?                                                                                                                     19 / 32
+
+Which differences survive a direct statistical test?
+
+We test whether a programme changes Q4 19X9 employment by the same amount in two groups.
+
+Compare the effects directly                                                                                        A prediction for T1
+Gapd = GATEd, 40–50 − GATEd, 30–39
+                                                                                                                    17.6%
+If one group’s effect is statistically significant and the other’s is not, the
+difference between them may still be small.                                                                         of supported profiles have a
+                                                                                                                    negative predicted effect
+Original tests · 3 splits × 4 programmes                                                                            despite T1’s positive average.
+
+We apply Holm’s correction at 5% to the 12 tests for each method.                                                   Prediction error and smoothing
+                                                                                                                    affect how widely these estimates
+Differences by sex · 2 outcomes × 4 programmes                                                                      vary.
+
+We apply Holm separately to these eight exploratory AIPW comparisons.
+
+Interpretation                      Direct tests assess group differences. A negative prediction cannot establish individual harm.
+
+Group D labour market data · 46,720 supported training cases · Profile predictions from out-of-fold outcome models
+HSG · GROUP D / IV · WHO BENEFITS?                                                                                                                   20 / 32
+
+Employment gains differ sharply by age and sex
+
+AIPW estimates for Q4 19X9 employment versus no programme, in percentage points. Green shows gains and brown shows losses.
+
+Group                               People                         T1                                                           T2      E1      E2
+No vocational degree                11,543                      +20.33                                                       +10.64  +6.93   −7.96
+Vocational degree below university  35,177                      +15.89                                                       +11.52  +11.63  −16.60
+
+Ages 30–39                          23,521                      +8.49                                                        +7.55   −2.27   −21.84
+Ages 40–50                          23,199                      +25.60                                                       +15.11  +23.38  −6.99
+
+Under 12 months unemployed          22,338                      +17.56                                                       +10.72  +10.06  −13.77
+12+ months unemployed               24,382                      +16.46                                                       +11.83  +10.84  −15.10
+
+Men · exploratory                   29,143                      +27.00                                                       +15.22  +1.12   −27.01
+                                                                                                                                     +25.97  +6.34
+Women · exploratory                 17,577                      +0.38                                                        +4.81
+                                                                                                                                                       +30 pp
+Unemployment uses average months in the ten years before 19X1.          −30 pp
+
+Direct tests                        Seven of the 12 original gaps pass Holm. All four employment gaps by sex pass the separate correction.
+
+Group D · 46,720 supported training cases · Original comparisons on slides 38–39 · Exploratory estimates by sex on slide 48
+HSG · GROUP D / IV · WHO BENEFITS?                                                                                                              21 / 32
+
+The forest agrees on the direction of all four employment effects
+
+The five-treatment Modified Causal Forest (MCF) uses 120 trees and the same 1% common support screen as AIPW.
+
+AIPW averages 46,720 training cases.          MCF learns from this pool and averages 11,776 test profiles.
+
+Programme         Method            Employment difference (pp)                                                                          Effect  95% interval
+                  AIPW                                                                                                                +16.99    [15.86, 18.11]
+T1                MCF                                                                                                                 +17.24    [15.45, 19.03]
+T2
+E1                AIPW                                                                                                                +11.30    [9.61, 13.00]
+E2                MCF                                                                                                                 +11.06    [8.90, 13.21]
+
+                  AIPW                                                                                                                +10.47    [9.25, 11.69]
+                  MCF                                                                                                                 +11.78    [9.87, 13.70]
+
+                  AIPW                                                                                                                −14.46    [−16.49, −12.44]
+                                                                                                                                       −9.02     [−11.29, −6.75]
+                  MCF
+
+                                    −20  −10                    0  +10                                                           +20
+
+Size of the loss                    Both methods suggest E2 reduces employment, by 14.46 points with AIPW and 9.02 with MCF.
+
+Group D labour market data · Q4 19X9 employment versus no programme · Differences in pp with pointwise 95% confidence intervals
+HSG · GROUP D / IV · WHO BENEFITS?                                                                                                                                           22 / 32
+
+Both methods find larger E1 gains among older jobseekers                                                                                                  95% interval
+                                                                                                                                                          [−4.20, −0.34]
+Work experience versus no programme in Q4 19X9. The age gap is the effect for ages 40–50 minus the effect for ages 30–39.
+                                                                                                                                                              [0.39, 5.37]
+Both methods detect the same seven group differences after Holm correction. MCF detects ten in total.                                                     [21.92, 24.85]
+                                                                                                                                                          [18.85, 22.65]
+Comparison  Method  Employment difference (pp)                                                                                                    Effect
+
+Ages 30–39  AIPW                                                                                                                                  −2.27
+            MCF                                                                                                                                   +2.88
+
+Ages 40–50  AIPW                                                                                                                                  +23.38
+            MCF                                                                                                                                   +20.75
+
+Age gap     AIPW                                                                                                                                  +25.65  [23.23, 28.08]
+            MCF                                                                                                                                   +17.87  [15.67, 20.07]
+
+                    −10  0                      +10  +20                                                                                     +30
+
+Age gap             Both estimates show a substantial age gap. For younger jobseekers, even the sign depends on the method.
+
+Group D labour market data · 46,720 AIPW training cases and 11,776 MCF test profiles on common support · Pointwise 95% confidence intervals
+Referral policy
+HSG · GROUP D / V · REFERRAL POLICY                                                                                                     24 / 32
+
+Which option gives a jobseeker the best chance of work?                                                            E2
+
+A rule’s value is the employment rate we would expect in Q4 19X9 if caseworkers followed it.
+
+Five employment forecasts for the same person
+
+No programme  T1                                     T2                                                        E1
+
+Unrestricted rule                                        Policy tree
+
+Use all 33 baseline inputs to predict each option’s      Use a short list of facts a caseworker can check. Each
+employment probability. Choose the highest forecast      terminal group receives one recommendation.
+among the supported options.
+                                                         The tree can use fewer inputs than the models that
+            π(x) = arg max µd(x)                         predict employment.
+
+                                d∈A(x)
+
+Example       If no programme has the highest supported forecast, the unrestricted rule recommends no programme.
+
+HSG Lecture 5 on optimal policy · Programme options include no participation · Group D employment predictions
+HSG · GROUP D / V · REFERRAL POLICY                                                                                                            25 / 32
+
+We learnt, selected and tested the rule on separate groups
+
+We split 80,000 people by programme, keeping the proportions in each option similar across samples.
+
+                                             Training · 64,000 people                                                          Test · 16,000
+
+                                     Development · 51,200                                                          Validation
+                                                                                                                     12,800
+
+1 Learn                                   2 Select                                                                 3 Test
+
+Use out-of-fold forecasts to learn trees  Compare paired doubly robust gains                                       Refit the prediction models on all
+of depth 2 or 3. Search a finite grid of  on the validation group. Freeze the                                      64,000 training cases. Estimate the
+cut-offs and require 1,280 people per     best rule before opening the test                                        selected rule’s gain on the 16,000 held
+leaf.                                     sample.                                                                  out.
+
+Keep the existing referral if the proposed option has no support for that qualification or its estimated referral
+probability is below 1%.
+
+Support                              The policy checks the proposed action. The five-way effect comparison requires support for every option.
+
+Group D sample design · Random 80/20 split within programme, seed 42 · Historical referrals provide the benchmark
+HSG · GROUP D / V · REFERRAL POLICY                                                                                                                        26 / 32
+
+The unrestricted rule led the original validation comparison                                                                          95% interval
+
+We compared each rule with the same 12,800 observed referrals. Actual Q4 19X9 employment was 71.77%.
+
+Original candidate  Employment gain (pp)                                                                                        Gain
+
+Tree, depth 2                                                                                                                   +13.27 [+11.89, +14.65]
+
+Tree, depth 3                                                                                                                   +12.47 [+10.99, +13.95]
+
+Unrestricted                                                                                                                    +22.26 [+21.00, +23.52]
+
+                    0  5                  10  15                                                                        20  25
+
+Tree inputs         Vocational qualification, previous unemployment and previous earnings.
+Development         Depth 2 gives everyone T1. Depth 3 gives 49,796 people T1 and 1,404 T2 before checks.
+
+Selection           We selected the unrestricted rule. It uses all 33 inputs and allows more flexible decisions than the trees.
+
+Group D validation sample · Gains against observed referrals in percentage points · Pointwise 95% confidence intervals
+HSG · GROUP D / V · REFERRAL POLICY                                                                                                      27 / 32
+
+Estimated employment rises by 20.69 percentage points
+
+The headline gain comes from the test sample. The proposed rates estimate employment under the unrestricted rule.
+
+Population                           Observed   Proposed                                                                      Gain (pp)  95% interval (pp)
+
+Training                             72.03%    94.03%                                                                       +22.01       Descriptive only
+
+64,000 people
+
+Test                                 72.36%    93.06%                                                                       +20.69       [+19.59, +21.79]
+
+16,000 people
+
+Training       In-sample predictions may overstate the gain because we chose the rule using these data.
+Test           We used paired doubly robust estimates and calculated gains before rounding the rates.
+
+Benchmark                            We compare with historical assignments here. Programme effects use no programme as the reference.
+
+Group D · Q4 19X9 employment under the original selected rule · Pointwise 95% confidence interval for the paired test gain
+HSG · GROUP D / V · REFERRAL POLICY                                                                                                                                         28 / 32
+
+Extra inputs matter more here than an extra level of depth                                                                                         95% interval
+                                                                                                                                              [+11.50, +14.10]
+Current uses qualification, prior unemployment and prior earnings. We explored the other trees after seeing the test results.                 [+11.08, +13.77]
+
+Permitted inputs            Depth Employment gain (pp)                                                                                Gain
+
+Current                     2                                                                                                         +12.80
+                                                                                                                                      +12.43
+Original three inputs       3
+
+Extended                    2                                                                                                         +17.81  [+16.56, +19.06]
+                                                                                                                                      +17.86  [+16.59, +19.14]
+Original + age + schooling  3
+
+Exploratory                 2                                                                                                         +19.97  [+18.78, +21.16]
+                                                                                                                                      +20.05  [+18.91, +21.19]
+Original + age + sex        3
+
+                               0  5  10                    15                                                                 20  25
+
+Extended minus Current at depth 2 +5.01 pp [+3.62, +6.40]                                                                     Extra depth for Extended changes it by +0.05 pp.
+
+Interpretation                 These follow-up comparisons are exploratory. The original selection still stands.
+
+Group D tree comparison · 16,000 test people · Q4 19X9 gains against observed referrals · Pointwise 95% confidence intervals
+HSG · GROUP D / V · REFERRAL POLICY                                                                                                             29 / 32
+
+A caseworker can follow this two-question rule
+
+The Extended depth-2 tree uses age and schooling code. The counts show 51,200 development cases before support checks.
+
+                                                    Age ≤ 33?
+
+                                      Yes                                                                                          No
+
+                 Schooling code ≤ 10?                                                                          Schooling code ≤ 9?
+
+           Yes                                  No                                                                         Yes              No
+
+    T2                                   T1                                                                         E1              T1
+
+6,782 people                         2,911 people                                                              12,396 people    29,111 people
+
+Example    A 42-year-old with schooling code 9 reaches E1 if that option has support.
+Test gain  +17.81 pp [+16.56, +19.06] Exploratory estimate against observed referrals.
+
+Pilot candidate                      A caseworker can explain both steps and check the proposed referral against local availability.
+
+Group D · Extended depth 2 · Q4 19X9 employment gain on 16,000 test cases · Pointwise 95% confidence interval
+HSG · GROUP D / V · SWISS RECOMMENDATION                                                                                                                30 / 32
+
+Would there be enough places?
+
+The unrestricted rule would shift referrals towards T1 skills updates and E1 work experience.
+
+Option        Share of the test sample (%)                                                                                                    Observed  Proposed
+
+No programme                                                                                                                                    43.55%     0.54%
+
+T1                                                                                                                                            19.41%    63.15%
+
+T2                                                                                                                                            12.25%    3.49%
+
+E1                                                                                                                                            13.61%    32.02%
+
+E2                                                                                                                                            11.18%    0.79%
+
+              0  10          20  30         40  50                                                                                    60  70
+
+81.02% would change option.      T1 would need 10,104 places, up from 3,106 in this sample.
+
+    Capacity     Past use cannot tell us how many places are available. The rule ignores budgets, costs and capacity limits.
+
+Group D · 16,000 test people · Observed and proposed shares under the unrestricted rule · Three deferrals keep their original option
+HSG · GROUP D / V · SWISS RECOMMENDATION                                                                                                           31 / 32
+
+Average gains can coexist with very different referrals
+
+The left panel measures employment gains. The right panel shows where a separate rule would send people.
+
+Unrestricted rule                                           Exploratory tree, depth 3
+
+Estimated employment gain (pp)                              Proposed referrals within each group (%)
+
+Men          +21.87                       [+20.42, +23.33]  Men                                                                     100.00% to T1
+
+Women        +18.90                       [+17.23, +20.57]  Women                                                                   79.64% to E1
+
+Every group we checked has a positive estimate.             The separate Extended tree omits sex as a split.
+Some individuals may still lose out.                        Its underlying predictions still use sex.
+
+     Access  SECO should review sensitive inputs, access to each programme and how caseworkers can override a referral.
+
+Group D · 16,000 test people · Q4 19X9 gains against observed referrals with pointwise 95% intervals · Allocations within each sex
+Conclusion
+HSG · GROUP D / A1 · Programme entry                                                                                                                          BACKUP · 33 / 50
+
+Who entered each programme?
+
+All 80,000 people. Prior earnings are monthly averages in local currency over the ten years before 19X1.
+
+Option  People   Mean age        Women     No vocational degree                                                                  Mean prior earnings          Very bad prospects
+None    34,839           40.6       39.6%                        16.8%                                                                                3,868                     19.6%
+T1      15,531           40.8       41.2%                        19.2%                                                                                3,952                     20.6%
+T2                       38.1       47.8%                        17.2%                                                                                3,928                     35.5%
+E1        9,801          40.6       39.1%                        23.1%                                                                                3,159                     22.6%
+E2      10,890           38.1       31.5%                        30.2%                                                                                2,401                     45.5%
+
+          8,939
+
+Earnings check in Q4 19X9                  64,000 training cases only · Out of work includes statuses 2 and 3.
+
+Option  People   Out of work     Positive earnings if out of work                                                                Of those out of work         Of group
+None    27,871            8,715                                      8,715                                                                          100.0%       31.27%
+T1      12,425            1,694                                            0                                                                            0.0%      0.00%
+T2                        2,068                                            0                                                                            0.0%      0.00%
+E1        7,841           1,850                                            0                                                                            0.0%      0.00%
+E2        8,712           3,575                                            0                                                                            0.0%      0.00%
+          7,151
+
+Measurement      We kept recorded earnings because the data do not explain why they differ from employment status.
+
+Group D labour market data · Programme entry in Q1 19X3 · Prospects refer to the caseworker’s assessment without participation.
+HSG · GROUP D / A2 · Common support                                                                                                           BACKUP · 34 / 50
+
+How sensitive are the effects to the overlap screen?
+
+We require every option to reach the stated referral probability. The stricter screen changes who enters the comparison.
+
+64,000 in training −→ Exclude 9,694 graduates and 7,586 others with weak support −→ 46,720
+
+Largest absolute deviation by option                   Employment effects in Q4 19X9
+
+Group mean versus common mean, in standard deviations  Estimate by screen and change from the 1% screen, pp
+
+Option           Unweighted  Weighted                  Contrast                                                               1%      2.5%    Change
+                                                                                                                                               −0.10
+None             0.173       0.013                     T1 − None                                                              +16.99  +16.89   +0.67
+                                                                                                                                               −0.20
+T1               0.216       0.021                     T2 − None                                                              +11.30  +11.97   +0.15
+
+T2               0.451       0.097                     E1 − None                                                              +10.47  +10.27
+
+E1               0.121       0.019                     E2 − None                                                              −14.46  −14.31
+
+E2               0.640       0.088                     The 2.5% screen retains 37,125 people.
+
+    Sensitivity  Weighting cuts the largest gap from 0.640 to 0.097. The tighter screen shifts effects by at most 0.67 pp.
+
+Group D training data · The balance check uses the 1% sample. Each deviation uses the standard deviation in that population.
+HSG · GROUP D / A3 · Employment over time                                                                                                   BACKUP · 35 / 50
+
+What happens to employment earlier?
+
+Q4 employment effects in percentage points, with pointwise 95% confidence intervals. Each date is a separate snapshot.
+
+Contrast     19X3        95% interval      19X6                                                                      95% interval     19X9       95% interval
+T1 − None  −39.35   [−40.26, −38.43]     +13.93                                                                 [+12.76, +15.09]   +16.99   [+15.86, +18.11]
+T2 − None  −42.88   [−43.68, −42.09]     −49.82                                                                 [−51.36, −48.27]   +11.30
+E1 − None  −42.88   [−43.68, −42.09]                                                                                               +10.47    [+9.61, +13.00]
+E2 − None  −42.88   [−43.68, −42.09]      +4.46                                                                    [+3.18, +5.74]  −14.46    [+9.25, +11.69]
+T2 − T1                                  −50.91                                                                 [−52.53, −49.29]            [−16.49, −12.44]
+E2 − E1     −3.54      [−3.99, −3.08]    −63.74                                                                 [−65.35, −62.14]    −5.68
+              0.00         [0.00, 0.00]  −55.37                                                                 [−57.14, −53.60]   −24.93      [−7.41, −3.96]
+                                                                                                                                            [−27.02, −22.84]
+
+Timing              In 19X6 the T2 estimate is still negative. By 19X9 it is positive. The cause of that reversal is uncertain.
+
+Group D labour market data · 46,720 training cases on common support · Augmented inverse probability weighting
+HSG · GROUP D / A3 · Earnings over time                                                                                                     BACKUP · 36 / 50
+
+What happens to recorded earnings earlier?
+
+Q4 mean monthly earnings effects in local currency, with pointwise 95% confidence intervals. Means include zeros.
+
+Contrast          19X3         95% interval        19X6                                                              95% interval     19X9       95% interval
+T1 − None       −3,044    [−3,062, −3,027]            −2                                                               [−37, +33]    +628       [+590, +667]
+T2 − None       −3,166    [−3,175, −3,157]                                                                                         +1,040     [+951, +1,128]
+E1 − None       −3,166    [−3,175, −3,157]       −2,656                                                         [−2,716, −2,597]     +510       [+462, +557]
+E2 − None       −3,166    [−3,175, −3,157]         −446                                                             [−490, −402]   −1,347   [−1,439, −1,255]
+T2 − T1                                                                                                                              +411       [+315, +507]
+E2 − E1           −121        [−137, −106]       −2,864                                                         [−2,924, −2,804]   −1,856   [−1,959, −1,754]
+                       0                 [0, 0]  −2,654                                                         [−2,723, −2,585]
+                                                 −2,418                                                         [−2,492, −2,344]
+
+Interpretation            T2 overtakes T1 by Q4 19X9. Three snapshots cannot tell us whether later gains offset earlier losses.
+
+Group D labour market data · 46,720 training cases on common support · Augmented inverse probability weighting
+HSG · GROUP D / A4 · Estimation                                                                                                                BACKUP · 37 / 50
+
+What does doubly robust estimation buy us?
+
+We use predictions made without the person’s own outcome. The correction uses the residual for the programme they received.
+
+Out-of-sample score for option d                                                                                      Q4 19X9 employment, pp
+
+                      1{Di  =  d} [Yi −  µd(Xi)]                                                                      Outcome regression uses boosted forecasts alone.
+                               pd(Xi)
+Γi(d)  =  µd(Xi)   +
+
+                                                                                                                      Contrast   Boosted only  AIPW
+
+The predicted outcome µd enters for everyone. The referral probability pd                                             T1 − None  +17.14        +16.99
+determines how much weight a matching observation receives.
+
+                                                                                                                      T2 − None  +11.88        +11.30
+
+Paired contrast and pointwise 95% interval                                                                            E1 − None  +10.39        +10.47
+
+Zi = Γi(d) − Γi(0),   Z ± 1.96 √sZ                                                                                    E2 − None  −16.22        −14.46
+                                     n
+
+Pairing retains the covariance of the two scores. We use the sample standard                                          Both methods require measured common causes,
+deviation of their difference.                                                                                        overlap and unaffected controls.
+
+       Robustness              Either model can suffice for consistency on fixed support. Neither removes hidden confounding.
+
+Group D labour market data · AIPW and outcome regression on the same 46,720 supported training cases · HSG Lecture 3
+HSG · GROUP D / A5 · Group effects                                                                                                                  BACKUP · 38 / 50
+
+How precise are the effects within each group?
+
+Q4 19X9 employment versus no programme, pp with pointwise 95% confidence intervals. Rows within each pair partition the sample.
+
+Group             People                  T1                 T2                                                                                 E1                 E2
+No degree          11,543           +20.33             +10.64                                                                              +6.93              −7.96
+
+Below university  35,177   [+18.05, +22.62]    [+7.13, +14.14]                                                                      [+4.41, +9.44]   [−11.67, −4.25]
+
+Age 30–39         23,521            +15.89             +11.52                                                                             +11.63             −16.60
+
+Age 40–50         23,199   [+14.60, +17.18]    [+9.58, +13.46]                                                                   [+10.24, +13.03]   [−19.00, −14.20]
+
+Under 12 months 22,338               +8.49              +7.55                                                                              −2.27             −21.84
+
+12+ months        24,382    [+6.72, +10.26]    [+5.07, +10.03]                                                                      [−4.20, −0.34]  [−24.61, −19.07]
+
+                                    +25.60             +15.11                                                                             +23.38              −6.99
+
+                           [+24.23, +26.98]   [+12.79, +17.42]                                                                   [+21.92, +24.85]      [−9.94, −4.03]
+
+                                    +17.56             +10.72                                                                             +10.06             −13.77
+
+                           [+15.95, +19.18]    [+8.33, +13.11]                                                                    [+8.28, +11.83]   [−16.78, −10.76]
+
+                                    +16.46             +11.83                                                                             +10.84             −15.10
+
+                           [+14.89, +18.03]    [+9.43, +14.24]                                                                    [+9.17, +12.52]   [−17.83, −12.37]
+
+Reading the rows           Each interval concerns one group. The next table tests differences between groups directly.
+
+Group D labour market data · 46,720 training cases on common support · AIPW · Unemployment refers to the ten years before 19X1.
+HSG · GROUP D / A5 · Direct comparisons                                                                                                                      BACKUP · 39 / 50
+
+Which groups differ after correcting for multiple tests?
+
+Q4 19X9 employment effects, pp. Intervals are pointwise. Bold p-values pass the 5% Holm test within each method.
+
+Difference             Option   AIPW     95% interval Holm p                                                                        MCF      95% interval    Holm p
+Below university       T1       −4.44   [−7.07, −1.82] 0.006                                                                       −1.59     [−2.12, −1.06]  <0.001
+minus no degree        T2       +0.89   [−3.12, +4.89] 1.000                                                                       +1.12     [+0.44, +1.80]
+                       E1       +4.71   [+1.83, +7.58] 0.008                                                                       +2.16     [+1.50, +2.82]    0.007
+Age 40–50              E2       −8.64  [−13.06, −4.22] 0.001                                                                       −2.62     [−3.39, −1.86]  <0.001
+minus age 30–39        T1      +17.11                                                                                             +11.10   [+9.01, +13.20]   <0.001
+                       T2       +7.56  [+14.87, +19.35] <0.001                                                                     +5.66     [+3.25, +8.07]  <0.001
+12+ months             E1      +25.65   [+4.17, +10.95] <0.001                                                                    +17.87  [+15.67, +20.07]   <0.001
+minus under 12 months  E2      +14.85                                                                                             +10.48   [+7.84, +13.11]   <0.001
+                       T1       −1.11  [+23.23, +28.08] <0.001                                                                     −0.65     [−1.30, +0.00]  <0.001
+                       T2       +1.11  [+10.80, +18.90] <0.001                                                                     +0.42     [−0.36, +1.21]
+                       E1       +0.79                                                                                              +1.00     [+0.30, +1.71]     0.102
+                       E2       −1.33  [−3.36, +1.14]                                                                      1.000   +1.07     [+0.22, +1.91]     0.291
+                                       [−2.28, +4.50]                                                                      1.000                               0.021
+                                       [−1.66, +3.23]                                                                      1.000                               0.041
+                                       [−5.39, +2.73]                                                                      1.000
+
+Forest only            The three additional findings in brown concern T2 by qualification and E1 and E2 by prior unemployment.
+
+Group D labour market data · AIPW uses 46,720 supported training cases. MCF averages over 11,776 supported test profiles.
+HSG · GROUP D / A6 · Predicted effects                                                                                                                  BACKUP · 40 / 50
+
+What does individual variation mean?
+
+Predicted Q4 19X9 employment effects versus no programme, pp. The line spans the middle 80% of profiles. The dot marks the median.
+
+Model            Option                 P10 to P90 with median                  P10                                                    Median      P90  Negative
+
+Boosting         T1                     −50                     0  +40                                                                 +23.52  +38.31      17.6%
+                 T2                                                                                                                    +13.45  +28.56      17.7%
+46,720 training  E1                                                        −19.37                                                      +19.43  +36.69      27.1%
+                 E2                                                         −6.67                                                      −17.07  +20.85      67.6%
+MCF              T1                                                                                                                    +22.41  +28.88      12.6%
+                 T2                                                        −34.38                                                      +12.80  +17.86      10.0%
+11,776 test      E1                                                        −51.91                                                      +16.80  +31.07      22.1%
+                 E2                                                                                                                    −11.30  +13.07      69.3%
+                                                                            −4.22
+                                                                            −0.05
+                                                                           −22.53
+                                                                           −28.25
+
+Interpretation                          These ranges describe predictions. They give neither confidence intervals nor the fraction actually harmed.
+
+Group D labour market data · Both samples meet the 1% support screen. Negative is the share of profiles with a prediction below zero.
+HSG · GROUP D / A7 · Current rules                                                                                                                                      BACKUP · 41 / 50
+
+What would the two Current trees do?
+
+Allowed inputs are qualification, prior unemployment and prior monthly earnings. Each row gives one path, read from left to right.
+
+Depth First condition              Second                        Third                                                                                          Option  People
+
+2  Everyone                                                                                                                                                     T1      51,200
+
+3  Vocational, below university    Earnings ≤ 4,019              Months unemployed ≤ 22                                                                         T1      20,529
+
+   Vocational, below university    Earnings ≤ 4,019              Months unemployed > 22                                                                         T2      1,404
+
+   Vocational, below university    Earnings > 4,019                                                                                                             T1      11,361
+
+   No degree or university degree                                                                                                                               T1      17,906
+
+Extended minus Current             Depth 2 +5.01 [+3.62, +6.40]         Depth 3 +5.44 [+3.97, +6.91]
+
+Paired test gains in Q4 19X9 employment, pp with pointwise 95% intervals. These comparisons are exploratory.
+
+   Safeguard            Keep the observed referral if the option lacks qualification support or its probability falls below 1%.
+
+Group D · Each depth covers 51,200 development cases before safeguards. Earnings in local currency and unemployment months refer to the ten years before 19X1.
+HSG · GROUP D / A7 · Extended rules                                                                                                                            BACKUP · 42 / 50
+
+How does the Extended rule change at depth three?
+
+Allowed inputs are qualification, prior unemployment, prior monthly earnings, age and schooling code. Code 8 means no degree.
+
+Depth  First condition      Second                        Third                                                                                        Option  People
+2      Age ≤ 33             Schooling code ≤ 10                                                                                                        T2        6,782
+       Age ≤ 33             Schooling code > 10           Schooling code ≤ 10                                                                          T1        2,911
+3      Age > 33             Schooling code ≤ 9            Schooling code > 10                                                                          E1
+       Age > 33             Schooling code > 9            Schooling code ≤ 9                                                                           T1      12,396
+       Earnings ≤ 4,913     Age ≤ 33                      Schooling code > 9                                                                           T2      29,111
+       Earnings ≤ 4,913     Age ≤ 33                      Schooling code ≤ 10                                                                          T1
+       Earnings ≤ 4,913     Age > 33                      Schooling code > 10                                                                          E1        6,602
+       Earnings ≤ 4,913     Age > 33                                                                                                                   T1        1,942
+       Earnings > 4,913     University degree                                                                                                          T1      11,915
+       Earnings > 4,913     No university degree                                                                                                       E1      21,422
+       Earnings > 4,913     No university degree                                                                                                       T1        4,220
+                                                                                                                                                                 2,912
+                                                                                                                                                                 2,187
+
+Exploratory minus Extended  Depth 2 +2.15 [+0.71, +3.59]  Depth 3 +2.18 [+0.78, +3.59]
+
+Paired test gains in Q4 19X9 employment, pp with pointwise 95% intervals. These comparisons are exploratory.
+
+Safeguard                   Keep the observed referral if the option lacks qualification support or its probability falls below 1%.
+
+Group D · Counts are development cases before safeguards. Each tree covers 51,200 people. Earnings are monthly amounts in local currency before 19X1.
+HSG · GROUP D / A7 · Exploratory rules                                                                                                                         BACKUP · 43 / 50
+
+Where do the Exploratory trees use sex?
+
+Allowed inputs are qualification, prior unemployment, prior monthly earnings, age and sex. Neither tree uses age.
+
+Depth  First condition       Second                        Third                                                                                       Option  People
+2      University degree                                                                                                                               T1        7,749
+       No university degree  Woman                         Woman                                                                                       E1
+3      No university degree  Man                           Man                                                                                         T1      17,370
+       University degree                                                                                                                               T1      26,081
+       No university degree  Earnings ≤ 5,710                                                                                                          E1
+       No university degree  Earnings ≤ 5,710                                                                                                          T1        7,749
+       No university degree  Earnings > 5,710                                                                                                          T1      16,382
+                                                                                                                                                               25,597
+
+                                                                                                                                                                 1,472
+
+Exploratory minus Current    Depth 2 +7.17 [+5.95, +8.38]         Depth 3 +7.62 [+6.39, +8.86]
+
+Paired test gains in Q4 19X9 employment, pp with pointwise 95% intervals. These comparisons are exploratory.
+
+Safeguard                    Keep the observed referral if the option lacks qualification support or its probability falls below 1%.
+
+Group D · Counts are development cases before safeguards. Each tree covers 51,200 people. Earnings are monthly amounts in local currency before 19X1.
+HSG · GROUP D / A8 · Evaluation weights                                                                                                BACKUP · 44 / 50
+
+How reliable is the unrestricted rule’s test gain?
+
+We hold all 16,000 test decisions fixed and change the minimum probability in the residual correction only.
+
+One difference per person                                Sensitivity to large weights
+
+Gi = Γi(π(Xi)) − Yi                                      Clipped matches are those for which the new probability floor reduces
+                                                         the residual weight.
+For each of the three deferrals we set Gi = 0. The test
+gain in pp is 100 G with employment coded zero or one.   Floor                                                        Clipped  Gain    95% interval
+
+                                                         1.0%                                                         0        +20.69  [+19.59, +21.79]
+
+Non-deferred matches                3,034                2.5%                                                         2        +20.69  [+19.59, +21.79]
+Largest inverse probability weight   49.5
+Kish effective sample size                               5.0%                                                         7        +20.64  [+19.54, +21.74]
+                                    2,512
+                                                         The effective sample size describes the matching weights. The outcome
+                                                         predictions still use all non-deferred profiles.
+
+Trade-off  Clipping can introduce bias. Here, raising the floor to 5% changes the estimated gain by only 0.05 pp.
+
+Group D test sample · Q4 19X9 employment versus observed referrals · Paired gains in pp with pointwise 95% intervals
+HSG · GROUP D / A9 · Employment gains                                                                                                                        BACKUP · 45 / 50
+
+Which groups gain under the unrestricted rule?
+
+Q4 19X9 employment among 16,000 test cases. Levels are percentages. Gains versus historical referrals and pointwise 95% intervals are in pp.
+
+Group          Category                People  Observed   Estimated                                                                                    Gain       95% interval
+Qualification  No degree                3,127     69.68%     91.67%                                                                                +21.99    [+19.33, +24.65]
+Qualification  Below university                   71.52%     92.88%                                                                                +21.36    [+19.98, +22.74]
+Qualification  University              10,466     79.52%     95.62%                                                                                +16.10    [+13.75, +18.44]
+Age            Age 30–39                2,407     66.43%     89.86%                                                                                +23.43    [+21.58, +25.28]
+Age            Age 40–50                7,558     77.67%     95.92%                                                                                +18.25    [+16.98, +19.51]
+Unemployment   Under 12 months          8,442     72.66%     93.24%                                                                                +20.59    [+19.05, +22.12]
+Unemployment   12+ months               7,578     72.10%     92.89%                                                                                +20.79    [+19.22, +22.36]
+Sex            Men                      8,422     71.46%     93.33%                                                                                +21.87    [+20.42, +23.33]
+Sex            Women                    9,653     73.74%     92.63%                                                                                +18.90    [+17.23, +20.57]
+                                        6,347
+
+Overlap                                Each person appears in four rows. Positive group averages can still mask individual losses.
+
+Group D test sample · Doubly robust policy values · Qualification refers to vocational degrees. Unemployment refers to the ten years before 19X1.
+HSG · GROUP D / A9 · Referral shares                                                                                                                            BACKUP · 46 / 50
+
+How would the two rules change demand for places?
+
+People and percentage of all 16,000 test cases. The proposed allocations include deferred referrals under the observed option.
+
+           Observed referrals  Unrestricted rule                                                                                                      Extended depth two
+
+Option     People     Share    People      Share                                                                                                      People                 Share
+
+None        6,968  43.55%           87   0.54%                                                                                                               0             0.00%
+T1          3,106  19.41%      10,104   63.15%                                                                                                        10,013              62.58%
+T2          1,960  12.25%                                                                                                                                                 12.98%
+E1          2,178  13.61%         559    3.49%                                                                                                         2,076              24.44%
+E2          1,788  11.18%       5,123   32.02%                                                                                                         3,910
+                                                                                                                                                                           0.01%
+                                  127    0.79%                                                                                                               1
+
+Deferrals                      3                                                                                                                      1
+
+Capacity           Both rules would more than triple demand for T1. Historical referrals tell us little about spare capacity.
+
+Group D test sample · Hypothetical referrals after safeguards · Extended depth two is a candidate for a pilot. The unrestricted rule won validation.
+HSG · GROUP D / A10 · Employment models                                                                                                                      BACKUP · 47 / 50
+
+How sensitive are the average effects to the estimator?                                                                                            95% interval
+                                                                                                                                                    [15.45, 19.03]
+Q4 19X9 employment differences in percentage points. Each interval belongs to the estimate immediately to its left.
+                                                                                                                                                     [8.90, 13.21]
+Comparison  Boosted only      AIPW      95% interval                                                                                       MCF       [9.87, 13.70]
+T1 − None            +17.14  +16.99      [15.86, 18.11]                                                                                 +17.24   [−11.29, −6.75]
+T2 − None            +11.88  +11.30                                                                                                     +11.06     [−8.44, −3.92]
+E1 − None            +10.39  +10.47       [9.61, 13.00]                                                                                 +11.78  [−23.27, −18.34]
+E2 − None            −16.22  −14.46       [9.25, 11.69]
+                                     [−16.49, −12.44]                                                                                    −9.02
+
+T2 − T1      −5.25            −5.68     [−7.41, −3.96]                                                                                   −6.18
+E2 − E1     −26.61           −24.93  [−27.02, −22.84]                                                                                   −20.80
+
+AIPW takes the boosted forecasts for 46,720 people and corrects for errors using referral probabilities.
+The MCF learns from these training cases and averages effects across 11,776 supported test profiles.
+
+Comparison  The signs agree across all six contrasts. The estimated loss for E2 versus no programme varies most.
+
+Group D · Pointwise 95% confidence intervals for AIPW and the Modified Causal Forest · Boosted predictions alone give a point estimate
+HSG · GROUP D / A11 · Exploratory comparisons                                                                                                                              BACKUP · 48 / 50
+
+How do employment effects differ by sex?                                                                                                                        Holm p-value
+                                                                                                                                                                          < 0.001
+Q4 19X9 versus no programme, in percentage points. The upper table shows AIPW estimates with pointwise 95% intervals.                                                     < 0.001
+                                                                                                                                                                          < 0.001
+Option              Men                             Women         Women minus men                                                                                         < 0.001
+                                        +0.38 [−1.68, 2.44]   −26.62 [−29.05, −24.19]
+T1      +27.00 [25.71, 28.30]                                                                                                                                                 E2
+                                          +4.81 [2.03, 7.60]   −10.41 [−13.92, −6.90]                                                                                   −27.38
+T2      +15.22 [13.08, 17.36]         +25.97 [24.24, 27.70]       +24.85 [22.46, 27.23]
+                                                                  +33.36 [29.13, 37.58]                                                                                   +2.29
+E1      +1.12 [−0.52, 2.76]               +6.34 [2.94, 9.75]                                                                                                            −18.78
+
+E2      −27.01 [−29.52, −24.51]                                                                                                                                           +7.45
+
+Other estimates for the same options       T1                      T2                                                                                       E1
+Boosted only · Men                    +26.47                  +14.83                                                                                    +1.70
+Boosted only · Women                                                                                                                                   +24.79
+MCF predictions · Men (7,397)          +1.65                   +7.01                                                                                    +2.75
+MCF predictions · Women (4,379)       +24.70                  +14.11                                                                                   +27.04
+
+                                       +4.63                   +5.89
+
+    Interpretation  The T1 gain is larger for men. The E1 gain is larger for women. Neither comparison establishes why.
+
+Group D · 29,143 men and 17,577 women on training support · Holm correction across eight sex comparisons · Forest rows average predicted effects only
+HSG · GROUP D / A11 · Exploratory comparisons                                                                                 BACKUP · 49 / 50
+
+How do recorded earnings effects differ by sex?
+
+Q4 19X9 versus no programme, in local currency per month. The upper table shows AIPW estimates with pointwise 95% intervals.
+
+Option           Men                                Women        Women minus men                                              Holm p-value
+                                        −467 [−539, −395]    −1,756 [−1,839, −1,673]                                                    < 0.001
+T1      +1,289 [1,248, 1,330]                                                                                                           < 0.001
+                                            +349 [215, 482]    −1,108 [−1,285, −931]                                                    < 0.001
+T2      +1,456 [1,340, 1,573]         +1,748 [1,677, 1,818]      +1,985 [1,891, 2,079]                                                  < 0.001
+                                                                 +1,567 [1,370, 1,764]
+E1      −237 [−299, −175]               −369 [−534, −204]
+
+E2      −1,936 [−2,044, −1,828]
+
+Other estimates for the same options       T1                     T2                                                      E1       E2
+Boosted only · Men                    +1,276                 +1,414                                                    −183   −1,906
+Boosted only · Women                                                                                                 +1,710
+                                        −391                   +534                                                             −579
+
+The forest covered employment only. The lower rows average differences in boosted earnings forecasts by sex.
+Every programme comparison uses all recorded monthly amounts in the group, including zeros.
+
+    Measurement  E1 earnings rise for women and fall for men. The unusual earnings records still limit interpretation.
+
+Group D · 29,143 men and 17,577 women on training support · Holm adjustment across four programmes and two outcomes
+HSG · GROUP D / A12 · Sources                                                                                 BACKUP · 50 / 50
+
+Which sources and methods underpin the briefing?
+
+University of St.Gallen · Causal Machine Learning & Artificial Intelligence for Economists · Group D
+
+Assignment and data  Group exam, Your task at SECO, p. 1 and recommended steps, pp. 2–3.
+                     Michael Lechner, Description of Data, pp. 1–2. Group D administrative records.
+
+HSG lectures         3 Causal Machine Learning (Average Treatment Effects), slides 7–8.
+                     4 Causal Machine Learning (Conditional Average Treatment Effects), slides 8–10.
+Michael Lechner      5 Causal Machine Learning (Decision Making – Optimal Policy), slides 15–16, 30–33.
+
+Estimation software  Histogram gradient boosting in scikit-learn 1.9.1 and cross-fitted AIPW scores.
+                     Modified Causal Forest in mcf 0.11.0. Holm tests in statsmodels 0.15.0.
+Python 3.14.4        Policy trees use a grid of split points. We evaluate fixed rules with paired scores.
+
+Scope                The data support a comparison in the study population. A Swiss pilot would test whether the gains transfer.
+
+The empirical estimates use the supplied Group D administrative data. The country of origin is confidential.
+

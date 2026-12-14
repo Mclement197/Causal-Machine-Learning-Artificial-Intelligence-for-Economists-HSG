@@ -1,0 +1,74 @@
+{
+  "run_id": "20261214T074257Z-assessment-fe7f7616",
+  "analysis_identity": "e939b5019248adad87b99238a064fbce79f29e09049ac9a35167b715c2ea4f65",
+  "items": {
+    "q01": {
+      "directory": "q01/21c449af4cbd",
+      "export": "exports/q01/21c449af4cbd",
+      "hashes": {
+        "values.json": "d56fdabcb117554df6870c1be648cd2e99637f6f0d82798bd8a9acbc1495054f",
+        "evidence.pdf": "fdd37a0419e8450b6edc9ff80e1631a004ab4b54359f7546d960f89ecf1ea45f"
+      }
+    },
+    "q02": {
+      "directory": "q02/a4644e77cb1e",
+      "export": "exports/q02/a4644e77cb1e",
+      "hashes": {
+        "values.json": "c3460a2d31298e27e9f65449a64d8b3ce7e4e194c1e7811a6676acca381a5531",
+        "evidence.pdf": "dc8a4f1f9eec7a73e3f001787440ea412907b4c32422a0dc6a6ab797f69deba3"
+      }
+    },
+    "q03": {
+      "directory": "q03/843ae7aee874",
+      "export": "exports/q03/843ae7aee874",
+      "hashes": {
+        "values.json": "5c0bf30cba7020673a03e939edc144ab2cb77d1160d7acf19af3787c603f56f8",
+        "evidence.pdf": "26cce56f316eb671a2cb081f572cd373a59d58e5af5fa3f79118f74e2ed73822"
+      }
+    },
+    "q04": {
+      "directory": "q04/67a46b928afe",
+      "export": "exports/q04/67a46b928afe",
+      "hashes": {
+        "values.json": "9867839c1880f6a7fe03fcb19921e6af8ba76657be3ad0d195838f4f1a317e28",
+        "earnings.pdf": "54c0031331919663a726268895d6ba9dd5874e619f34e16b82167982059c6b65",
+        "evidence.pdf": "e6216425084d7fa0961f47d103ff855607d50181f1a03a9ed84530eee446bbfd"
+      }
+    },
+    "q05": {
+      "directory": "q05/a2e812d7c803",
+      "export": "exports/q05/a2e812d7c803",
+      "hashes": {
+        "values.json": "b05401e71b03aaeed8f451ca0e92fc25b20bd0f194889538de3c6a26b28c9169",
+        "evidence.pdf": "11fa654dfa60560ccf843694d35b944a6f828489e39a520835a9ab1d90e4135a",
+        "iate.pdf": "54baf93e7b4bf18d957bd2389412b6d5846ef72e584c292ec1d72eaed5cada76"
+      }
+    },
+    "q06": {
+      "directory": "q06/107423d26058",
+      "export": "exports/q06/107423d26058",
+      "hashes": {
+        "values.json": "52f4e1cdaa8ddf4c70d330d5c31c00c50e7b547f980d270e2e6b1571ed64ab64",
+        "evidence.pdf": "d5d8595c4939026af69fe4c199d1a75de25a05cd9b338878b32ce3d0f2556f37"
+      }
+    },
+    "q07": {
+      "directory": "q07/6d658d4cb3d0",
+      "export": "exports/q07/6d658d4cb3d0",
+      "hashes": {
+        "values.json": "04cf45b93c34fbe50576fa1309f3d082a6c8cfb145f93f5d1c56b4aa8ae7d7ec",
+        "evidence.pdf": "427ff640f9044c26800b1890ed7104e3de34fcedd1b3326486f4f29d8d16a8e1"
+      }
+    },
+    "q08": {
+      "directory": "q08/29959b07aaad",
+      "export": "exports/q08/29959b07aaad",
+      "hashes": {
+        "values.json": "28b31092d6f122a741b8bae866a487f72219eeaf2dc1c2426065534242756ddc",
+        "evidence.pdf": "a923bbbb48483e8dc569792d9c5926a8abe66e2d52b996beb057fc8f3fab22f8",
+        "subgroups.pdf": "4f4131681d5920f7c71d0a3ea42899bdf64737fad3d8abfb91f3ae6061bfd0f4"
+      }
+    }
+  },
+  "cohort_n": 80000
+}

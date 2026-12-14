@@ -1,0 +1,33 @@
+{
+  "metric": "Test cases reassigned",
+  "point": "81.0%",
+  "units": "of all test cases",
+  "interval": "No capacity constraint",
+  "population": "Unrestricted · n = 16,000",
+  "summary": "**Unrestricted** reassigns 81.0% of test cases and defers 3. Programme expansions relative to observed shares — T1 (+43.7 pp), E1 (+18.4 pp).\n\n| Split | Option | Observed (%) | Proposed (%) | Shift (pp) |\n|---|---|---:|---:|---:|\n| Training | None | 43.55 | 0.98 | -42.57 |\n| Training | T1 | 19.41 | 61.64 | +42.22 |\n| Training | T2 | 12.25 | 4.65 | -7.60 |\n| Training | E1 | 13.61 | 31.79 | +18.18 |\n| Training | E2 | 11.17 | 0.95 | -10.23 |\n| Test | None | 43.55 | 0.54 | -43.01 |\n| Test | T1 | 19.41 | 63.15 | +43.74 |\n| Test | T2 | 12.25 | 3.49 | -8.76 |\n| Test | E1 | 13.61 | 32.02 | +18.41 |\n| Test | E2 | 11.18 | 0.79 | -10.38 |\n\nNegative point estimates occur in these groups — none. Groups with the entire pointwise interval below zero — none. These overlapping screens are exploratory. Small groups and multiple comparisons limit inference. They do not establish unequal gains.\n\n| Group | Test n | Gain (pp) | Pointwise 95% CI (pp) | Reassigned (%) |\n|---|---:|---:|---:|---:|\n| Below university | 10,466 | +21.36 | [+19.98, +22.74] | 81.7 |\n| No degree | 3,127 | +21.99 | [+19.33, +24.65] | 81.7 |\n| University | 2,407 | +16.10 | [+13.75, +18.44] | 77.1 |\n| Age 30–39 | 7,558 | +23.43 | [+21.58, +25.28] | 83.3 |\n| Age 40–50 | 8,442 | +18.25 | [+16.98, +19.51] | 79.0 |\n| 12+ months | 8,422 | +20.79 | [+19.22, +22.36] | 81.1 |\n| Under 12 months | 7,578 | +20.59 | [+19.05, +22.12] | 80.9 |\n| Men | 9,653 | +21.87 | [+20.42, +23.33] | 80.3 |\n| Women | 6,347 | +18.90 | [+17.23, +20.57] | 82.0 |\n\n**Swiss recommendation.** The positive test interval supports testing this referral rule in a controlled Swiss pilot. The source country is unnamed. Referral shares do not measure available slots. Longer courses can absorb more places even at equal intake. Before deployment, check Swiss eligibility, programme content, costs, capacity, permissible inputs and caseworker discretion. Re-optimize under actual limits. Compare assisted and usual referrals by random assignment, tracking uptake, early lock-in, long-run employment and earnings, and harm by qualification, age, prior unemployment and sex. Monitor displacement because expansion can change labour demand, provider quality and the outcomes of other jobseekers.\n",
+  "question": "q08",
+  "selector": {
+    "stage": "seco",
+    "text": "Save the evidence for a Swiss recommendation. How do shares change, who may lose and what do you recommend for Switzerland?",
+    "estimand": "allocation",
+    "required": true,
+    "outcome": "employment9",
+    "method": "shares_and_subgroups",
+    "population": "All",
+    "feature": "",
+    "level": "",
+    "rule": "validation_winner",
+    "benchmark": "observed",
+    "selection": 5,
+    "power": 2,
+    "groups": []
+  },
+  "run_id": "20261214T074257Z-assessment-fe7f7616",
+  "kind": "assessment",
+  "mode": "full",
+  "input_sha256": "a4c2fea894335023fc157c731230bc23087e217cb71e212ac436e37031344910",
+  "analysis_identity": "e939b5019248adad87b99238a064fbce79f29e09049ac9a35167b715c2ea4f65",
+  "receipts": {
+    "seco/value": "9325bac6673941f572adfd6719714782e13806e2ca51fc81068bd251bb82110d"
+  }
+}

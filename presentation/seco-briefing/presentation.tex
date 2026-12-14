@@ -1,0 +1,99 @@
+% !TeX program = xelatex
+% Build both documents with the copied build/build.py --final.
+\ifdefined\HSGNotes
+  \documentclass[a4paper,11pt]{article}
+  \usepackage[left=18mm,right=18mm,top=17mm,bottom=18mm]{geometry}
+  \usepackage{xcolor,amsmath,amssymb,array,tabularx,booktabs,etoolbox,hyperref,bookmark}
+\else
+  \documentclass[aspectratio=169,10pt,usepdftitle=false]{beamer}
+  \geometry{paperwidth=960bp,paperheight=540bp}
+  \usepackage{lmodern,graphicx,tikz,bookmark}
+\fi
+\usepackage{fontspec}
+\IfFontExistsTF{Segoe UI}{\setsansfont{Segoe UI}}{\setsansfont{TeX Gyre Heros}}
+\renewcommand{\familydefault}{\sfdefault}
+\XeTeXgenerateactualtext=1
+\frenchspacing
+\definecolor{Ink}{HTML}{203934}
+\definecolor{Muted}{HTML}{50655F}
+\definecolor{Forest}{HTML}{205F47}
+\ifdefined\ExamInputs\input{\ExamInputs}\else
+  \errmessage{Use python build/build.py to snapshot the selected results}
+\fi
+\ifdefined\ExamFinal
+  \newcommand{\Prompt}[1]{\PackageError{assessment}{Unresolved required placeholder: #1}{}}
+\else
+  \newcommand{\Prompt}[1]{[#1]}
+\fi
+\input{metadata.tex}
+\input{derived/duration.tex}
+\hypersetup{pdftitle={\DeckTitle},pdfauthor={\DeckAuthors},pdfsubject={\DeckLabel},hidelinks}
+\ifdefined\HSGNotes
+  \input{derived/timing.tex}
+  \definecolor{Amber}{HTML}{8A481F}
+  \definecolor{Edge}{HTML}{C9DCD1}
+  \hypersetup{pdftitle={Speaker notes for the SECO briefing}}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{0pt}
+  \raggedbottom
+  \newcounter{noteslide}
+  \newcounter{contentnote}
+  \newcommand{\Slide}[5]{\stepcounter{noteslide}}
+  \newcommand{\Part}[1]{\gdef\PartName{#1}}
+  \newcommand{\NoteHeight}{.492}
+  % Keep the brief transition with the following cue, with its own PDF link.
+  \newcommand{\NextTransition}{}
+  \newcommand{\Cue}[3]{%
+    \ifstrequal{#1}{Transition}{%
+      \xdef\TransitionPage{\arabic{noteslide}}%
+      \gdef\NextTransition{%
+        \pdfbookmark[0]{\TransitionPage. #2}{page-\TransitionPage}%
+        {\small\bfseries\color{Forest}\href[page=\TransitionPage]{../presentation.pdf}{SLIDE \TransitionPage}\quad / \quad #2}\par
+        \vspace{3pt}{\itshape #3\par}\vspace{11pt}%
+        \global\let\NextTransition\empty}%
+    }{\ContentCue{#1}{#2}{#3}}}
+  \newcommand{\ContentCue}[3]{%
+    \stepcounter{contentnote}
+    \ifnum\value{contentnote}<27
+      % The model inventory occupies the second half of the notes for slide 13.
+      \ifnum\value{contentnote}<11
+        \ifodd\value{contentnote}\else\clearpage\fi
+      \else
+        \ifodd\value{contentnote}\clearpage\fi
+      \fi
+    \else
+      \ifnum\value{contentnote}=27 \clearpage\input{slides/discussion.tex}\fi
+      \ifnum\intcalcMod{\value{contentnote}}{3}=0 \clearpage\fi
+      \renewcommand{\NoteHeight}{.328}%
+    \fi
+    \noindent\begin{minipage}[t][\NoteHeight\textheight][t]{\linewidth}
+    \raggedright\color{Ink}
+    \NextTransition
+    \pdfbookmark[0]{\arabic{noteslide}. #2}{page-\thenoteslide}%
+    {\small\bfseries\color{Forest}\href[page=\arabic{noteslide}]{../presentation.pdf}{SLIDE \arabic{noteslide}}\quad / \quad #1\hfill\color{Muted}\PartName}\par
+    \vspace{5pt}{\color{Edge}\hrule height 1pt}\vspace{7pt}
+    {\fontsize{15}{18}\selectfont\bfseries #2\par}
+    \vspace{7pt}{\fontsize{12}{16.5}\selectfont #3\par}}
+  \newcommand{\QA}[2]{\par\vspace{9pt}{\fontsize{10.5}{14}\selectfont
+     {\color{Amber}\bfseries Examiner\quad #1}\par\vspace{2pt}#2\par}}
+  \newcommand{\Detail}[1]{\par\vspace{8pt}{\fontsize{10.25}{13.75}\selectfont\color{Muted}
+     {\color{Forest}\bfseries Background\quad}#1\par}}
+  \newcommand{\Source}[1]{\ifstrempty{#1}{}{\par\vspace{9pt}{\fontsize{9.3}{12.25}\selectfont\color{Muted}
+    \textbf{Source}\enspace #1\par}\end{minipage}\par}}
+\else
+  \input{slide-style.tex}
+  \newcommand{\SecoExtra}[1]{\FitImage{40}{118}{880}{319}{\csname Seco#1\endcsname}}
+  \newcommand{\ExamEvidence}{\FitImage{40}{118}{880}{319}{\ExamFigure}}
+  \newcommand{\Part}[1]{\DeckPart{#1}}
+  \newcommand{\Cue}[3]{}
+  \newcommand{\QA}[2]{}
+  \newcommand{\Detail}[1]{}
+  \newcommand{\Source}[1]{}
+\fi
+\begin{document}
+\ifdefined\HSGNotes\input{slides/guide.tex}\fi
+\input{slides/opening.tex}
+\ExamQuestions
+\input{slides/appendix.tex}
+\ifdefined\HSGNotes\input{slides/map.tex}\fi
+\end{document}
